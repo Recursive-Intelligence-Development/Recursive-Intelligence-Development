@@ -74,9 +74,9 @@ The Phase 60 branch is the cumulative integration head. Its integrated workflows
 
 ## Phase 62 exact-head requalification addendum
 
-**Current cumulative code head:** `6f7b6d21d38bda345af664b3b41293a4562caba47ee50b7281f0d2b4d5e8de56`.
+**Current cumulative implementation head:** `6f7b6d21d38bda345af664b3b41293a4562caba47ee50b7281f0d2b4d5e8de56` (the implementation tree). **Exact PR head used for the latest full three-workflow requalification:** `e7f21d09f85db06188654624cf780229dec8b51348c6e8b5f1f41f4aab619e32` (documentation-only commits after the implementation head).
 
-The three required GitHub Actions workflows were rerun on this exact PR head on 2026-12-26/27 and all completed successfully:
+The three required GitHub Actions workflows were rerun on the exact PR head `e7f21d09f85db06188654624cf780229dec8b51348c6e8b5f1f41f4aab619e32` on 2026-12-26/27 and all completed successfully:
 
 - RID Python compatibility — run `51990993347`, all five Python jobs (3.10–3.14) passed.
 - RID V3 Core Package Qualification — run `51990993358`, all five Python jobs (3.10–3.14) passed. Each job completed source parity, runtime dependency boundary, release-tree audit, package tests, wheel/sdist build and audit, clean wheel/sdist installs, installed-wheel qualification suite, Ruff correctness lint, pip-audit, and evidence upload.
