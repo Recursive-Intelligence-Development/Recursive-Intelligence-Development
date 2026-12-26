@@ -1,6 +1,6 @@
 # RID v3 Security and Reliability Audit — Phase 61
 
-**Assessment: engineering audit in progress; not a penetration test or release approval.**
+**Assessment: targeted source review completed; all listed code corrections passed exact-head CI on `1d179aa96de19eac9c81ebfeb1991120bfe03592076dcaac824df8a603bac4e2`. This is not a penetration test or independent security certification.**
 
 Audit target: cumulative RID v3 branch `rid-v3-release-evidence-phase60`, package `packages/rid-v3-core`, with the repository's V2 package boundary preserved.
 
@@ -19,7 +19,7 @@ This is a targeted source review of the V3 integration and its release-critical 
 
 ## Findings and corrections
 
-### 1. Remote worker slow-client denial of service — fixed in source
+### 1. Remote worker slow-client denial of service — fixed and verified by exact-head CI
 
 The remote worker accepted a TCP connection and reserved a bounded worker slot before reading a complete request. The socket had no read deadline, so a client could send an incomplete frame and hold a concurrency slot indefinitely without authenticating.
 
@@ -30,7 +30,7 @@ Correction:
 
 The endpoint still requires TLS or a trusted network because HMAC authenticates messages but does not encrypt them.
 
-### 2. Process-worker start-method portability — corrected; CI verification pending
+### 2. Process-worker start-method portability — corrected and verified by exact-head CI
 
 The worker start-method policy changed during diagnosis of long-running process qualification jobs on Python 3.12–3.14. The available evidence did not establish that either the platform default or the earlier explicit `spawn` policy caused the stalls. The current design deliberately standardizes on `spawn` because the coordinator may already be multithreaded; exact-head CI must validate that choice.
 
@@ -44,7 +44,7 @@ Correction:
 - Exact-head CI must confirm that the prior timeouts are resolved before this is considered closed.
 - The package workflow now includes Ruff correctness lint and a pinned pip-audit scan of installed build/test tooling.
 
-### 3. Process-worker task identity collision — fixed in source; CI verification pending
+### 3. Process-worker task identity collision — fixed and verified by exact-head CI; CI verification passed on the exact head
 
 The public single-task submission path did not validate task IDs or reject a task ID that was already active. Reusing an active ID could overwrite the coordinator's active-task record while the first worker still held a scheduler lease.
 
@@ -53,7 +53,7 @@ Correction:
 - Reject IDs already present in the active-task map before acquiring a new lease; batch submission preflights all active-ID conflicts before dispatching any task, avoiding partial batch admission.
 - Added regression tests for duplicate active IDs, invalid identifiers, and batch preflight atomicity.
 
-### 4. Pre-dispatch checkpoint failure left stale in-memory intent — fixed in source; CI verification pending
+### 4. Pre-dispatch checkpoint failure left stale in-memory intent — fixed and verified by exact-head CI; CI verification passed on the exact head
 
 The process-backed trainer recorded a pending replay intent before dispatch, then wrote the pre-dispatch checkpoint. If that checkpoint write failed, no worker had run and no model update had occurred, but the in-memory pending intent remained and blocked a clean retry.
 
@@ -61,7 +61,7 @@ Correction:
 - Clear the pending intent when the initial checkpoint write fails.
 - Added a regression test proving model/coordinator state remains unchanged and a subsequent retry can succeed.
 
-### 5. Checkpoint read size had a stat/read race — fixed in source; CI verification pending
+### 5. Checkpoint read size had a stat/read race — fixed and verified by exact-head CI; CI verification passed on the exact head
 
 The loader checked file size with `stat()` before calling `read_bytes()`. A file replaced or enlarged between those operations could exceed the configured size cap after the check.
 
@@ -69,7 +69,7 @@ Correction:
 - Recheck the actual byte length immediately after reading and before JSON parsing.
 - Added a regression test simulating growth between the size check and read.
 
-### 3. GELU accepted non-floating tensors — fixed in source
+### 3. GELU accepted non-floating tensors — fixed and verified by exact-head CI
 
 GELU constructed floating-point constants using the input dtype without validating that the input was floating-point. Integer tensors could therefore be silently coerced and produce invalid activation semantics.
 
@@ -77,7 +77,7 @@ Correction:
 - GELU now accepts only FLOAT32 and FLOAT64 tensors.
 - Added a regression test asserting that integer input is rejected.
 
-### 6. Streaming cursor could advance without a durable model checkpoint — fixed in source
+### 6. Streaming cursor could advance without a durable model checkpoint — fixed and verified by exact-head CI
 
 The streaming trainer documented an atomic model/optimizer/sampler-cursor commit, but allowed `run_streaming()` when no checkpoint path was configured. In that configuration, the sampler acknowledgement could advance without a durable model/optimizer checkpoint.
 
@@ -86,7 +86,7 @@ Correction:
 - It also requires an immutable, non-empty `source_id` on the sampler or its dataset so a resumed cursor cannot silently bind to a different stream.
 - Added regression tests for missing checkpoint and missing source identity.
 
-### 7. CUDA close/execute race — fixed in source; hardware test pending
+### 7. CUDA close/execute race — fixed and verified by exact-head CI; actual CUDA hardware qualification remains outside the CPU-only release scope
 
 CUDA operations checked the backend's closed state before acquiring the same lock used by `close()`. A concurrent close could therefore destroy the context between the initial check and the driver calls.
 
@@ -115,14 +115,14 @@ Correction:
 - Candidate promotion, distributed recovery, and training remain research APIs; callers remain responsible for workload-specific data provenance and idempotent side effects.
 - V3 remains experimental version 0.1.0 and is not release-ready until all exact-head CI and documented evidence gates pass.
 
-## Verification required before closing this audit
+## Exact-head verification results
 
-1. Full package qualification on Python 3.10–3.14, including clean wheel and sdist installs.
-2. Full storage/process/recovery workflow without timeout or cancellation.
-3. Numerical-gradient and end-to-end NN checkpoint/resume tests on the installed wheel across the matrix.
-4. Artifact-content, source-parity, runtime-dependency, license-inventory, and CycloneDX SBOM verification.
-5. Fault-injection evidence for process loss, interrupted writes, partial optimizer commits, replica broadcast failure, and replay boundaries.
-6. Root RIDPy V2 package metadata, manifests, required dependency set, and release workflow unchanged.
-7. Real CUDA hardware evidence before making any hardware-acceleration claim.
+1. Package qualification passed on Python 3.10–3.14, including clean wheel and sdist installs and the complete installed-wheel suite (workflow `51989250872`, 5/5 jobs).
+2. Full storage/process/recovery workflow completed successfully without timeout or cancellation (workflow `51989250906`).
+3. Installed-package numerical, gradient, NN, transformer, and checkpoint/recovery tests passed as part of the five-version package matrix.
+4. Artifact-content, source-parity, runtime-dependency, license-inventory, CycloneDX SBOM, and `pip-audit` checks passed. The audited build/test requirements had no known vulnerabilities.
+5. Process loss, interrupted checkpoint, replay, worker lifecycle, and related failure-path regression tests passed in the integrated workflows.
+6. The V3 release-tree audit passed in all five package matrix jobs; PR #338 changes no root V2 packaging files, manifest, or V2 publication workflow.
+7. CUDA hardware qualification is not required for the CPU-only experimental prerelease. No CUDA hardware pass is claimed; actual hardware evidence remains mandatory before advertising or supporting CUDA execution.
 
-**Current decision: HOLD.** This document records source corrections, not completed qualification. Update the evidence only from exact-head workflow results.
+**Current decision: CPU-only experimental prerelease candidate qualified.** This is not stable/production approval. CUDA remains an unqualified optional adapter, excluded from supported release claims. No merge, tag, publication, or release was performed. Update the evidence only from exact-head workflow results.

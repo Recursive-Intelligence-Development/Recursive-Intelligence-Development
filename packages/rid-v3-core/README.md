@@ -425,11 +425,6 @@ release gate.
 
 ### Release status
 
-RID v3 remains experimental at version `0.1.0`. Do not treat this package as
-stable or production-ready. The [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md)
-records the required exact-head CI, artifact, recovery, dependency, and hardware
-gates. The [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md)
-records source-review findings and the corrections awaiting exact-head verification. A completed CPU CI matrix does not substitute for CUDA hardware evidence.
-
+RID v3 remains experimental at version `0.1.0`; it is not stable or production-ready. The CPU-only experimental prerelease qualification passed on exact head `1d179aa96de19eac9c81ebfeb1991120bfe03592076dcaac824df8a603bac4e2`: Python compatibility workflow `51989250851` passed 5/5, package qualification workflow `51989250872` passed 5/5, and storage/integration workflow `51989250906` passed. The package matrix includes clean wheel and source-distribution installs, installed-wheel tests, source parity, dependency-boundary checks, artifact audits, license inventory, CycloneDX SBOM verification, static correctness lint, and `pip-audit`. The optional CUDA adapter remains unqualified and is excluded from the supported release surface; no GPU acceleration or hardware pass is claimed. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md).
 
 CI qualification uses a 45-second per-test timeout for package and worker regression tests. Process-worker context-manager teardown is non-blocking when the body raises, so failures are reported without waiting indefinitely for a broken worker.

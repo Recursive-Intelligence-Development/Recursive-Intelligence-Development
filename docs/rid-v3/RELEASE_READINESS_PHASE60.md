@@ -1,6 +1,6 @@
 # RID v3 release-readiness evidence ledger
 
-**Assessment: CPU qualification passed on commit `280473d8721add52ee17834423759f7c3f8e2882a3285f046bfe50fc62a80eb2`; release-tree audit enforcement has now been added to CI and must pass on the resulting new exact head.** This ledger distinguishes a CPU-only experimental prerelease from any CUDA hardware claim. It is not approval to merge, publish, or make a stable-release claim.
+**Assessment: CPU-only experimental prerelease qualification passed on exact head `1d179aa96de19eac9c81ebfeb1991120bfe03592076dcaac824df8a603bac4e2`.** This ledger distinguishes a CPU-only experimental prerelease from any CUDA hardware claim. It is not approval to merge, publish, or make a stable-release claim.
 
 ## Scope and isolation
 
@@ -42,7 +42,7 @@
 
 ## Final decision
 
-**CPU-only experimental release candidate: conditional qualification.** The three integrated workflows passed on the recorded exact head: Python compatibility run `51924738551` (5/5), package qualification run `51924738556` (5/5, clean wheel/sdist installs and installed-wheel suite; Python 3.14 reported 842 passed), and storage/integration run `51924738638` (success). Package artifacts were uploaded for all five Python versions. `pip-audit` reported no known vulnerabilities in the audited build/test requirements. The release-tree audit has now been added as a required package-CI step in commit `5f4b7e87f4024e417a7dd0f3c2dc4ea51b121becbda5989c0f1eb0f04b7e4754`; this new exact head must pass before this ledger can be upgraded. CUDA remains outside the qualified release scope. Do not merge, publish, tag, or claim stable status from this ledger.
+**CPU-only experimental prerelease candidate: qualified.** On exact head `1d179aa96de19eac9c81ebfeb1991120bfe03592076dcaac824df8a603bac4e2`: Python compatibility workflow `51989250851` passed 5/5; package qualification workflow `51989250872` passed 5/5, including the release-tree audit, clean wheel/sdist installs, installed-wheel suites, source parity, dependency boundaries, artifact audit, license inventory, CycloneDX SBOM verification, Ruff correctness lint, and `pip-audit`; storage/integration workflow `51989250906` passed. Package evidence artifacts were uploaded for all five Python versions. The full repository test suite, process/remote worker tests, recovery and streaming tests, serving, memory, training, and model lifecycle checks passed. The audited build/test requirements had no known vulnerabilities. CUDA remains an unqualified optional adapter and is excluded from supported release claims; no hardware pass is claimed. RID v3 remains experimental `0.1.0`, not stable or production-ready. No merge, tag, publication, or release was performed.
 
 
 
@@ -52,20 +52,20 @@ The implementation PR stack has been restacked in dependency order so each phase
 
 - Phase 55 → Phase 56 → Phase 57 → Phase 58 → Phase 59 → Phase 60.
 - The Phase 57–60 branches were rebuilt from their current parent trees while retaining only each phase's own changed files.
-- This repairs the earlier stale-parent divergence. It does not itself constitute test evidence or approval to merge.
-- Release status remains **HOLD / NOT RELEASE READY** until exact-head CI, artifact/build qualification, dependency and SBOM audits, clean-install tests, recovery fault-injection, and CUDA hardware limitations are resolved and documented.
+- This repairs the earlier stale-parent divergence. It does not itself constitute approval to merge.
+- The CPU-only experimental prerelease qualification is recorded below. CUDA remains explicitly unqualified and outside the supported release surface.
 
 
 ## Final cumulative qualification trigger
 
-The Phase 60 branch is the cumulative integration head. Its integrated workflows passed on the recorded exact head, and the release-tree contract audit is now enforced by the package workflow. Re-run all relevant checks on the latest branch head before changing the decision. The branch intentionally remains a draft; no merge, tag, or publication is authorized.
+The Phase 60 branch is the cumulative integration head. Its integrated workflows passed on the recorded exact head, and the release-tree contract audit is now enforced by the package workflow. The exact-head compatibility, package, and storage workflows passed; the release-tree contract audit is enforced in package CI. The branch intentionally remains a draft; no merge, tag, or publication is authorized.
 
 
 ## Phase 61 exact-head evidence addendum
 
-- Python compatibility workflow `51924738551`: completed successfully, 5/5 Python versions (3.10–3.14).
-- V3 package qualification workflow `51924738556`: completed successfully, 5/5 Python versions (3.10–3.14); clean wheel and sdist installs, installed-wheel suite, source parity, dependency boundary, artifact audit, license inventory, CycloneDX SBOM verification, Ruff correctness lint, and `pip-audit` all completed in the workflow.
-- Storage/integration workflow `51924738638`: completed successfully, including the process, remote-worker, streaming, serving, memory, training, and model-lifecycle checks and benchmark artifacts.
+- Python compatibility workflow `51989250851`: completed successfully, 5/5 Python versions (3.10–3.14).
+- V3 package qualification workflow `51989250872`: completed successfully, 5/5 Python versions (3.10–3.14); release-tree audit, source parity, runtime dependency boundary, full package suite, wheel/sdist build and audits, clean installs, SBOM/license checks, static correctness lint, and `pip-audit` all passed.
+- Storage/integration workflow `51989250906`: completed successfully, including the full repository suite, storage comparison, process and remote worker tests, streaming, serving, memory, training, model lifecycle, and benchmark artifacts.
 - Package evidence artifacts exist for Python 3.10, 3.11, 3.12, 3.13, and 3.14.
-- These results are for exact commit `280473d8721add52ee17834423759f7c3f8e2882a3285f046bfe50fc62a80eb2`. Commit `5f4b7e87f4024e417a7dd0f3c2dc4ea51b121becbda5989c0f1eb0f04b7e4754` adds the release-tree audit to package CI; the new head must be qualified before final status changes.
-- CUDA hardware is not a blocker for a CPU-only experimental prerelease, but CUDA remains unqualified and unsupported for release claims until real hardware validation.
+- PR #338 changes no root `pyproject.toml`, `MANIFEST.in`, or V2 publication workflow; the V2 package boundary remains intact.
+- CUDA hardware is not a blocker for this CPU-only experimental prerelease. CUDA remains unqualified and excluded from supported release claims until real hardware validation.
