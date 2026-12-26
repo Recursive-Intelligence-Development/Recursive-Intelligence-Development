@@ -90,8 +90,31 @@ class ProcessWorkerPool:
 
     @property
     def active_tasks(self) -> int:
+        self.wait_for_idle(timeout=0)
         with self._lock:
             return len(self._active)
+
+    def wait_for_idle(self, *, timeout: float | None = None) -> bool:
+        """Wait until all submitted tasks settle, reaping completed futures.
+
+        A zero timeout performs one synchronous reap without waiting. This is
+        useful before replaying a durable task identity after a failed batch.
+        """
+        if timeout is not None and (
+            type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout < 0
+        ):
+            raise ValueError("timeout must be a non-negative finite number or None")
+        deadline = None if timeout is None else monotonic() + timeout
+        while True:
+            with self._lock:
+                for task_id, (lease, future, executor) in tuple(self._active.items()):
+                    if future.done():
+                        self._finish(task_id, lease, executor, future)
+                if not self._active:
+                    return True
+            if deadline is not None and monotonic() >= deadline:
+                return False
+            sleep(0.005)
 
     def snapshot(self) -> dict[str, Any]:
         with self._lock:

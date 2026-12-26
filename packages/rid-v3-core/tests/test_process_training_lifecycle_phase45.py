@@ -42,6 +42,11 @@ def _process_gradient(replica_index, parameter_values, batch):
     }
 
 
+def _slow_process_gradient(replica_index, parameter_values, batch):
+    time.sleep(0.2)
+    return _process_gradient(replica_index, parameter_values, batch)
+
+
 def _trainer():
     replicas = (_Replica(TensorEngine(4096)), _Replica(TensorEngine(4096)))
     optimizer = SGD(replicas[0].parameters(), learning_rate=0.1)
@@ -333,6 +338,25 @@ def test_failed_replica_step_must_be_replayed_before_new_batch(tmp_path):
         coordinator.resume_pending()
         assert trainer.steps == 1
         assert coordinator.next_sequence == 1
+
+
+def test_process_training_timeout_waits_for_idle_before_replay(tmp_path):
+    trainer = _trainer()
+    with ProcessWorkerPool([WorkerDescriptor("timeout-a"), WorkerDescriptor("timeout-b")]) as pool:
+        coordinator = trainer.with_process_workers(
+            pool, _slow_process_gradient,
+            checkpoint_path=tmp_path / "timeout-replay.ridckpt",
+            retry_safe=True, task_timeout=0.03,
+        )
+        with pytest.raises(TimeoutError, match="remain active"):
+            coordinator.train_batch(_batches())
+        with pytest.raises(RuntimeError, match="still active"):
+            coordinator.resume_pending()
+        assert pool.wait_for_idle(timeout=5)
+        coordinator.replica_step = _process_gradient
+        coordinator.task_timeout = None
+        assert coordinator.resume_pending() == pytest.approx(3.5)
+        assert trainer.steps == 1
 
 
 def test_governance_restart_rejects_champion_mismatch(tmp_path):

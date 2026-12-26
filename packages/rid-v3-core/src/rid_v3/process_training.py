@@ -197,17 +197,17 @@ class ProcessBackedSynchronousTrainer:
                 results[index] = task.result(timeout=self.task_timeout)
             except BrokenProcessPool:
                 failures.append(index)
-            except BaseException:
+            except BaseException as task_error:
                 for pending in submitted:
                     pending.cancel()
                 # A sibling task may already be running when another replica
-                # fails. Drain every dispatched future before returning so an
-                # immediate replay cannot collide with the prior step's task IDs.
-                for pending in submitted:
-                    try:
-                        pending.result()
-                    except BaseException:
-                        pass
+                # fails. Do not permit a replay to reuse its task IDs until all
+                # submitted futures have settled. Respect task_timeout while
+                # draining; callers can retry resume_pending after the pool idles.
+                if not self.worker_pool.wait_for_idle(timeout=self.task_timeout):
+                    raise TimeoutError(
+                        "replica worker tasks remain active after failure; wait for them to settle before replay"
+                    ) from task_error
                 raise
         for index in failures:
             results[index] = self.worker_pool.run_recoverable(
@@ -448,6 +448,10 @@ class ProcessBackedSynchronousTrainer:
         """Replay the last uncommitted batch captured before worker dispatch."""
         if self._pending is None:
             raise ValueError("there is no interrupted in-flight training step to resume")
+        if not self.worker_pool.wait_for_idle(timeout=0):
+            raise RuntimeError(
+                "replica worker tasks are still active; wait for them to settle before replay"
+            )
         pending = self._pending
         self._pending = None
         try:
