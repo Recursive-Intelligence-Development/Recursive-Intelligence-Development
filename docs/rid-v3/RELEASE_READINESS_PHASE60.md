@@ -71,3 +71,17 @@ The Phase 60 branch is the cumulative integration head. Its integrated workflows
 - The audited build/test requirements had no known vulnerabilities. Package evidence artifacts were uploaded for Python 3.10–3.14.
 - PR #338 changes no root `pyproject.toml`, `MANIFEST.in`, or V2 publication workflow; the V2 package boundary remains intact.
 - CUDA hardware is not a blocker for this CPU-only experimental prerelease. CUDA remains unqualified and excluded from supported release claims until real hardware validation.
+
+## Phase 62 exact-head requalification addendum
+
+**Current cumulative code head:** `6f7b6d21d38bda345af664b3b41293a4562caba47ee50b7281f0d2b4d5e8de56`.
+
+The three required GitHub Actions workflows were rerun on this exact PR head on 2026-12-26/27 and all completed successfully:
+
+- RID Python compatibility — run `51990993347`, all five Python jobs (3.10–3.14) passed.
+- RID V3 Core Package Qualification — run `51990993358`, all five Python jobs (3.10–3.14) passed. Each job completed source parity, runtime dependency boundary, release-tree audit, package tests, wheel/sdist build and audit, clean wheel/sdist installs, installed-wheel qualification suite, Ruff correctness lint, pip-audit, and evidence upload.
+- RID v3 Storage Prototype — run `51990993348`, the storage/integration job and all listed steps passed, including full repository tests, streaming, process and remote workers, serving, recovery, memory, training, model lifecycle, and benchmark uploads.
+
+Package evidence artifacts for Python 3.10–3.14 and ten storage/serving/training/benchmark evidence artifacts were uploaded and were not expired at verification time. This exact-head rerun supersedes earlier workflow IDs in this ledger for current qualification status.
+
+**Current qualification decision:** CPU-only experimental prerelease candidate remains qualified for release-candidate review. This is not a stable or production-ready release declaration. CUDA remains optional, unqualified, and excluded from the supported release surface; no hardware pass is claimed. The package remains version `0.1.0`, is not published to PyPI, and has no publishing workflow or release credentials configured. PR #338 remains open and draft. No merge, tag, publication, or release was performed.
