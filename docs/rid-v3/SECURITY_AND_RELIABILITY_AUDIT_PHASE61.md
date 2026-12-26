@@ -1,6 +1,6 @@
 # RID v3 Security and Reliability Audit — Phase 61
 
-**Assessment: targeted source review completed; all listed code corrections passed exact-head CI on `d64c56182f1eb6eaa987a9a44f94176a689feff323209b41e19cfa127d951f74`. This is not a penetration test or independent security certification.**
+**Assessment: targeted source review completed; all listed code corrections passed exact-head CI on `6f7b6d21d38bda345af664b3b41293a4562caba47ee50b7281f0d2b4d5e8de56`. A later exact-head requalification on the same code head also passed all three workflows (Python compatibility `51990993347`, package qualification `51990993358`, storage/integration `51990993348`). This is not a penetration test or independent security certification.**
 
 Audit target: cumulative RID v3 branch `rid-v3-release-evidence-phase60`, package `packages/rid-v3-core`, with the repository's V2 package boundary preserved.
 
@@ -127,8 +127,8 @@ Correction:
 
 ## Exact-head verification results
 
-1. Package qualification passed on Python 3.10–3.14, including clean wheel and sdist installs and the complete installed-wheel suite (workflow `51990581928`, 5/5 jobs).
-2. Full storage/process/recovery workflow completed successfully without timeout or cancellation (workflow `51990581918`).
+1. Package qualification passed on Python 3.10–3.14, including clean wheel and sdist installs and the complete installed-wheel suite (workflow `51990993358`, 5/5 jobs).
+2. Full storage/process/recovery workflow completed successfully without timeout or cancellation (workflow `51990993348`).
 3. Installed-package numerical, gradient, NN, transformer, and checkpoint/recovery tests passed as part of the five-version package matrix.
 4. Artifact-content, source-parity, runtime-dependency, license-inventory, CycloneDX SBOM, and `pip-audit` checks passed. The audited build/test requirements had no known vulnerabilities.
 5. Process loss, interrupted checkpoint, replay, worker lifecycle, and related failure-path regression tests passed in the integrated workflows.
