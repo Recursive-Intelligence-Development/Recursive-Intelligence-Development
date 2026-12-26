@@ -54,6 +54,8 @@ jobs:
         run: python packages/rid-v3-core/tools/check_source_parity.py
       - name: Audit runtime imports and package dependencies
         run: python packages/rid-v3-core/tools/audit_dependencies.py
+      - name: Audit isolated V3 release tree and V2 boundary
+        run: python packages/rid-v3-core/tools/release_readiness.py .
       - name: Run package boundary tests
         working-directory: packages/rid-v3-core
         run: PYTHONPATH=src python -m pytest -vv -o faulthandler_timeout=180 --timeout=45 --timeout-method=thread tests
