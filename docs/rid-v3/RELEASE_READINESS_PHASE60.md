@@ -90,7 +90,7 @@ Package evidence artifacts for Python 3.10–3.14 and ten storage/serving/traini
 
 The following repository-level checks were performed after the Phase 62 qualification:
 
-- Added `.github/workflows/rid-v3-codeql.yml`, using the official CodeQL Action v4.39.6 commit pin (`819595899d1cfe1cc8699600736abce75d59edb3`). It analyzes Python on pushes, pull requests targeting `main` or `rid-v3/**`, and a weekly schedule. The first run is pending; no CodeQL clean result is claimed yet.
+- Added `.github/workflows/rid-v3-codeql.yml`, using the official CodeQL Action v4.39.6 commit pin (`819595899d1cfe1cc8699600736abce75d59edb3`). It analyzes Python on pushes, pull requests targeting `main` or `rid-v3/**`, and a weekly schedule. The initial analysis completed successfully on the Phase 63 exact head (run `51992816358`); SARIF upload and processing completed successfully. The connector cannot read the resulting alert inventory, so no zero-alert claim is made.
 - Added a dedicated Dependabot pip update target for `/packages/rid-v3-core/tools`, so the isolated package's build/test requirements are explicitly included in weekly dependency-update monitoring. This is configuration evidence, not proof that all alerts are clear.
 - Verified the repository exposes two active rulesets. The default-branch ruleset requires strict status checks, conversation resolution, deletion/force-push protection, and has no bypass actors. It currently lists the repository's existing V2/core status contexts; it does not yet list the three RID v3 qualification workflow names.
 - Verified the active `refs/tags/v*` ruleset blocks tag updates and deletion and has no bypass actors.
@@ -99,3 +99,16 @@ The following repository-level checks were performed after the Phase 62 qualific
 - The root `release.yml` and `pypi-publish.yml` workflows explicitly validate/publish RIDPy V2 `2.0.0`; they are not V3 publishing workflows. V3 remains unpublished at `0.1.0`, and no V3 publish action was invoked.
 
 **Governance status:** improved but not fully closed. CodeQL must complete successfully and its findings must be triaged; alert inventories need an authorized read; the final promotion path must use protected `main`. These are explicit release-governance gates, not CPU/CUDA hardware requirements.
+
+### Phase 63 exact-head CI evidence
+
+**Exact head:** `820521e4201638a015a414a683f35be41ce4a4bafcb2bd94f79c3285a1b828e5`.
+
+All four workflows completed successfully on this exact head:
+
+- RID Python compatibility — run `51992816371`, all five Python versions passed.
+- RID v3 Storage Prototype — run `51992816364`, all 57 workflow steps completed successfully, including full repository tests, process/remote workers, storage, streaming, serving, recovery, memory, training and benchmark artifact uploads.
+- RID V3 Core Package Qualification — run `51992816415`, all five Python 3.10–3.14 jobs passed. The five per-version package evidence artifacts were uploaded and were not expired at verification time.
+- RID v3 CodeQL security analysis — run `51992816358`, completed successfully; analysis results were successfully uploaded and processed by GitHub.
+
+This closes the workflow-execution gate for CodeQL setup and exact-head CPU/package/storage qualification. It does not close alert triage: the connected integration cannot retrieve the code-scanning alert inventory. Dependabot monitoring configuration is present for root manifests and the V3 build/test requirements, but the live Dependabot alert inventory remains unverified.
