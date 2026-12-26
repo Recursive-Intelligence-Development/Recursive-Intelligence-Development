@@ -63,3 +63,12 @@ updates:
         update-types:
           - minor
           - patch
+
+  - package-ecosystem: pip
+    directory: /packages/rid-v3-core/tools
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:20"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 5
