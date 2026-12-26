@@ -1,6 +1,8 @@
 """Phase 45 process training and governed candidate lifecycle tests."""
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from rid_v3 import (
@@ -25,6 +27,10 @@ class _Replica(Module):
 
 
 def _failing_process_gradient(replica_index, parameter_values, batch):
+    # Keep the second replica in flight after the first failure so the caller
+    # must drain sibling work before replaying the same durable step identity.
+    if replica_index == 1:
+        time.sleep(0.15)
     raise RuntimeError("simulated replica computation failure")
 
 

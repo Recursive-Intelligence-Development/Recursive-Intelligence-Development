@@ -200,6 +200,14 @@ class ProcessBackedSynchronousTrainer:
             except BaseException:
                 for pending in submitted:
                     pending.cancel()
+                # A sibling task may already be running when another replica
+                # fails. Drain every dispatched future before returning so an
+                # immediate replay cannot collide with the prior step's task IDs.
+                for pending in submitted:
+                    try:
+                        pending.result()
+                    except BaseException:
+                        pass
                 raise
         for index in failures:
             results[index] = self.worker_pool.run_recoverable(
