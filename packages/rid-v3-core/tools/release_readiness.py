@@ -62,6 +62,28 @@ def audit_release_tree(root: Path) -> dict:
     required_files = ("README.md", "LICENSE", "pyproject.toml")
     checks["package_release_documents_present"] = all((package / name).is_file() for name in required_files)
 
+    codeql_path = root / ".github" / "workflows" / "rid-v3-codeql.yml"
+    codeql_text = codeql_path.read_text() if codeql_path.is_file() else ""
+    checks["codeql_python_analysis_configured"] = (
+        "pull_request:" in codeql_text
+        and "languages: python" in codeql_text
+        and "security-events: write" in codeql_text
+        and len(re.findall(r"github/codeql-action/(?:init|analyze)@[0-9a-f]{40}", codeql_text)) == 2
+    )
+    dependabot_path = root / ".github" / "dependabot.yml"
+    dependabot_text = dependabot_path.read_text() if dependabot_path.is_file() else ""
+    checks["v3_build_tool_dependabot_target"] = (
+        "package-ecosystem: pip" in dependabot_text
+        and "directory: /packages/rid-v3-core/tools" in dependabot_text
+    )
+
+    v2_publish_path = root / ".github" / "workflows" / "pypi-publish.yml"
+    v2_publish_text = v2_publish_path.read_text() if v2_publish_path.is_file() else ""
+    checks["v2_publish_workflow_remains_v2_only"] = (
+        "ridpy" in v2_publish_text.lower()
+        and "rid-v3-core" not in v2_publish_text
+    )
+
     workflow = (root / ".github" / "workflows" / "rid-v3-storage.yml").read_text()
     for phase in range(33, 39):
         checks[f"phase_{phase}_qualification_registered"] = (
