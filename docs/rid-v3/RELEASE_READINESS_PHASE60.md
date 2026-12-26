@@ -85,3 +85,17 @@ The three required GitHub Actions workflows were rerun on the exact PR head `e7f
 Package evidence artifacts for Python 3.10–3.14 and ten storage/serving/training/benchmark evidence artifacts were uploaded and were not expired at verification time. This exact-head rerun supersedes earlier workflow IDs in this ledger for current qualification status.
 
 **Current qualification decision:** CPU-only experimental prerelease candidate remains qualified for release-candidate review. This is not a stable or production-ready release declaration. CUDA remains optional, unqualified, and excluded from the supported release surface; no hardware pass is claimed. The package remains version `0.1.0`, is not published to PyPI, and has no publishing workflow or release credentials configured. PR #338 remains open and draft. No merge, tag, publication, or release was performed.
+
+## Phase 63 release-governance hardening
+
+The following repository-level checks were performed after the Phase 62 qualification:
+
+- Added `.github/workflows/rid-v3-codeql.yml`, using the official CodeQL Action v4.39.6 commit pin (`819595899d1cfe1cc8699600736abce75d59edb3`). It analyzes Python on pushes, pull requests targeting `main` or `rid-v3/**`, and a weekly schedule. The first run is pending; no CodeQL clean result is claimed yet.
+- Added a dedicated Dependabot pip update target for `/packages/rid-v3-core/tools`, so the isolated package's build/test requirements are explicitly included in weekly dependency-update monitoring. This is configuration evidence, not proof that all alerts are clear.
+- Verified the repository exposes two active rulesets. The default-branch ruleset requires strict status checks, conversation resolution, deletion/force-push protection, and has no bypass actors. It currently lists the repository's existing V2/core status contexts; it does not yet list the three RID v3 qualification workflow names.
+- Verified the active `refs/tags/v*` ruleset blocks tag updates and deletion and has no bypass actors.
+- PR #338 currently targets the staging branch `rid-v3/recoverable-process-tasks-phase44a`, while the active branch ruleset applies only to `~DEFAULT_BRANCH`. Therefore the default-branch protection does not govern merging PR #338 into its current base. Any eventual promotion to `main` must occur through the protected default-branch path and satisfy its applicable checks.
+- The connected GitHub integration cannot read the branch-protection endpoint or the code-scanning/Dependabot alert inventories. No claim of zero alerts or independently verified branch-protection settings is made. The ruleset records above were read directly from the repository rulesets API.
+- The root `release.yml` and `pypi-publish.yml` workflows explicitly validate/publish RIDPy V2 `2.0.0`; they are not V3 publishing workflows. V3 remains unpublished at `0.1.0`, and no V3 publish action was invoked.
+
+**Governance status:** improved but not fully closed. CodeQL must complete successfully and its findings must be triaged; alert inventories need an authorized read; the final promotion path must use protected `main`. These are explicit release-governance gates, not CPU/CUDA hardware requirements.
