@@ -112,3 +112,23 @@ All four workflows completed successfully on this exact head:
 - RID v3 CodeQL security analysis — run `51992816358`, completed successfully; analysis results were successfully uploaded and processed by GitHub.
 
 This closes the workflow-execution gate for CodeQL setup and exact-head CPU/package/storage qualification. It does not close alert triage: the connected integration cannot retrieve the code-scanning alert inventory. Dependabot monitoring configuration is present for root manifests and the V3 build/test requirements, but the live Dependabot alert inventory remains unverified.
+
+## Phase 64 exact-head requalification
+
+**Exact implementation and governance head:** `3c80a83ab246a0e8ccd883f7b8442db5cda80e120779fbe4fec99483a8e7304c`.
+
+The release-tree contract audit was strengthened to require:
+- a pull-request-capable Python CodeQL workflow with `security-events: write` and SHA-pinned init/analyze actions;
+- a dedicated Dependabot pip target for `packages/rid-v3-core/tools`;
+- an explicit check that the root RIDPy V2 PyPI publication workflow remains V2-only.
+
+All required workflows passed on this exact head:
+
+- RID Python compatibility — run `51993308188`, 5/5 Python versions passed.
+- RID V3 Core Package Qualification — run `51993308154`, 5/5 Python versions passed, including the expanded release-tree audit, wheel/sdist clean installs, installed-wheel suite, dependency audit, SBOM, and license checks.
+- RID v3 Storage Prototype — run `51993308173`, all 58 workflow steps passed; ten storage, memory, CPU-kernel, native CPU, training, model-lifecycle, and serving evidence artifacts were uploaded.
+- RID v3 CodeQL security analysis — PR run `51993308234` and push run `51993300557` both passed; analysis upload and processing succeeded.
+
+All five per-version package evidence artifacts were uploaded and were not expired at verification time. The audit requirements are now enforced by package CI, not merely described in this ledger.
+
+**Status:** exact-head CPU/package/storage/CodeQL workflow qualification is green. This remains a CPU-only experimental release-candidate qualification, not a stable or production-ready declaration. The live code-scanning/Dependabot alert inventories remain unavailable through the connected integration, so alert triage and zero-alert status are not claimed. PR #338 remains draft and targets the staging branch; default-branch protection does not apply to that staging base. Any future promotion to `main` must use the active default-branch ruleset and satisfy the required checks. No merge, tag, publication, or release was performed.
