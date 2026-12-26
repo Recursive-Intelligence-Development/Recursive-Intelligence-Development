@@ -1,6 +1,6 @@
 # RID v3 release-readiness evidence ledger
 
-**Assessment: CPU-only experimental prerelease qualification passed on exact head `1d179aa96de19eac9c81ebfeb1991120bfe03592076dcaac824df8a603bac4e2`.** This ledger distinguishes a CPU-only experimental prerelease from any CUDA hardware claim. It is not approval to merge, publish, or make a stable-release claim.
+**Assessment: CPU-only experimental prerelease qualification passed on exact head `d64c56182f1eb6eaa987a9a44f94176a689feff323209b41e19cfa127d951f74`.** This ledger distinguishes a CPU-only experimental prerelease from any CUDA hardware claim. It is not approval to merge, publish, or make a stable-release claim.
 
 ## Scope and isolation
 
@@ -14,10 +14,10 @@
 
 | Area | Current implementation | Evidence state |
 |---|---|---|
-| Streaming recovery | Stable source identity, indexed batches, acknowledged cursor, replay from committed boundary (Phase 55 / PR #332). | Integrated storage workflow passed on exact head `280473d8721add52ee17834423759f7c3f8e2882a3285f046bfe50fc62a80eb2` (run `51924738638`). |
-| Distributed streaming transaction | Streaming replica group, commit callback after optimizer update and replica broadcast, cursor included in the same durable checkpoint (Phase 56 / PR #333). | Integrated storage workflow passed on the exact head; see run `51924738638`. |
-| Native neural-network modules | Sigmoid, LeakyReLU, GELU approximation, Flatten; existing Linear, ReLU, Tanh, Module, Sequential, MSELoss and native optimizers (Phase 57 / PR #334). | Package matrix passed on Python 3.10–3.14 (run `51924738556`); full storage/integration workflow passed (run `51924738638`). |
-| Transformer stack | Existing embeddings, positional encoding, layer norm, attention and encoder; added cross-attention, causal decoder layer and decoder stack (Phase 58 / PR #335). | Package matrix passed on Python 3.10–3.14 (run `51924738556`); full storage/integration workflow passed (run `51924738638`). Numerical parity and performance remain research-reference scope. |
+| Streaming recovery | Stable source identity, indexed batches, acknowledged cursor, replay from committed boundary (Phase 55 / PR #332). | Integrated storage workflow passed on exact head `d64c56182f1eb6eaa987a9a44f94176a689feff323209b41e19cfa127d951f74` (run `51990581918`). |
+| Distributed streaming transaction | Streaming replica group, commit callback after optimizer update and replica broadcast, cursor included in the same durable checkpoint (Phase 56 / PR #333). | Integrated storage workflow passed on the exact head; see run `51990581918`. |
+| Native neural-network modules | Sigmoid, LeakyReLU, GELU approximation, Flatten; existing Linear, ReLU, Tanh, Module, Sequential, MSELoss and native optimizers (Phase 57 / PR #334). | Package matrix passed on Python 3.10–3.14 (run `51990581928`); full storage/integration workflow passed (run `51990581918`). |
+| Transformer stack | Existing embeddings, positional encoding, layer norm, attention and encoder; added cross-attention, causal decoder layer and decoder stack (Phase 58 / PR #335). | Package matrix passed on Python 3.10–3.14 (run `51990581928`); full storage/integration workflow passed (run `51990581918`). Numerical parity and performance remain research-reference scope. |
 | Optional GPU | Standard-library CUDA Driver API adapter with explicit float64 vector-add/multiply PTX kernels (Phase 59 / PR #336). | CPU import/contract qualification passed as part of package matrix. No CUDA hardware result is claimed. This adapter is explicitly outside the supported CPU-only experimental release claims; hardware validation is required only before advertising or supporting CUDA execution. |
 
 ## Required release gates
@@ -42,7 +42,7 @@
 
 ## Final decision
 
-**CPU-only experimental prerelease candidate: qualified.** On exact head `1d179aa96de19eac9c81ebfeb1991120bfe03592076dcaac824df8a603bac4e2`: Python compatibility workflow `51989250851` passed 5/5; package qualification workflow `51989250872` passed 5/5, including the release-tree audit, clean wheel/sdist installs, installed-wheel suites, source parity, dependency boundaries, artifact audit, license inventory, CycloneDX SBOM verification, Ruff correctness lint, and `pip-audit`; storage/integration workflow `51989250906` passed. Package evidence artifacts were uploaded for all five Python versions. The full repository test suite, process/remote worker tests, recovery and streaming tests, serving, memory, training, and model lifecycle checks passed. The audited build/test requirements had no known vulnerabilities. CUDA remains an unqualified optional adapter and is excluded from supported release claims; no hardware pass is claimed. RID v3 remains experimental `0.1.0`, not stable or production-ready. No merge, tag, publication, or release was performed.
+**CPU-only experimental prerelease candidate: qualified.** On exact head `d64c56182f1eb6eaa987a9a44f94176a689feff323209b41e19cfa127d951f74`: Python compatibility workflow `51990581911` passed 5/5; package qualification workflow `51990581928` passed 5/5, including the release-tree audit, clean wheel/sdist installs, installed-wheel suites, source parity, dependency boundaries, artifact audit, license inventory, CycloneDX SBOM verification, Ruff correctness lint, and `pip-audit`; storage/integration workflow `51990581918` passed. Package evidence artifacts were uploaded for all five Python versions. The full repository test suite, process/remote worker tests, recovery and streaming tests, serving, memory, training, and model lifecycle checks passed. The additional replica-failure drain and bounded-timeout replay regression tests passed. The audited build/test requirements had no known vulnerabilities. CUDA remains an unqualified optional adapter and is excluded from supported release claims; no hardware pass is claimed. RID v3 remains experimental `0.1.0`, not stable or production-ready. No merge, tag, publication, or release was performed.
 
 
 
@@ -63,9 +63,11 @@ The Phase 60 branch is the cumulative integration head. Its integrated workflows
 
 ## Phase 61 exact-head evidence addendum
 
-- Python compatibility workflow `51989250851`: completed successfully, 5/5 Python versions (3.10–3.14).
-- V3 package qualification workflow `51989250872`: completed successfully, 5/5 Python versions (3.10–3.14); release-tree audit, source parity, runtime dependency boundary, full package suite, wheel/sdist build and audits, clean installs, SBOM/license checks, static correctness lint, and `pip-audit` all passed.
-- Storage/integration workflow `51989250906`: completed successfully, including the full repository suite, storage comparison, process and remote worker tests, streaming, serving, memory, training, model lifecycle, and benchmark artifacts.
-- Package evidence artifacts exist for Python 3.10, 3.11, 3.12, 3.13, and 3.14.
+- Exact code head: `d64c56182f1eb6eaa987a9a44f94176a689feff323209b41e19cfa127d951f74`.
+- Python compatibility workflow `51990581911`: completed successfully, 5/5 Python versions (3.10–3.14).
+- V3 package qualification workflow `51990581928`: completed successfully, 5/5 Python versions (3.10–3.14); release-tree audit, source parity, runtime dependency boundary, complete package suites, wheel/sdist builds and audits, clean installs, SBOM/license checks, static correctness lint, and `pip-audit` all passed.
+- Storage/integration workflow `51990581918`: completed successfully, all 58 workflow steps passed, including full repository tests, storage comparison, process and remote worker tests, streaming, serving, memory, training, model lifecycle, release-readiness and release-governance checks, and benchmark artifact uploads.
+- The new process-training failure-drain and bounded-timeout/replay regressions passed in the package matrix.
+- The audited build/test requirements had no known vulnerabilities. Package evidence artifacts were uploaded for Python 3.10–3.14.
 - PR #338 changes no root `pyproject.toml`, `MANIFEST.in`, or V2 publication workflow; the V2 package boundary remains intact.
 - CUDA hardware is not a blocker for this CPU-only experimental prerelease. CUDA remains unqualified and excluded from supported release claims until real hardware validation.

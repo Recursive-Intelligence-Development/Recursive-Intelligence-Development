@@ -1,6 +1,6 @@
 # RID v3 Security and Reliability Audit — Phase 61
 
-**Assessment: targeted source review completed; all listed code corrections passed exact-head CI on `1d179aa96de19eac9c81ebfeb1991120bfe03592076dcaac824df8a603bac4e2`. This is not a penetration test or independent security certification.**
+**Assessment: targeted source review completed; all listed code corrections passed exact-head CI on `d64c56182f1eb6eaa987a9a44f94176a689feff323209b41e19cfa127d951f74`. This is not a penetration test or independent security certification.**
 
 Audit target: cumulative RID v3 branch `rid-v3-release-evidence-phase60`, package `packages/rid-v3-core`, with the repository's V2 package boundary preserved.
 
@@ -95,6 +95,16 @@ Correction:
 - Bind each backend instance to its creating thread and reject cross-thread use/close, matching CUDA driver context current-thread semantics.
 - Actual driver/context behavior still requires a compatible NVIDIA hardware runner.
 
+### 8. Failed replica batch could return before sibling tasks settled — fixed and verified
+
+When one replica task raised an application exception, the coordinator cancelled all submitted futures but returned immediately. A sibling process that was already running could remain registered as active; replaying the same durable training step then collided with its previous task ID. A configured task timeout also needed to avoid turning cleanup into an unbounded wait.
+
+Correction:
+- Added `ProcessWorkerPool.wait_for_idle(timeout=...)`, which synchronously reaps completed futures and can wait for all active tasks to settle within a finite deadline.
+- Failed replica batches cancel siblings and wait for the pool to become idle before returning. If the configured timeout expires while siblings remain active, the coordinator raises a clear timeout and preserves the pending step.
+- `resume_pending()` refuses replay while any prior replica tasks remain active; callers can retry after the pool becomes idle.
+- Added regression tests for immediate replay after a delayed sibling failure and for bounded timeout, refused premature replay, worker drain, and successful retry.
+
 ## Documentation and project hygiene
 
 - Updated the root README to distinguish the implemented V3 experimental package from the original architecture roadmap.
@@ -117,12 +127,12 @@ Correction:
 
 ## Exact-head verification results
 
-1. Package qualification passed on Python 3.10–3.14, including clean wheel and sdist installs and the complete installed-wheel suite (workflow `51989250872`, 5/5 jobs).
-2. Full storage/process/recovery workflow completed successfully without timeout or cancellation (workflow `51989250906`).
+1. Package qualification passed on Python 3.10–3.14, including clean wheel and sdist installs and the complete installed-wheel suite (workflow `51990581928`, 5/5 jobs).
+2. Full storage/process/recovery workflow completed successfully without timeout or cancellation (workflow `51990581918`).
 3. Installed-package numerical, gradient, NN, transformer, and checkpoint/recovery tests passed as part of the five-version package matrix.
 4. Artifact-content, source-parity, runtime-dependency, license-inventory, CycloneDX SBOM, and `pip-audit` checks passed. The audited build/test requirements had no known vulnerabilities.
 5. Process loss, interrupted checkpoint, replay, worker lifecycle, and related failure-path regression tests passed in the integrated workflows.
 6. The V3 release-tree audit passed in all five package matrix jobs; PR #338 changes no root V2 packaging files, manifest, or V2 publication workflow.
 7. CUDA hardware qualification is not required for the CPU-only experimental prerelease. No CUDA hardware pass is claimed; actual hardware evidence remains mandatory before advertising or supporting CUDA execution.
 
-**Current decision: CPU-only experimental prerelease candidate qualified.** This is not stable/production approval. CUDA remains an unqualified optional adapter, excluded from supported release claims. No merge, tag, publication, or release was performed. Update the evidence only from exact-head workflow results.
+**Current decision: CPU-only experimental prerelease candidate qualified on the final code head.** This is not stable/production approval. CUDA remains an unqualified optional adapter, excluded from supported release claims. No merge, tag, publication, or release was performed. Update the evidence only from exact-head workflow results.
