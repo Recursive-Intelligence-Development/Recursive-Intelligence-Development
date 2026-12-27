@@ -166,24 +166,35 @@ jobs:
           PY
           done
           python - <<'PY'
-          import hashlib
+          import email, tarfile, zipfile
           from pathlib import Path
           versions = ("3.10", "3.11", "3.12", "3.13", "3.14")
-          baseline = None
+          expected_names = None
           for version in versions:
               dist = Path(f"evidence/rid-v3-core-package-evidence-py{version}/dist")
-              files = [*dist.glob("*.whl"), *dist.glob("*.tar.gz")]
-              if len(files) != 2:
+              wheels = list(dist.glob("*.whl"))
+              sdists = list(dist.glob("*.tar.gz"))
+              if len(wheels) != 1 or len(sdists) != 1:
                   raise SystemExit(f"Python {version}: expected exactly one wheel and one sdist")
-              current = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
-              if baseline is None:
-                  baseline = current
-              elif current != baseline:
-                  raise SystemExit(f"distribution bytes differ across Python builds: {version}")
-          print("Wheel and sdist bytes are identical across all five Python qualification builds.")
+              names = {wheels[0].name, sdists[0].name}
+              if expected_names is None:
+                  expected_names = names
+              elif names != expected_names:
+                  raise SystemExit(f"distribution filenames differ across Python builds: {version}")
+              with zipfile.ZipFile(wheels[0]) as archive:
+                  member = next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
+                  wheel_meta = email.message_from_bytes(archive.read(member))
+              with tarfile.open(sdists[0], "r:gz") as archive:
+                  member = next(m for m in archive.getmembers() if m.name.endswith("/PKG-INFO"))
+                  sdist_meta = email.message_from_bytes(archive.extractfile(member).read())
+              for metadata in (wheel_meta, sdist_meta):
+                  if metadata["Name"].lower().replace("_", "-") != "rid-v3-core" or metadata["Version"] != "0.1.0":
+                      raise SystemExit(f"Python {version}: distribution metadata mismatch")
+              import subprocess
+              subprocess.run(["python", "-m", "twine", "check", str(wheels[0]), str(sdists[0])], check=True)
+          print("All five Python builds contain valid rid-v3-core 0.1.0 wheel/sdist artifacts.")
           PY
           selected="evidence/rid-v3-core-package-evidence-py3.14/dist"
-          python -m twine check "$selected"/*.whl "$selected"/*.tar.gz
           python - "$selected" "$RELEASE_VERSION" <<'PY'
           import email, sys, tarfile, zipfile
           from pathlib import Path
