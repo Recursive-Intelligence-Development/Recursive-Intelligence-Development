@@ -36,6 +36,11 @@ jobs:
           fetch-depth: 0
           ref: main
 
+      - name: Set up Python for metadata verification
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
       - name: Require protected main and immutable release-tag rulesets
         env:
           GH_TOKEN: ${{ secrets.RID_PROTECTION_AUDIT_TOKEN }}
@@ -191,7 +196,7 @@ jobs:
                   if metadata["Name"].lower().replace("_", "-") != "rid-v3-core" or metadata["Version"] != os.environ["RELEASE_VERSION"]:
                       raise SystemExit(f"Python {version}: distribution metadata mismatch")
               subprocess.run(["python", "-m", "twine", "check", str(wheels[0]), str(sdists[0])], check=True)
-          print("All five Python builds contain valid rid-v3-core 0.1.0 wheel/sdist artifacts.")
+          print(f"All five Python builds contain valid rid-v3-core {os.environ['RELEASE_VERSION']} wheel/sdist artifacts.")
           PY
           selected="evidence/rid-v3-core-package-evidence-py3.14/dist"
           python - "$selected" "$RELEASE_VERSION" <<'PY'
@@ -308,6 +313,11 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - name: Set up Python for final package checks
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
       - name: Download verified V3 release bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -317,16 +327,25 @@ jobs:
       - name: Recheck bundle checksums and isolate the two V3 distributions
         env:
           RELEASE_VERSION: ${{ needs.verify.outputs.release_version }}
+          RELEASE_TAG: ${{ needs.verify.outputs.release_tag }}
+          RELEASE_SHA: ${{ needs.verify.outputs.release_sha }}
         shell: bash
         run: |
           set -euo pipefail
           (cd release-evidence && sha256sum --check SHA256SUMS)
           python -m pip install --disable-pip-version-check twine==6.2.0
           python - "$RELEASE_VERSION" <<'PY'
-          import email, sys, tarfile, zipfile
+          import email, json, os, sys, tarfile, zipfile
           from pathlib import Path
           version = sys.argv[1]
           root = Path("release-evidence")
+          provenance = json.loads((root / "release-provenance.json").read_text())
+          if provenance.get("distribution") != "rid-v3-core" or provenance.get("version") != version:
+              raise SystemExit("release provenance distribution/version mismatch")
+          if provenance.get("tag") != os.environ["RELEASE_TAG"] or provenance.get("source_commit") != os.environ["RELEASE_SHA"]:
+              raise SystemExit("release provenance tag/source SHA mismatch")
+          if provenance.get("verified_slsa_provenance") is not True or provenance.get("qualified_python_versions") != ["3.10", "3.11", "3.12", "3.13", "3.14"]:
+              raise SystemExit("release provenance does not contain the complete verified qualification evidence")
           files = [p for p in root.iterdir() if p.is_file()]
           wheels = list(root.glob("*.whl"))
           sdists = list(root.glob("*.tar.gz"))
