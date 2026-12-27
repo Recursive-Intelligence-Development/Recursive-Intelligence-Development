@@ -1,0 +1,344 @@
+name: Publish RID v3 experimental package (protected, manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing protected RID v3 tag (must match the package version)
+        required: true
+        type: string
+        default: v0.1.0
+
+permissions: {}
+
+concurrency:
+  group: rid-v3-core-pypi-publish
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify protected source, five-version qualification, artifacts and provenance
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      attestations: read
+      contents: read
+    outputs:
+      release_tag: ${{ steps.target.outputs.release_tag }}
+      release_sha: ${{ steps.target.outputs.release_sha }}
+      release_version: ${{ steps.target.outputs.release_version }}
+    steps:
+      - name: Check out protected main and release governance
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Require protected main and immutable release-tag rulesets
+        env:
+          GH_TOKEN: ${{ secrets.RID_PROTECTION_AUDIT_TOKEN }}
+        run: bash .github/scripts/verify_release_protection.sh publish
+
+      - name: Validate exact protected tag and approved commit SHA
+        id: target
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          APPROVED_RELEASE_SHA: ${{ secrets.RID_V3_RELEASE_SHA }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == "refs/heads/main" ]] || { echo "Dispatch must run from main." >&2; exit 1; }
+          [[ "$RELEASE_TAG" =~ ^v0\.[0-9]+\.[0-9]+$ ]] || { echo "Only v0.x.y RID v3 experimental tags are accepted." >&2; exit 1; }
+          [[ "$APPROVED_RELEASE_SHA" =~ ^[0-9a-f]{64}$ ]] || { echo "RID_V3_RELEASE_SHA must contain the exact approved 64-character commit SHA." >&2; exit 1; }
+          git fetch origin main --tags
+          git show-ref --verify --quiet "refs/tags/$RELEASE_TAG" || { echo "Required protected tag does not exist: $RELEASE_TAG" >&2; exit 1; }
+          TAG_SHA="$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
+          [[ "$TAG_SHA" == "$APPROVED_RELEASE_SHA" ]] || { echo "Tag target does not equal RID_V3_RELEASE_SHA." >&2; exit 1; }
+          git merge-base --is-ancestor "$TAG_SHA" origin/main || { echo "Release commit is not reachable from protected main." >&2; exit 1; }
+          git checkout --detach "$TAG_SHA"
+          test -z "$(git status --porcelain)"
+          VERSION="$(python -c 'import tomllib; print(tomllib.load(open("packages/rid-v3-core/pyproject.toml", "rb"))["project"]["version"])')"
+          [[ "$RELEASE_TAG" == "v$VERSION" ]] || { echo "Tag/package version mismatch: $RELEASE_TAG vs $VERSION." >&2; exit 1; }
+          [[ "$VERSION" == 0.* ]] || { echo "Refusing non-experimental RID v3 version." >&2; exit 1; }
+          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "release_sha=$TAG_SHA" >> "$GITHUB_OUTPUT"
+          echo "release_version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Validated $RELEASE_TAG at $TAG_SHA for rid-v3-core $VERSION"
+
+      - name: Locate successful exact-SHA tag qualification run
+        id: qualification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ steps.target.outputs.release_sha }}
+          RELEASE_TAG: ${{ steps.target.outputs.release_tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUNS="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/rid-v3-core-package.yml/runs?head_sha=$SOURCE_SHA&event=push&per_page=100")"
+          RUN_ID="$(jq -er --arg sha "$SOURCE_SHA" --arg tag "$RELEASE_TAG" '
+            [.workflow_runs[]
+              | select(.head_sha == $sha and .head_branch == $tag and .event == "push"
+                and .status == "completed" and .conclusion == "success")]
+            | sort_by(.created_at) | last | .id // empty
+          ' <<< "$RUNS")"
+          [[ -n "$RUN_ID" ]] || { echo "No successful RID v3 qualification run exists for this exact tag and SHA." >&2; exit 1; }
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "qualification_run_id=$RUN_ID"
+
+      - name: Require all five Python qualification jobs to have succeeded
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.qualification.outputs.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" > qualification-jobs.json
+          jq -e '
+            .jobs as $jobs |
+            all([
+              "Package qualification (Python 3.10)",
+              "Package qualification (Python 3.11)",
+              "Package qualification (Python 3.12)",
+              "Package qualification (Python 3.13)",
+              "Package qualification (Python 3.14)"
+            ][]; . as $required | any($jobs[]; .name == $required and .status == "completed" and .conclusion == "success"))
+          ' qualification-jobs.json >/dev/null
+          echo "All five exact-SHA RID v3 package qualification jobs succeeded."
+
+      - name: Require five unexpired qualification evidence artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.qualification.outputs.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?per_page=100" > qualification-artifacts.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("qualification-artifacts.json").read_text())
+          expected = {f"rid-v3-core-package-evidence-py{v}" for v in ("3.10", "3.11", "3.12", "3.13", "3.14")}
+          found = [a for a in data.get("artifacts", []) if a.get("name", "").startswith("rid-v3-core-package-evidence-py")]
+          if {a.get("name") for a in found} != expected or len(found) != 5:
+              raise SystemExit("qualification artifact set does not exactly match the five required Python versions")
+          for artifact in found:
+              if artifact.get("expired") is not False or not str(artifact.get("digest", "")).startswith("sha256:"):
+                  raise SystemExit(f"missing, expired, or unhashed evidence artifact: {artifact.get('name')}")
+          print("Five unexpired SHA-256-addressed qualification artifacts verified.")
+          PY
+
+      - name: Download all five exact-run qualification artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: rid-v3-core-package-evidence-py*
+          path: evidence
+          merge-multiple: false
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.qualification.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Verify every wheel, sdist, SBOM and package inventory
+        env:
+          RELEASE_VERSION: ${{ steps.target.outputs.release_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check twine==6.2.0
+          for py in 3.10 3.11 3.12 3.13 3.14; do
+            evidence_dir="evidence/rid-v3-core-package-evidence-py$py"
+            dist_dir="$evidence_dir/dist"
+            test -d "$dist_dir"
+            test -f "$evidence_dir/build-dependencies.txt"
+            test -f "$evidence_dir/license-inventory.json"
+            test -f "$evidence_dir/memory-benchmark.json"
+            python packages/rid-v3-core/tools/audit_artifacts.py "$dist_dir"
+            python packages/rid-v3-core/tools/verify_sbom.py "$dist_dir"
+            python - "$evidence_dir/license-inventory.json" "$RELEASE_VERSION" <<'PY'
+          import json, sys
+          from pathlib import Path
+          data = json.loads(Path(sys.argv[1]).read_text())
+          assert data["distribution"] == "rid-v3-core"
+          assert data["version"] == sys.argv[2]
+          assert data["runtime_dependencies"] == []
+          assert data["vendored_third_party_code"] == []
+          PY
+          done
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          versions = ("3.10", "3.11", "3.12", "3.13", "3.14")
+          baseline = None
+          for version in versions:
+              dist = Path(f"evidence/rid-v3-core-package-evidence-py{version}/dist")
+              files = [*dist.glob("*.whl"), *dist.glob("*.tar.gz")]
+              if len(files) != 2:
+                  raise SystemExit(f"Python {version}: expected exactly one wheel and one sdist")
+              current = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+              if baseline is None:
+                  baseline = current
+              elif current != baseline:
+                  raise SystemExit(f"distribution bytes differ across Python builds: {version}")
+          print("Wheel and sdist bytes are identical across all five Python qualification builds.")
+          PY
+          selected="evidence/rid-v3-core-package-evidence-py3.14/dist"
+          python -m twine check "$selected"/*.whl "$selected"/*.tar.gz
+          python - "$selected" "$RELEASE_VERSION" <<'PY'
+          import email, sys, tarfile, zipfile
+          from pathlib import Path
+          dist = Path(sys.argv[1])
+          version = sys.argv[2]
+          wheels = list(dist.glob("*.whl"))
+          sdists = list(dist.glob("*.tar.gz"))
+          sboms = list(dist.glob("*.cdx.json"))
+          if len(wheels) != 1 or len(sdists) != 1 or len(sboms) != 1:
+              raise SystemExit("release artifact set must contain exactly one wheel, one sdist, and one CycloneDX SBOM")
+          if not wheels[0].name.startswith("rid_v3_core-") or not sdists[0].name.startswith("rid_v3_core-"):
+              raise SystemExit("refusing any distribution that is not named rid-v3-core")
+          with zipfile.ZipFile(wheels[0]) as archive:
+              metadata_name = next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
+              metadata = email.message_from_bytes(archive.read(metadata_name))
+          with tarfile.open(sdists[0], "r:gz") as archive:
+              member = next(m for m in archive.getmembers() if m.name.endswith("/PKG-INFO"))
+              metadata = email.message_from_bytes(archive.extractfile(member).read())
+          if metadata["Name"].lower().replace("_", "-") != "rid-v3-core" or metadata["Version"] != version:
+              raise SystemExit("wheel/sdist metadata does not identify the exact rid-v3-core version")
+          with zipfile.ZipFile(wheels[0]) as archive:
+              roots = {n.split("/", 1)[0] for n in archive.namelist() if not n.endswith("/")}
+              if "rid_v3" not in roots or any(root == "rid" for root in roots):
+                  raise SystemExit("wheel contains an unexpected package root")
+          print(f"Verified only rid-v3-core {version} wheel/sdist and its SBOM.")
+          PY
+
+      - name: Verify cryptographically signed SLSA provenance for wheel, sdist and SBOM
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.target.outputs.release_tag }}
+          SOURCE_SHA: ${{ steps.target.outputs.release_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          GH_VERSION="$(gh version | awk 'NR==1 {print $3}')"
+          if [[ "$(printf '%s\n' "2.102.0" "$GH_VERSION" | sort -V | head -n1)" != "2.102.0" ]]; then
+            echo "GitHub CLI >= 2.102.0 is required for exact source-ref attestation verification." >&2
+            exit 1
+          fi
+          dist="evidence/rid-v3-core-package-evidence-py3.14/dist"
+          for artifact in "$dist"/*.whl "$dist"/*.tar.gz "$dist"/rid-v3-core.cdx.json; do
+            gh attestation verify "$artifact" \
+              --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/rid-v3-core-package.yml" \
+              --source-ref "refs/tags/$RELEASE_TAG" \
+              --source-digest "$SOURCE_SHA" \
+              --deny-self-hosted-runners
+          done
+          echo "SLSA provenance signatures, signer workflow, exact tag and exact source SHA verified."
+
+      - name: Assemble immutable verified release evidence
+        env:
+          RELEASE_TAG: ${{ steps.target.outputs.release_tag }}
+          SOURCE_SHA: ${{ steps.target.outputs.release_sha }}
+          RELEASE_VERSION: ${{ steps.target.outputs.release_version }}
+          QUALIFICATION_RUN_ID: ${{ steps.qualification.outputs.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p verified
+          source_dir="evidence/rid-v3-core-package-evidence-py3.14/dist"
+          cp "$source_dir"/*.whl "$source_dir"/*.tar.gz "$source_dir"/rid-v3-core.cdx.json verified/
+          sha256sum verified/*.whl verified/*.tar.gz verified/*.cdx.json > verified/SHA256SUMS
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          checksums = {}
+          for line in Path("verified/SHA256SUMS").read_text().splitlines():
+              digest, name = line.split("  ", 1)
+              checksums[name] = digest
+          evidence = {
+              "schema": "https://in-toto.io/Statement/v1",
+              "distribution": "rid-v3-core",
+              "version": os.environ["RELEASE_VERSION"],
+              "tag": os.environ["RELEASE_TAG"],
+              "source_commit": os.environ["SOURCE_SHA"],
+              "qualification_workflow": ".github/workflows/rid-v3-core-package.yml",
+              "qualification_run_id": int(os.environ["QUALIFICATION_RUN_ID"]),
+              "qualified_python_versions": ["3.10", "3.11", "3.12", "3.13", "3.14"],
+              "verified_slsa_provenance": True,
+              "verified_subject_sha256": checksums,
+              "scope": "Only rid-v3-core distributions; root ridpy is excluded."
+          }
+          Path("verified/release-provenance.json").write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
+          PY
+
+      - name: Upload only the verified V3 release bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: rid-v3-core-verified-release
+          path: verified/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish only rid-v3-core to PyPI
+    needs: verify
+    if: github.ref == 'refs/heads/main' && needs.verify.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi-rid-v3
+      url: https://pypi.org/project/rid-v3-core/
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - name: Download verified V3 release bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: rid-v3-core-verified-release
+          path: release-evidence
+
+      - name: Recheck bundle checksums and isolate the two V3 distributions
+        env:
+          RELEASE_VERSION: ${{ needs.verify.outputs.release_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --check release-evidence/SHA256SUMS
+          python -m pip install --disable-pip-version-check twine==6.2.0
+          python - "$RELEASE_VERSION" <<'PY'
+          import email, sys, tarfile, zipfile
+          from pathlib import Path
+          version = sys.argv[1]
+          root = Path("release-evidence")
+          files = [p for p in root.iterdir() if p.is_file()]
+          wheels = list(root.glob("*.whl"))
+          sdists = list(root.glob("*.tar.gz"))
+          sboms = list(root.glob("*.cdx.json"))
+          if len(wheels) != 1 or len(sdists) != 1 or len(sboms) != 1:
+              raise SystemExit("verified release bundle must contain exactly one wheel, one sdist and one SBOM")
+          if not (root / "release-provenance.json").is_file() or not (root / "SHA256SUMS").is_file():
+              raise SystemExit("release provenance or checksum record is missing")
+          if not wheels[0].name.startswith("rid_v3_core-") or not sdists[0].name.startswith("rid_v3_core-"):
+              raise SystemExit("refusing to publish any distribution other than rid-v3-core")
+          with zipfile.ZipFile(wheels[0]) as archive:
+              name = next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
+              wheel_meta = email.message_from_bytes(archive.read(name))
+          with tarfile.open(sdists[0], "r:gz") as archive:
+              member = next(m for m in archive.getmembers() if m.name.endswith("/PKG-INFO"))
+              sdist_meta = email.message_from_bytes(archive.extractfile(member).read())
+          for metadata in (wheel_meta, sdist_meta):
+              if metadata["Name"].lower().replace("_", "-") != "rid-v3-core" or metadata["Version"] != version:
+                  raise SystemExit("distribution metadata does not match rid-v3-core and the approved version")
+          Path("dist").mkdir()
+          for path in (*wheels, *sdists):
+              path.rename(Path("dist") / path.name)
+          PY
+          python -m twine check dist/*
+          test "$(find dist -maxdepth 1 -type f | wc -l)" -eq 2
+          find dist -maxdepth 1 -type f -printf '%f\n'
+
+      - name: Publish the isolated rid-v3-core distributions through PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
