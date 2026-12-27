@@ -166,7 +166,7 @@ jobs:
           PY
           done
           python - <<'PY'
-          import email, tarfile, zipfile
+          import email, os, subprocess, tarfile, zipfile
           from pathlib import Path
           versions = ("3.10", "3.11", "3.12", "3.13", "3.14")
           expected_names = None
@@ -188,9 +188,8 @@ jobs:
                   member = next(m for m in archive.getmembers() if m.name.endswith("/PKG-INFO"))
                   sdist_meta = email.message_from_bytes(archive.extractfile(member).read())
               for metadata in (wheel_meta, sdist_meta):
-                  if metadata["Name"].lower().replace("_", "-") != "rid-v3-core" or metadata["Version"] != "0.1.0":
+                  if metadata["Name"].lower().replace("_", "-") != "rid-v3-core" or metadata["Version"] != os.environ["RELEASE_VERSION"]:
                       raise SystemExit(f"Python {version}: distribution metadata mismatch")
-              import subprocess
               subprocess.run(["python", "-m", "twine", "check", str(wheels[0]), str(sdists[0])], check=True)
           print("All five Python builds contain valid rid-v3-core 0.1.0 wheel/sdist artifacts.")
           PY
