@@ -198,12 +198,13 @@ jobs:
               raise SystemExit("refusing any distribution that is not named rid-v3-core")
           with zipfile.ZipFile(wheels[0]) as archive:
               metadata_name = next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
-              metadata = email.message_from_bytes(archive.read(metadata_name))
+              wheel_metadata = email.message_from_bytes(archive.read(metadata_name))
           with tarfile.open(sdists[0], "r:gz") as archive:
               member = next(m for m in archive.getmembers() if m.name.endswith("/PKG-INFO"))
-              metadata = email.message_from_bytes(archive.extractfile(member).read())
-          if metadata["Name"].lower().replace("_", "-") != "rid-v3-core" or metadata["Version"] != version:
-              raise SystemExit("wheel/sdist metadata does not identify the exact rid-v3-core version")
+              sdist_metadata = email.message_from_bytes(archive.extractfile(member).read())
+          for metadata in (wheel_metadata, sdist_metadata):
+              if metadata["Name"].lower().replace("_", "-") != "rid-v3-core" or metadata["Version"] != version:
+                  raise SystemExit("wheel/sdist metadata does not identify the exact rid-v3-core version")
           with zipfile.ZipFile(wheels[0]) as archive:
               roots = {n.split("/", 1)[0] for n in archive.namelist() if not n.endswith("/")}
               if "rid_v3" not in roots or any(root == "rid" for root in roots):
@@ -247,16 +248,16 @@ jobs:
           mkdir -p verified
           source_dir="evidence/rid-v3-core-package-evidence-py3.14/dist"
           cp "$source_dir"/*.whl "$source_dir"/*.tar.gz "$source_dir"/rid-v3-core.cdx.json verified/
-          sha256sum verified/*.whl verified/*.tar.gz verified/*.cdx.json > verified/SHA256SUMS
+          (cd verified && sha256sum *.whl *.tar.gz *.cdx.json > SHA256SUMS)
           python - <<'PY'
-          import json, os, subprocess
+          import json, os
           from pathlib import Path
           checksums = {}
           for line in Path("verified/SHA256SUMS").read_text().splitlines():
               digest, name = line.split("  ", 1)
               checksums[name] = digest
           evidence = {
-              "schema": "https://in-toto.io/Statement/v1",
+              "record_type": "rid-v3-release-evidence/v1",
               "distribution": "rid-v3-core",
               "version": os.environ["RELEASE_VERSION"],
               "tag": os.environ["RELEASE_TAG"],
@@ -266,6 +267,11 @@ jobs:
               "qualified_python_versions": ["3.10", "3.11", "3.12", "3.13", "3.14"],
               "verified_slsa_provenance": True,
               "verified_subject_sha256": checksums,
+              "qualification_artifacts": [
+                  {"name": item["name"], "digest": item["digest"]}
+                  for item in json.loads(Path("qualification-artifacts.json").read_text())["artifacts"]
+                  if item["name"].startswith("rid-v3-core-package-evidence-py")
+              ],
               "scope": "Only rid-v3-core distributions; root ridpy is excluded."
           }
           Path("verified/release-provenance.json").write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
@@ -304,7 +310,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sha256sum --check release-evidence/SHA256SUMS
+          (cd release-evidence && sha256sum --check SHA256SUMS)
           python -m pip install --disable-pip-version-check twine==6.2.0
           python - "$RELEASE_VERSION" <<'PY'
           import email, sys, tarfile, zipfile
