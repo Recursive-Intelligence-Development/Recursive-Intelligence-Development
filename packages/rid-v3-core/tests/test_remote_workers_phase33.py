@@ -229,3 +229,14 @@ def test_remote_worker_rejects_requests_bound_to_an_old_server_epoch():
             stale_client.call("stale-epoch", "add", 1, 2)
     finally:
         server.close()
+
+
+def test_replay_timestamp_at_exact_ttl_boundary_is_rejected(monkeypatch):
+    server, _ = make_server()
+    try:
+        now = 5_000.0
+        monkeypatch.setattr("rid_v3.remote_workers.time.time", lambda: now)
+        with pytest.raises(PermissionError, match="replay window"):
+            server._server.claim_nonce("e" * 32, now - server._server.nonce_ttl_seconds)
+    finally:
+        server.close()
