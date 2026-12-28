@@ -1,13 +1,13 @@
 # RID V3 Core — stable 3.0.0 release candidate
 
-This project builds the sole supported Python distribution in this repository: rid-v3-core, imported as rid_v3. It has isolated build metadata, source inventory, runtime boundary, qualification workflow, and protected release publisher.
+This project builds the sole supported Python distribution in this repository: ridpy, imported as rid_v3. It has isolated build metadata, source inventory, runtime boundary, qualification workflow, and protected release publisher.
 
 ## Install the published release
 
 RID v3 core 0.1.1 is published on PyPI as an experimental release. Install it with:
 
 ```bash
-python -m pip install "rid-v3-core==0.1.1"
+python -m pip install "ridpy==3.0.0"
 ```
 
 ## Install from a repository checkout
@@ -122,7 +122,7 @@ CI builds wheel and sdist on Python 3.10–3.14, installs both artifacts into cl
 
 Engine accounting measures logical RID-owned payload reservations. It does not measure process RSS, Python object/graph overhead, allocator capacity or metadata, or interpreter memory. The no-engine construction path is not covered by engine budgets. These limitations must remain explicit in any release documentation.
 
-The package is published through the repository's protected, manually dispatched GitHub Actions workflow using PyPI Trusted Publishing. The workflow is restricted to rid-v3-core and verifies the exact protected tag, source SHA, qualification evidence, artifact hashes, SBOM, and provenance.
+The package is published through the repository's protected, manually dispatched GitHub Actions workflow using PyPI Trusted Publishing. The workflow is restricted to ridpy and verifies the exact protected tag, source SHA, qualification evidence, artifact hashes, SBOM, and provenance.
 
 ## Experimental extension APIs
 
