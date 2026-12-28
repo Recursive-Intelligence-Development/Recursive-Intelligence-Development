@@ -119,7 +119,7 @@ class _RemoteServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
     def claim_nonce(self, nonce: str, issued_at: float) -> None:
         now = time.time()
-        if abs(now - issued_at) > self.nonce_ttl_seconds:
+        if abs(now - issued_at) >= self.nonce_ttl_seconds:
             raise PermissionError("request timestamp is outside the replay window")
         with self.nonce_lock:
             for cached_nonce, expires_at in tuple(self.nonces.items()):
@@ -219,7 +219,12 @@ class _RequestHandler(socketserver.StreamRequestHandler):
 
 
 class RemoteWorkerServer:
-    """Lifecycle wrapper for a bounded authenticated JSON-RPC worker endpoint."""
+    """Lifecycle wrapper for a bounded authenticated JSON-RPC worker endpoint.
+
+    Pin the exposed identity tuple in every client. The server epoch rotates on
+    each process start, preventing captured requests from surviving restarts.
+    Persist server_id when the logical server identity must remain stable.
+    """
 
     def __init__(self, registry: RemoteTaskRegistry, *, token: str | bytes,
                  host: str = "127.0.0.1", port: int = 0,
@@ -292,7 +297,7 @@ class RemoteWorkerServer:
 
 
 class RemoteWorkerClient:
-    """Synchronous JSON-RPC client with bounded frames, timeouts, and optional TLS."""
+    """Synchronous JSON-RPC client pinned to one server identity and process epoch."""
 
     def __init__(self, host: str, port: int, *, token: str | bytes,
                  timeout: float = 5.0, max_frame_bytes: int = 1024 * 1024,
