@@ -8,7 +8,11 @@ RIDPy is RID's native Python framework for building, training, evaluating, and r
 
 Install the stable release from PyPI:
 
-## Install from a repository checkout
+```bash
+python -m pip install ridpy==3.0.0
+```
+
+## Development install from a repository checkout
 
 For development against the repository source, install it locally from the repository root with:
 
@@ -28,7 +32,7 @@ loss.backward()
 print(x.grad.to_flat_list())
 ```
 
-The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the proposed stable top-level API for 3.0.0. The currently published 0.1.1 release remains experimental and is not covered by the 3.0.0 compatibility guarantee.
+The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the stable top-level API guarantee for 3.0.0. The historical `rid-v3-core==0.1.1` distribution is separate and is not covered by that guarantee.
 
 
 ## RIDPy version manager and V2 compatibility provider
@@ -61,6 +65,19 @@ print(ridpy.__version__)  # 2.0.0
 A missing exact version raises `VersionNotInstalledError`; malformed or prerelease selections raise `ValueError`. Once a public API or submodule is accessed, version switching is locked to prevent mixing implementation types and runtime state. Import and selection do not download packages or invoke pip.
 
 ## Included research scope
+- RID-owned CPU tensor storage and typed scalar semantics.
+- Native elementwise operations, reductions, views, indexing, and batched linear algebra.
+- RID-owned reverse-mode autodiff, forward-mode JVP, and an explicit higher-order graph-building VJP subset (including dot products, rank-two and batched matrix products and supported view/indexing transforms).
+- Native `Parameter`, `Module`, deterministic `Linear`, `ReLU`, `Tanh`, `Sigmoid`, `LeakyReLU`, `GELU`, `Flatten`, `Sequential`, MSE loss, softmax/log-softmax, layer normalization, embedding, sinusoidal positional encoding, seeded dropout, masked/causal multi-head self-attention, transformer encoder, decoder, and cross-attention primitives.
+- Custom VJP/JVP registration with optional differentiable custom VJPs, atomic SGD/Adam updates, and an explicit single-batch training helper.
+- Portable tensor serialization and engine-managed logical memory accounting.
+- Deterministic data loading, seeded batching, schedulers, gradient clipping, micro-batch accumulation, training checkpoints, evaluation, early stopping, and epoch-boundary resume.
+- Model export/import, architecture fingerprints, integrity-checked inference bundles, and bounded in-process inference serving with model-version snapshots, batching, deadlines, and reliability/SLO metrics.
+- Distributed execution foundations: worker scheduling, local process workers, process-backed synchronous training, authenticated JSON-RPC worker transport, and checkpoint-based recovery.
+- Candidate promotion/governance ledgers and multimodal tensor batching with masks and mean-fusion foundations (not modality encoders).
+
+This is a research core, not a complete RID V3 AI runtime. The 3.0.0 stable guarantee covers only the documented top-level tensor API in `ridpy.__all__`; transformer, training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental. Transformer blocks are native CPU reference implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels or accelerator support. Higher-order autodiff, Adam, and no-grad inference remain bounded research functionality, not production guarantees. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
+
 ## Build and train AI models with RIDPy today
 
 RIDPy is usable for real model development on workloads that fit its native CPU implementation and available hardware. A developer can define a model with native parameters and modules, run forward and backward passes, optimize weights, evaluate validation data, save training checkpoints, and export supported model architectures for inference.
@@ -84,19 +101,6 @@ The stable 3.0.0 compatibility guarantee remains limited to the documented top-l
 
 **RID AI language-model development:** RID AI is being built on top of RIDPy. Its initial native causal language-model implementation is being developed separately and is not included in the published RIDPy 3.0.0 package. Tokenization, corpus preparation, end-to-end training, evaluation, and generation are being developed as distinct milestones; no language-quality or foundation-model capability is claimed yet.
 
-
-- RID-owned CPU tensor storage and typed scalar semantics.
-- Native elementwise operations, reductions, views, indexing, and batched linear algebra.
-- RID-owned reverse-mode autodiff, forward-mode JVP, and an explicit higher-order graph-building VJP subset (including dot products, rank-two and batched matrix products and supported view/indexing transforms).
-- Native `Parameter`, `Module`, deterministic `Linear`, `ReLU`, `Tanh`, `Sigmoid`, `LeakyReLU`, `GELU`, `Flatten`, `Sequential`, MSE loss, softmax/log-softmax, layer normalization, embedding, sinusoidal positional encoding, seeded dropout, masked/causal multi-head self-attention, transformer encoder, decoder, and cross-attention primitives.
-- Custom VJP/JVP registration with optional differentiable custom VJPs, atomic SGD/Adam updates, and an explicit single-batch training helper.
-- Portable tensor serialization and engine-managed logical memory accounting.
-- Deterministic data loading, seeded batching, schedulers, gradient clipping, micro-batch accumulation, training checkpoints, evaluation, early stopping, and epoch-boundary resume.
-- Model export/import, architecture fingerprints, integrity-checked inference bundles, and bounded in-process inference serving with model-version snapshots, batching, deadlines, and reliability/SLO metrics.
-- Distributed execution foundations: worker scheduling, local process workers, process-backed synchronous training, authenticated JSON-RPC worker transport, and checkpoint-based recovery.
-- Candidate promotion/governance ledgers and multimodal tensor batching with masks and mean-fusion foundations (not modality encoders).
-
-This is a research core, not a complete RID V3 AI runtime. The 3.0.0 stable guarantee covers only the documented top-level tensor API in `ridpy.__all__`; transformer, training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental. Transformer blocks are native CPU reference implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels or accelerator support. Higher-order autodiff, Adam, and no-grad inference remain bounded research functionality, not production guarantees. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
 
 ## CPU kernel backend extension point
 
