@@ -250,7 +250,7 @@ jobs:
           python packages/rid-v3-core/tools/audit_artifacts.py evidence/dist
           python packages/rid-v3-core/tools/verify_sbom.py evidence/dist
       - name: Create signed SLSA build provenance for the distributions and SBOM
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             evidence/dist/*.whl
