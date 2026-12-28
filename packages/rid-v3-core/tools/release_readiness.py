@@ -57,7 +57,8 @@ def audit_release_tree(root: Path) -> dict:
             for path in (root / "tests").glob("test_*.py")
         ),
         "exact_python_module_inventory": False,
-        "package_release_documents_present": all((package / name).is_file() for name in ("README.md", "LICENSE", "pyproject.toml")),\n        "stable_api_signature_tests_present": (package / "tests" / "test_stable_api_contract.py").is_file(),
+        "package_release_documents_present": all((package / name).is_file() for name in ("README.md", "LICENSE", "pyproject.toml")),
+        "stable_api_signature_tests_present": (package / "tests" / "test_stable_api_contract.py").is_file(),
     }
 
     source_root = package / "src"
