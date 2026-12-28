@@ -28,7 +28,7 @@ def _sha256(component: dict, label: str) -> str:
 
 def verify(dist: Path) -> None:
     try:
-        bom = json.loads((dist / "rid-v3-core.cdx.json").read_text(encoding="utf-8"))
+        bom = json.loads((dist / "ridpy.cdx.json").read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise SystemExit(f"cannot read CycloneDX SBOM: {exc}") from exc
     if not isinstance(bom, dict) or bom.get("bomFormat") != "CycloneDX" or bom.get("specVersion") != "1.5":
@@ -92,15 +92,15 @@ def verify(dist: Path) -> None:
         if len(metadata_files) != 1:
             raise SystemExit("wheel must contain exactly one dist-info/METADATA file")
         package_metadata = Parser().parsestr(archive.read(metadata_files[0]).decode("utf-8"))
-    if package_metadata.get("Name", "").lower().replace("_", "-") != "rid-v3-core":
+    if package_metadata.get("Name", "").lower().replace("_", "-") != "ridpy":
         raise SystemExit("wheel metadata has an unexpected distribution name")
     package_version = package_metadata.get("Version")
     if not package_version:
         raise SystemExit("wheel metadata is missing its package version")
-    root_ref = f"pkg:pypi/rid-v3-core@{package_version}"
+    root_ref = f"pkg:pypi/ridpy@{package_version}"
     metadata = bom.get("metadata")
     root = metadata.get("component") if isinstance(metadata, dict) else None
-    if (not isinstance(root, dict) or root.get("name") != "rid-v3-core"
+    if (not isinstance(root, dict) or root.get("name") != "ridpy"
             or root.get("version") != package_version
             or root.get("bom-ref") != root_ref or root.get("purl") != root_ref):
         raise SystemExit("CycloneDX root component reference is missing or inconsistent")
