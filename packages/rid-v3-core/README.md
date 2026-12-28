@@ -75,7 +75,22 @@ A missing exact version raises `VersionNotInstalledError`; malformed or prerelea
 - Distributed execution foundations: worker scheduling, local process workers, process-backed synchronous training, authenticated JSON-RPC worker transport, and checkpoint-based recovery.
 - Candidate promotion/governance ledgers and multimodal tensor batching with masks and mean-fusion foundations (not modality encoders).
 
-RIDPy provides the building blocks to create and train AI models: native tensors, automatic differentiation, trainable modules, neural-network layers, transformer components, loss functions, optimizers, data loading, training loops, evaluation, checkpoints, model export, and inference. You can define your own model architectures and train them with RIDPy's native CPU stack without installing PyTorch, TensorFlow, or NumPy. The stable 3.0.0 guarantee covers the documented top-level tensor API in `ridpy.__all__`; additional capabilities are exposed through their documented submodules, and APIs still under development are identified below. Transformer blocks are native CPU implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels or accelerator support. Higher-order autodiff, some optimizer paths, and inference features have bounded supported behavior rather than a blanket production guarantee. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
+RIDPy provides the building blocks to create and train AI models: native tensors, automatic differentiation, trainable modules, neural-network layers, transformer components, loss functions, optimizers, data loading, training loops, evaluation, checkpoints, model export, and inference. You can define your own model architectures and train them with RIDPy's native CPU stack without installing PyTorch, TensorFlow, or NumPy. The stable 3.0.0 guarantee covers the documented top-level tensor API in `ridpy.__all__`; additional capabilities are exposed through their documented submodules, and APIs still under development are identified below.
+
+### What you can achieve with RIDPy now
+
+Creating and training an AI model is an achievable use of the current code—not something that depends on a hypothetical future version. A developer can:
+
+1. Define a model with native layers or a custom module.
+2. Prepare a dataset and iterate through deterministic batches.
+3. Compute predictions and loss, calculate gradients with RID autodiff, and update parameters with supported optimizers.
+4. Evaluate the model, monitor metrics, and use checkpoints to save or resume training.
+5. Export supported model architectures and run inference.
+
+This gives you an end-to-end path from model definition to a trained, saved model using RIDPy's own CPU stack. It is suitable for learning, prototypes, and workloads that fit the current implementation and available hardware. Model size and training speed depend on the architecture, dataset, memory budget, and machine.
+
+The longer-term goal is to make RIDPy increasingly capable of building, training, evaluating, improving, and deploying advanced AI systems with its own computational stack. Larger-scale training, general GPU acceleration, and production-grade distributed training are concrete engineering goals that still require implementation and qualification; they are not presented as completed features.
+ Transformer blocks are native CPU implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels or accelerator support. Higher-order autodiff, some optimizer paths, and inference features have bounded supported behavior rather than a blanket production guarantee. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
 
 **Practical scope:** RIDPy is suitable for building and training custom neural networks and experimenting with transformer-based architectures on CPU. It is not currently a turnkey platform for training frontier-scale foundation models; large-scale accelerator training and production distributed deployment require additional backend and infrastructure work.
 
