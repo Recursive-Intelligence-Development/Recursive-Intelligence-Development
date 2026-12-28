@@ -107,3 +107,16 @@ def test_inference_bundle_detects_outer_envelope_tampering():
     forged = json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode()
     with pytest.raises(ModelFormatError):
         load_inference_bundle(forged, TensorEngine(32 * 1024 * 1024))
+
+
+def test_model_architecture_is_rejected_before_large_linear_allocation():
+    engine = TensorEngine(1024)
+    before = engine.memory_snapshot()
+    with pytest.raises(MemoryError, match="before allocation"):
+        build_model(
+            {"type": "Linear", "in_features": 100_000,
+             "out_features": 100_000, "bias": True},
+            engine,
+        )
+    after = engine.memory_snapshot()
+    assert after["total"] == before["total"] == 0
