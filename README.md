@@ -6,11 +6,12 @@ RID is a research and engineering programme exploring structural knowledge evolu
 
 ## RID V3 Core
 
-**RID V3 Core is the sole supported Python implementation of RID.** Both its distribution name and public Python import namespace are `ridpy`.
+**RIDPy provides a version-managed public Python namespace, `ridpy`.** RID V3 Core is the current 3.x provider; the separately packaged RIDPy V2 provider remains available for explicit legacy compatibility.
 
 | Item | Status |
 |---|---|
-| Current implementation | RID V3 Core |
+| Default/current provider | RID V3 Core (3.x) |
+| Compatibility provider | RIDPy V2 (2.0.0), separately installed |
 | Distribution / install name | `ridpy` |
 | Python import | `ridpy` |
 | Target stable release | `3.0.0` |
@@ -18,7 +19,7 @@ RID is a research and engineering programme exploring structural knowledge evolu
 | Supported Python qualification matrix | 3.10–3.14 |
 | Required numerical/autodiff runtime | None (standard-library core) |
 
-The historical `rid-v3-core==0.1.1` distribution was an experimental V3 package under an earlier distribution name. Historical `ridpy` 1.x releases belong to the retired implementation; the 3.x line provides the RID V3 implementation under the `ridpy` namespace. These histories do not represent the current V3 release.
+The historical `rid-v3-core==0.1.1` distribution was an experimental V3 package under an earlier distribution name. Historical `ridpy` 1.x releases belong to the retired implementation. The current `ridpy` namespace is a dispatcher that discovers installed providers through the `ridpy.versions` entry-point group; the `ridpy` distribution supplies V3, while `ridpy-v2` supplies the V2 compatibility provider.
 
 ### Installation
 
@@ -41,6 +42,16 @@ The unpinned command installs the latest version available on the package index.
 ```bash
 python -m pip install ./packages/rid-v3-core
 ```
+
+When both providers are installed, the dispatcher selects the highest installed stable version by default. Select V2 explicitly before accessing the API if compatibility is required:
+
+```python
+import ridpy
+
+ridpy.use("2.0.0")
+```
+
+Version selection is local and does not download or install packages. It becomes locked after public API or submodule access.
 
 Minimal example:
 
