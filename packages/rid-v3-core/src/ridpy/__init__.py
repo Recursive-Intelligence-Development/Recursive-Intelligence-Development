@@ -108,7 +108,6 @@ def use(version: str) -> None:
     global _locked
     if not isinstance(version, str) or not version.strip():
         raise ValueError("version must be a non-empty exact version string")
-    _lock_if_submodule_imported()
     if _locked:
         raise VersionSelectionLockedError(
             "RIDPy version selection is locked after its API or a submodule has been used."
@@ -164,12 +163,6 @@ class _ProviderSubmoduleFinder:
             raise
         _locked = True
         return util.spec_from_loader(fullname, _ProviderSubmoduleLoader(module))
-
-
-def _lock_if_submodule_imported() -> None:
-    global _locked
-    if any(name.startswith("ridpy.") for name in sys.modules):
-        _locked = True
 
 
 # Route public submodule imports through the selected provider.
