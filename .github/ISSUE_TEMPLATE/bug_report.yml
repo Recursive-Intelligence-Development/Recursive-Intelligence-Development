@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a reproducible defect in RID or RIDPy.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Search existing issues first. Do not include credentials, private data, or unpublished security vulnerabilities."
+  - type: input
+    id: version
+    attributes:
+      label: RID / RIDPy version or commit
+      placeholder: "e.g. ridpy 3.0.0 candidate, commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "e.g. 3.12.8"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and architecture
+      placeholder: "e.g. Ubuntu 24.04 x86_64"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Include the smallest code sample and exact commands needed to reproduce.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or traceback
+      render: text
+    validations:
+      required: false
