@@ -83,7 +83,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          RUNS="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ridpy-package.yml/runs?head_sha=$SOURCE_SHA&event=push&per_page=100")"
+          RUNS="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/rid-v3-core-package.yml/runs?head_sha=$SOURCE_SHA&event=push&per_page=100")"
           RUN_ID="$(jq -er --arg sha "$SOURCE_SHA" --arg tag "$RELEASE_TAG" '
             [.workflow_runs[]
               | select(.head_sha == $sha and .head_branch == $tag and .event == "push"
