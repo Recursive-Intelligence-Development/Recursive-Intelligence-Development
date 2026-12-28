@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-message: "If you use RID, please cite this software release."
-title: "RID — Recursive Intelligence Development"
+message: "If you use RID V3 Core, please cite this software release."
+title: "RID V3 Core — Recursive Intelligence Development"
 type: software
 authors:
   - name: "RID contributors"
-version: 2.0.0
+version: 3.0.0
 url: "https://github.com/abeezfaulad/Recursive-Intelligence-Development"
 license: Apache-2.0

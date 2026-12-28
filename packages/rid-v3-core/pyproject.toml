@@ -1,16 +1,16 @@
 [build-system]
-requires = ["setuptools==84.1.0"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "rid-v3-core"
-version = "0.1.1"
-description = "Research-stage RID v3 native CPU tensor, autodiff, and transformer core"
+version = "3.0.0"
+description = "RID V3 native CPU tensor, autodiff, and transformer core"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 classifiers = [
-  "Development Status :: 2 - Pre-Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",

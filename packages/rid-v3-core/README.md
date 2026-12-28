@@ -1,6 +1,6 @@
-# RID V3 Core — isolated research distribution
+# RID V3 Core — stable 3.0.0 release candidate
 
-This subproject builds a separately installable experimental Python distribution named rid-v3-core, imported as rid_v3. It is deliberately separate from RIDPy V2 (distribution ridpy, import namespace rid). The root V2 manifest, namespace, optional PyTorch support, and publication workflow are not part of this package.
+This project builds the sole supported Python distribution in this repository: rid-v3-core, imported as rid_v3. It has isolated build metadata, source inventory, runtime boundary, qualification workflow, and protected release publisher.
 
 ## Install the published release
 
@@ -30,7 +30,7 @@ loss.backward()
 print(x.grad.to_flat_list())
 ```
 
-The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) documents the current research API and its limitations. It is not a stability or compatibility promise.
+The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the proposed stable top-level API for 3.0.0. The currently published 0.1.1 release remains experimental and is not covered by the 3.0.0 compatibility guarantee.
 
 ## Included research scope
 
@@ -45,7 +45,7 @@ The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) documents th
 - Distributed execution foundations: worker scheduling, local process workers, process-backed synchronous training, authenticated JSON-RPC worker transport, and checkpoint-based recovery.
 - Candidate promotion/governance ledgers and multimodal tensor batching with masks and mean-fusion foundations (not modality encoders).
 
-This is a research-stage core, not a complete RID V3 AI runtime or a stable public API. Transformer blocks are native CPU reference implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels, distributed execution, or accelerator support. Higher-order autodiff, Adam, and no-grad inference are implemented research APIs, not production guarantees. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
+This is a research core, not a complete RID V3 AI runtime. The 3.0.0 stable guarantee covers only the documented top-level tensor API in `rid_v3.__all__`; transformer, training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental. Transformer blocks are native CPU reference implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels or accelerator support. Higher-order autodiff, Adam, and no-grad inference remain bounded research functionality, not production guarantees. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
 
 ## CPU kernel backend extension point
 
@@ -100,7 +100,7 @@ The scalar reference backend remains the default.
 
 ## Runtime dependency boundary
 
-The intended runtime dependency set is empty. The package must use only the Python standard library and must not import RIDPy V2, NumPy, PyTorch, TensorFlow, JAX, SciPy, or other external numerical/autodiff runtimes. Build tooling is isolated from runtime dependencies and pinned in CI.
+The intended runtime dependency set is empty. The package must use only the Python standard library and must not import legacy RID modules, NumPy, PyTorch, TensorFlow, JAX, SciPy, or other external numerical/autodiff runtimes. Build tooling is isolated from runtime dependencies and pinned in CI.
 
 ## Local qualification
 
@@ -122,7 +122,7 @@ CI builds wheel and sdist on Python 3.10–3.14, installs both artifacts into cl
 
 Engine accounting measures logical RID-owned payload reservations. It does not measure process RSS, Python object/graph overhead, allocator capacity or metadata, or interpreter memory. The no-engine construction path is not covered by engine budgets. These limitations must remain explicit in any release documentation.
 
-The experimental package is published through the repository's protected, manually dispatched GitHub Actions workflow using PyPI Trusted Publishing. That publisher is isolated to rid-v3-core; the root RIDPy V2 publisher remains separate.
+The package is published through the repository's protected, manually dispatched GitHub Actions workflow using PyPI Trusted Publishing. The workflow is restricted to rid-v3-core and verifies the exact protected tag, source SHA, qualification evidence, artifact hashes, SBOM, and provenance.
 
 ## Experimental extension APIs
 
@@ -366,12 +366,12 @@ Python code or a running kernel that does not reach a checkpoint.
 
 ### Integration and release governance (Phase 39)
 
-The `tools/release_readiness.py` audit checks the isolated V3 package identity,
-experimental version and Python floor, absence of mandatory runtime dependencies,
-exact Python module inventory, required package documents, phase qualification
-registration, and preservation of the released RIDPy 2.0.0 root distribution and
-manifest boundary. A passing result means the tree is ready for a release-candidate
-review, not that it is stable, merged, published, or production-ready.
+The `tools/release_readiness.py` audit checks the V3-only repository boundary,
+distribution identity and version policy, Python floor, absence of mandatory
+runtime dependencies, exact Python module inventory, stable publisher presence,
+and phase qualification registration. A passing result means the tree is ready
+for exact-head release-candidate qualification; it is not evidence that the
+package has been merged, tagged, published, or validated as a production platform.
 
 
 ### Local process-worker execution (Phase 33 follow-up)
@@ -443,6 +443,6 @@ release gate.
 
 ### Release status
 
-RID v3 remains experimental; `0.1.1` is the next release candidate and has not yet been released or published. It is not stable or production-ready. The qualification evidence below refers to the earlier `0.1.0` candidate. CPU-only experimental prerelease qualification passed on exact code head `6f7b6d21d38bda345af664b3b41293a4562caba47ee50b7281f0d2b4d5e8de56` (requalified 2026-12-26/27): Python compatibility workflow `51990993347` passed 5/5, package qualification workflow `51990993358` passed 5/5, and storage/integration workflow `51990993348` passed all 58 steps. Package qualification includes clean wheel and source-distribution installs, installed-wheel tests, source parity, dependency-boundary checks, artifact audits, license inventory, CycloneDX SBOM verification, static correctness lint, and `pip-audit`. Process training drains sibling tasks after failure, bounds draining when a task timeout is configured, and refuses replay until the worker pool is idle; both behaviors have regression coverage. The optional CUDA adapter remains unqualified and is excluded from the supported release surface; no GPU acceleration or hardware pass is claimed. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md).
+The published `0.1.1` package remains experimental. The repository is preparing `3.0.0` as the first stable release candidate; it has not been tagged or published. The evidence below records the earlier experimental qualification and is not, by itself, evidence for stable 3.0.0. CPU-only experimental prerelease qualification passed on exact code head `6f7b6d21d38bda345af664b3b41293a4562caba47ee50b7281f0d2b4d5e8de56` (requalified 2026-12-26/27): Python compatibility workflow `51990993347` passed 5/5, package qualification workflow `51990993358` passed 5/5, and storage/integration workflow `51990993348` passed all 58 steps. Package qualification includes clean wheel and source-distribution installs, installed-wheel tests, source parity, dependency-boundary checks, artifact audits, license inventory, CycloneDX SBOM verification, static correctness lint, and `pip-audit`. Process training drains sibling tasks after failure, bounds draining when a task timeout is configured, and refuses replay until the worker pool is idle; both behaviors have regression coverage. The optional CUDA adapter remains unqualified and is excluded from the supported release surface; no GPU acceleration or hardware pass is claimed. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md).
 
 CI qualification uses a 45-second per-test timeout for package and worker regression tests. Process-worker context-manager teardown is non-blocking when the body raises, so failures are reported without waiting indefinitely for a broken worker.

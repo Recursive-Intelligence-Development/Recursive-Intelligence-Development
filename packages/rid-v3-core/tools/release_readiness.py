@@ -1,4 +1,4 @@
-"""RID V3 release-readiness contract audit, including historical 0.1.1 and future 3.x.y."""
+"""RID V3-only 3.0.0 stable-release tree and policy audit."""
 from __future__ import annotations
 
 import json
@@ -31,26 +31,57 @@ def audit_release_tree(root: Path) -> dict:
     root = Path(root).resolve()
     package = root / "packages" / "rid-v3-core"
     package_source = package / "pyproject.toml"
-    root_source = root / "pyproject.toml"
-    if not package_source.is_file() or not root_source.is_file():
-        raise ValueError("root and isolated package pyproject.toml files are required")
-    package_text, root_text = package_source.read_text(), root_source.read_text()
-    package_project, root_project = _project_section(package_text), _project_section(root_text)
+    if not package_source.is_file():
+        raise ValueError("isolated V3 package pyproject.toml is required")
+    package_text = package_source.read_text(encoding="utf-8")
+    package_project = _project_section(package_text)
 
     checks = {
         "v3_distribution_name": _field(package_project, "name") == "rid-v3-core",
-        "v3_version_policy": bool(re.fullmatch(r"(?:0\.1\.1|3\.\d+\.\d+)", _field(package_project, "version"))),
+        "v3_version_policy": bool(re.fullmatch(r"3\.\d+\.\d+", _field(package_project, "version"))),
         "v3_python_floor": _field(package_project, "requires-python") == ">=3.10",
-        "v3_has_no_mandatory_runtime_dependencies": not re.search(
-            r"(?m)^dependencies\s*=", package_project
+        "v3_has_no_mandatory_runtime_dependencies": not re.search(r"(?m)^dependencies\s*=", package_project),
+        "legacy_root_python_manifest_absent": not (root / "pyproject.toml").exists(),
+        "legacy_root_manifest_absent": not (root / "MANIFEST.in").exists(),
+        "legacy_rid_namespace_absent": not (root / "src" / "rid").exists(),
+        "legacy_pypi_publisher_absent": not (root / ".github" / "workflows" / "pypi-publish.yml").exists(),
+        "stable_v3_publisher_present": (root / ".github" / "workflows" / "rid-v3-stable-publish.yml").is_file(),
+        "experimental_v3_publisher_name_absent": not (root / ".github" / "workflows" / "rid-v3-experimental-publish.yml").exists(),
+        "legacy_v2_specs_absent": not (root / "spec" / "v2").exists(),
+        "legacy_rust_workspace_absent": not (root / "Cargo.toml").exists(),
+        "legacy_typescript_package_absent": not (root / "packages" / "rid-ts").exists(),
+        "legacy_multilang_workflow_absent": not (root / ".github" / "workflows" / "multilang-core.yml").exists(),
+        "legacy_multilang_benchmarks_absent": not (root / "benchmarks" / "multilang").exists(),
+        "legacy_root_tests_absent": not any(
+            path.name != "__init__.py" and not path.name.startswith("test_rid_v3_")
+            for path in (root / "tests").glob("test_*.py")
         ),
-        "v2_distribution_identity_preserved": (
-            _field(root_project, "name") == "ridpy"
-            and _field(root_project, "version") == "2.0.0"
+        "exact_python_module_inventory": False,
+        "package_release_documents_present": all((package / name).is_file() for name in ("README.md", "LICENSE", "pyproject.toml")),
+        "stable_api_signature_tests_present": (package / "tests" / "test_stable_api_contract.py").is_file(),
+        "stable_release_contract_present": (root / "docs" / "rid-v3" / "STABLE_3_0_0_RELEASE_QUALIFICATION.md").is_file(),
+        "semantic_versioning_policy_present": (root / "docs" / "rid-v3" / "VERSIONING.md").is_file(),
+        "v3_release_checklist_present": (root / "RELEASE_CHECKLIST.md").is_file(),
+        "immutable_tag_protection_script_current": (
+            'index("refs/tags/v*")' in (root / ".github" / "scripts" / "verify_release_protection.sh").read_text(encoding="utf-8")
+        ),
+        "v3_branch_protection_script_current": (
+            all(
+                context in (root / ".github" / "scripts" / "verify_release_protection.sh").read_text(encoding="utf-8")
+                for context in (
+                    "Package qualification (Python 3.10)",
+                    "Package qualification (Python 3.11)",
+                    "Package qualification (Python 3.12)",
+                    "Package qualification (Python 3.13)",
+                    "Package qualification (Python 3.14)",
+                    "Standard-library storage comparison",
+                    "Analyze Python with CodeQL",
+                )
+            )
+            and "Core tests (Python 3.10)" not in (root / ".github" / "scripts" / "verify_release_protection.sh").read_text(encoding="utf-8")
+            and ".parameters.require_extra_approval_for_unattributed_changes == false" in (root / ".github" / "scripts" / "verify_release_protection.sh").read_text(encoding="utf-8")
         ),
     }
-    manifest = (root / "MANIFEST.in").read_text()
-    checks["v2_manifest_excludes_v3_prototype"] = "prototypes/rid_v3" not in manifest
 
     source_root = package / "src"
     actual = {
@@ -59,11 +90,9 @@ def audit_release_tree(root: Path) -> dict:
     }
     missing, unexpected = sorted(PACKAGE_FILES - actual), sorted(actual - PACKAGE_FILES)
     checks["exact_python_module_inventory"] = not missing and not unexpected
-    required_files = ("README.md", "LICENSE", "pyproject.toml")
-    checks["package_release_documents_present"] = all((package / name).is_file() for name in required_files)
 
     codeql_path = root / ".github" / "workflows" / "rid-v3-codeql.yml"
-    codeql_text = codeql_path.read_text() if codeql_path.is_file() else ""
+    codeql_text = codeql_path.read_text(encoding="utf-8") if codeql_path.is_file() else ""
     checks["codeql_python_analysis_configured"] = (
         "pull_request:" in codeql_text
         and "languages: python" in codeql_text
@@ -71,33 +100,19 @@ def audit_release_tree(root: Path) -> dict:
         and len(re.findall(r"github/codeql-action/(?:init|analyze)@[0-9a-f]{40}", codeql_text)) == 2
     )
     dependabot_path = root / ".github" / "dependabot.yml"
-    dependabot_text = dependabot_path.read_text() if dependabot_path.is_file() else ""
+    dependabot_text = dependabot_path.read_text(encoding="utf-8") if dependabot_path.is_file() else ""
     checks["v3_build_tool_dependabot_target"] = (
         "package-ecosystem: pip" in dependabot_text
         and "directory: /packages/rid-v3-core/tools" in dependabot_text
     )
 
-    v2_publish_path = root / ".github" / "workflows" / "pypi-publish.yml"
-    v2_publish_text = v2_publish_path.read_text() if v2_publish_path.is_file() else ""
-    checks["v2_publish_workflow_remains_v2_only"] = (
-        "ridpy" in v2_publish_text.lower()
-        and "rid-v3-core" not in v2_publish_text
-    )
-
-    workflow = (root / ".github" / "workflows" / "rid-v3-storage.yml").read_text()
+    workflow_path = root / ".github" / "workflows" / "rid-v3-storage.yml"
+    workflow = workflow_path.read_text(encoding="utf-8") if workflow_path.is_file() else ""
     for phase in range(33, 39):
-        checks[f"phase_{phase}_qualification_registered"] = (
-            f"Run Phase {phase}" in workflow
-        )
-    checks["phase_33_process_workers_qualified"] = (
-        "Run Phase 33 process execution tests" in workflow
-    )
-    checks["phase_33_remote_transport_qualified"] = (
-        "Run Phase 33 remote worker transport tests" in workflow
-    )
-    checks["phase_34_streaming_data_qualified"] = (
-        "Run Phase 34 streaming data pipeline tests" in workflow
-    )
+        checks[f"phase_{phase}_qualification_registered"] = f"Run Phase {phase}" in workflow
+    checks["phase_33_process_workers_qualified"] = "Run Phase 33 process execution tests" in workflow
+    checks["phase_33_remote_transport_qualified"] = "Run Phase 33 remote worker transport tests" in workflow
+    checks["phase_34_streaming_data_qualified"] = "Run Phase 34 streaming data pipeline tests" in workflow
 
     failures = tuple(name for name, passed in checks.items() if not passed)
     return {
@@ -106,7 +121,7 @@ def audit_release_tree(root: Path) -> dict:
         "failures": failures,
         "missing_modules": tuple(missing),
         "unexpected_modules": tuple(unexpected),
-        "scope": "experimental RID v3 package only; no publication performed",
+        "scope": "RID V3-only 3.0.0 release candidate; no publication performed",
     }
 
 

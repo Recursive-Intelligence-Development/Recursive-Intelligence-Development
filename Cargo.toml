@@ -1,3 +1,0 @@
-[workspace]
-members = ["crates/rid-core"]
-resolver = "2"

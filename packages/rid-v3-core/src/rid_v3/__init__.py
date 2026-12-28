@@ -1,8 +1,13 @@
-"""RID v3 research tensor API.
+"""RID V3 Core package facade.
 
-This package facade exposes the currently implemented CPU tensor prototype.
-It is not part of the RIDPy distribution and carries no stable compatibility
-guarantee yet. See docs/rid-v3/TENSOR_API_CONTRACT.md for the API contract.
+The names in __all__ define the proposed stable top-level API for 3.0.0.
+The currently published 0.1.1 release remains experimental; compatibility
+guarantees begin only with the first qualified 3.0.0 stable release.
+
+Advanced training, distributed execution, governance, serving, and multimodal
+APIs remain importable from their modules (and selected facade names remain
+available for experimentation), but are outside the stable top-level contract.
+See docs/rid-v3/TENSOR_API_CONTRACT.md.
 """
 
 from .dtype import DType
@@ -48,18 +53,9 @@ from .serialization import (
     serialize_tensor,
 )
 
+# Only these names are covered by the 3.0.0 stable top-level API contract.
 __all__ = (
     "DType",
-    "SynchronousGradientReducer",
-    "SynchronousDataParallelTrainer",
-    "ProcessBackedSynchronousTrainer",
-    "save_distributed_checkpoint",
-    "load_distributed_checkpoint",
-    "MetricComparison",
-    "PromotionPolicy",
-    "CandidatePromotionGate",
-    "GovernanceLedger",
-    "CandidateTrainingLifecycle",
     "AllocationCategory",
     "MemoryBudget",
     "Reservation",

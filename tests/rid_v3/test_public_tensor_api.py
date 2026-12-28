@@ -96,19 +96,7 @@ EXPECTED_PUBLIC_EXPORTS = (
 )
 
 
-EXPECTED_PACKAGE_EXPORTS = (
-    "DType", "SynchronousGradientReducer", "SynchronousDataParallelTrainer",
-    "ProcessBackedSynchronousTrainer", "save_distributed_checkpoint",
-    "load_distributed_checkpoint", "MetricComparison", "PromotionPolicy",
-    "CandidatePromotionGate", "GovernanceLedger", "CandidateTrainingLifecycle",
-    "AllocationCategory", "MemoryBudget", "Reservation", "Tensor", "TensorEngine",
-    "add", "subtract", "multiply", "divide", "negate", "exp", "log", "sqrt",
-    "sum", "mean", "dot", "matmul", "batched_matmul", "reshape", "flatten",
-    "permute", "transpose", "squeeze", "unsqueeze", "broadcast_to",
-    "slice_tensor", "gather", "permute_view", "slice_view", "broadcast_to_view",
-    "jvp", "serialize_tensor", "deserialize_tensor", "SerializationError",
-    "UnsupportedFormatError",
-)
+EXPECTED_PACKAGE_EXPORTS = EXPECTED_PUBLIC_EXPORTS
 
 
 def test_public_exports_are_explicit_unique_and_importable():

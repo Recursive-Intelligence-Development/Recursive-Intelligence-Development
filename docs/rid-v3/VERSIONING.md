@@ -1,0 +1,46 @@
+# RID V3 Core Versioning Policy
+
+## Identity
+
+RID V3 is the third major generation of the RID architecture. Its sole supported Python distribution is `rid-v3-core`, imported through the `rid_v3` namespace. The former root Python implementation and its package identity are retired from the active repository.
+
+## Stable version line
+
+Stable RID V3 Core releases use semantic versions in the `3.x.y` line:
+
+- `3.0.0`: first stable RID V3 Core release.
+- `3.0.y`: backward-compatible fixes to the 3.0 feature line.
+- `3.x.0`: backward-compatible feature releases.
+- `4.0.0`: a future major release with an intentional compatibility break.
+
+The major component communicates the RID generation. The minor component communicates compatible feature evolution. The patch component communicates compatible fixes.
+
+## Historical experimental releases
+
+The published `0.1.0` and `0.1.1` artifacts remain historical experimental releases. They are not aliases for `3.0.0`, and their version metadata must not be rewritten. The active repository, source package, and publisher now target the V3-only `3.x.y` release line.
+
+Historical PyPI artifacts are separate from repository cleanup. PyPI yanking is a non-destructive alternative and currently applies to whole releases; deletion is permanent, irreversible, and can break downstream pinned installs. GitHub repository changes do not delete, yank, or otherwise alter PyPI releases. No PyPI action is performed by this release-preparation PR. See the [PyPI yanking policy](https://docs.pypi.org/project-management/yanking/) and [PyPI deletion guidance](https://docs.pypi.org/project-management/troubleshooting/).
+
+## Conditions for 3.0.0
+
+The `3.0.0` release must be created only after the project has completed and verified the stable-release qualification contract. At minimum, release preparation must:
+
+1. Verify the active repository contains only the supported V3 Python implementation and its explicitly retained V3 source-reference material.
+2. Define and freeze the supported top-level public API and compatibility contract.
+3. Document advanced experimental APIs and all known implementation/security/performance exclusions.
+4. Pass the supported Python 3.10–3.14 qualification matrix and the full V3 prototype/storage integration tests.
+5. Verify clean installation and operation from built wheel and source distribution.
+6. Complete dependency, artifact, provenance, license inventory, and SBOM checks.
+7. Verify release notes, package metadata, tag, and protected publisher workflow all agree on `3.0.0`.
+
+Until those conditions are met, the package must remain an experimental release. A generation label alone is not evidence of stable readiness.
+
+## Release naming
+
+The Git tag and GitHub Release for the first stable RID V3 Core release will be `v3.0.0`. The PyPI distribution version will be `3.0.0`, installed as:
+
+```bash
+python -m pip install "rid-v3-core==3.0.0"
+```
+
+The protected publisher accepts only stable `v3.x.y` tags. No tag, GitHub Release, or PyPI publication is created as part of release preparation without explicit authorization.

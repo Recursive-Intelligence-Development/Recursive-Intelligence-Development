@@ -23,18 +23,21 @@ while IFS= read -r id; do
     ((.conditions.ref_name.include // []) | index("~DEFAULT_BRANCH")) != null and
     any(.rules[]?; .type == "pull_request" and
       (.parameters.required_approving_review_count // 0) == 0 and
+      ((.parameters.required_reviewers // []) | length) == 0 and
+      .parameters.require_code_owner_review == false and
       .parameters.require_last_push_approval == false and
+      .parameters.require_extra_approval_for_unattributed_changes == false and
       .parameters.required_review_thread_resolution == true) and
     any(.rules[]?; .type == "required_status_checks" and
       .parameters.strict_required_status_checks_policy == true and
       (([
-        "Core tests (Python 3.10)",
-        "Core tests (Python 3.11)",
-        "Core tests (Python 3.12)",
-        "Core tests (Python 3.13)",
-        "benchmark-and-test",
-        "optional-gnn-smoke",
-        "package"
+        "Package qualification (Python 3.10)",
+        "Package qualification (Python 3.11)",
+        "Package qualification (Python 3.12)",
+        "Package qualification (Python 3.13)",
+        "Package qualification (Python 3.14)",
+        "Standard-library storage comparison",
+        "Analyze Python with CodeQL"
       ] - ((.parameters.required_status_checks // []) | map(.context))) | length) == 0) and
     any(.rules[]?; .type == "deletion") and
     any(.rules[]?; .type == "non_fast_forward") and
