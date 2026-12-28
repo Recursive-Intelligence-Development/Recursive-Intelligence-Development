@@ -1,14 +1,18 @@
-# RID V3 Core — stable 3.0.0 release candidate
+# RIDPy 3.0.0 — Native AI development and training
 
-This package builds the RIDPy V3 provider and the public `ridpy` version dispatcher. The stable `ridpy==3.0.0` release is a candidate and has not yet been published. The separately packaged `ridpy-v2==2.0.0` provider preserves V2 compatibility. Both providers register through the `ridpy.versions` entry-point group and can coexist in one environment.
+RIDPy is RID's native Python framework for building, training, evaluating, and running AI models. Version 3.0.0 is the stable V3 release. It provides RID-owned CPU tensor operations, autodiff, neural-network and transformer components, optimizers, data pipelines, training orchestration, evaluation, checkpointing, and model lifecycle utilities. The separately packaged `ridpy-v2==2.0.0` provider remains available for explicit V2 compatibility. Both providers register through the `ridpy.versions` entry-point group and can coexist in one environment.
 
 ## Publication status and installation
 
-The earlier RID V3 0.1.1 experiment used the separate distribution name `rid-v3-core`; it is historical and is not the `ridpy` 3.0.0 candidate. Its registry availability is not required for this release. The `ridpy==3.0.0` V3 release has not been published. Earlier `ridpy` 1.x releases are from the retired implementation and do not provide the `ridpy` namespace.
+`ridpy==3.0.0` is the published stable V3 distribution. The earlier `rid-v3-core==0.1.1` distribution used a separate historical package name and is not the current V3 installation. Earlier `ridpy` 1.x releases belong to the retired implementation.
 
-Install the current V3 candidate from a repository checkout using the command below. Do not use `pip install ridpy==3.0.0` until the protected stable release has been published.
+Install the stable release from PyPI:
 
-## Install from a repository checkout
+```bash
+python -m pip install ridpy==3.0.0
+```
+
+## Development install from a repository checkout
 
 For development against the repository source, install it locally from the repository root with:
 
@@ -23,12 +27,12 @@ import ridpy
 
 engine = ridpy.TensorEngine(memory_limit_bytes=1024 * 1024)
 x = engine.tensor([1.0, 2.0], (2,), dtype=ridpy.DType.FLOAT64, requires_grad=True)
-loss = sum(add(x, x))
+loss = ridpy.sum(ridpy.add(x, x))
 loss.backward()
 print(x.grad.to_flat_list())
 ```
 
-The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the proposed stable top-level API for 3.0.0. The currently published 0.1.1 release remains experimental and is not covered by the 3.0.0 compatibility guarantee.
+The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the stable top-level API guarantee for 3.0.0. The historical `rid-v3-core==0.1.1` distribution is separate and is not covered by that guarantee.
 
 
 ## RIDPy version manager and V2 compatibility provider
@@ -61,7 +65,6 @@ print(ridpy.__version__)  # 2.0.0
 A missing exact version raises `VersionNotInstalledError`; malformed or prerelease selections raise `ValueError`. Once a public API or submodule is accessed, version switching is locked to prevent mixing implementation types and runtime state. Import and selection do not download packages or invoke pip.
 
 ## Included research scope
-
 - RID-owned CPU tensor storage and typed scalar semantics.
 - Native elementwise operations, reductions, views, indexing, and batched linear algebra.
 - RID-owned reverse-mode autodiff, forward-mode JVP, and an explicit higher-order graph-building VJP subset (including dot products, rank-two and batched matrix products and supported view/indexing transforms).
@@ -74,6 +77,30 @@ A missing exact version raises `VersionNotInstalledError`; malformed or prerelea
 - Candidate promotion/governance ledgers and multimodal tensor batching with masks and mean-fusion foundations (not modality encoders).
 
 This is a research core, not a complete RID V3 AI runtime. The 3.0.0 stable guarantee covers only the documented top-level tensor API in `ridpy.__all__`; transformer, training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental. Transformer blocks are native CPU reference implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels or accelerator support. Higher-order autodiff, Adam, and no-grad inference remain bounded research functionality, not production guarantees. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
+
+## Build and train AI models with RIDPy today
+
+RIDPy is usable for real model development on workloads that fit its native CPU implementation and available hardware. A developer can define a model with native parameters and modules, run forward and backward passes, optimize weights, evaluate validation data, save training checkpoints, and export supported model architectures for inference.
+
+The current toolkit includes:
+
+- Native CPU tensors, typed operations, reverse-mode autodiff, and explicitly supported forward-mode and higher-order derivative paths.
+- Trainable neural-network modules, losses, causal self-attention, transformer encoder/decoder components, and custom differentiable operations.
+- SGD, Adam and additional supported optimizers, gradient clipping, deterministic batching, schedulers, micro-batch accumulation, and training-loop orchestration.
+- Evaluation metrics, early stopping, epoch-boundary checkpoint/resume, model export/import for supported architectures, and bounded in-process inference serving.
+
+Example model-development workflow:
+
+1. Define a model using RIDPy modules and parameters.
+2. Prepare tensor datasets and deterministic train/validation loaders.
+3. Train with a RIDPy optimizer and a differentiable loss.
+4. Track validation metrics and checkpoint the best state.
+5. Export a supported model and run inference.
+
+The stable 3.0.0 compatibility guarantee remains limited to the documented top-level API. Advanced neural-network, transformer, training, distributed, governance, serving, and multimodal modules have their own documented scope and qualification boundaries. The native implementation is CPU-first: CUDA is not integrated into general TensorEngine dispatch, and large foundation-model training or production-scale distributed training is not a turnkey capability.
+
+**RID AI language-model development:** RID AI is being built on top of RIDPy. Its initial native causal language-model implementation is being developed separately and is not included in the published RIDPy 3.0.0 package. Tokenization, corpus preparation, end-to-end training, evaluation, and generation are being developed as distinct milestones; no language-quality or foundation-model capability is claimed yet.
+
 
 ## CPU kernel backend extension point
 
@@ -471,6 +498,6 @@ release gate.
 
 ### Release status
 
-The published `0.1.1` package remains experimental. The repository is preparing `3.0.0` as the first stable release candidate; it has not been tagged or published. The evidence below records the earlier experimental qualification and is not, by itself, evidence for stable 3.0.0. CPU-only experimental prerelease qualification passed on exact code head `6f7b6d21d38bda345af664b3b41293a4562caba47ee50b7281f0d2b4d5e8de56` (requalified 2026-12-26/27): Python compatibility workflow `51990993347` passed 5/5, package qualification workflow `51990993358` passed 5/5, and storage/integration workflow `51990993348` passed all 58 steps. Package qualification includes clean wheel and source-distribution installs, installed-wheel tests, source parity, dependency-boundary checks, artifact audits, license inventory, CycloneDX SBOM verification, static correctness lint, and `pip-audit`. Process training drains sibling tasks after failure, bounds draining when a task timeout is configured, and refuses replay until the worker pool is idle; both behaviors have regression coverage. The optional CUDA adapter remains unqualified and is excluded from the supported release surface; no GPU acceleration or hardware pass is claimed. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md).
+RIDPy 3.0.0 is the published stable V3 distribution. The historical `rid-v3-core==0.1.1` package is a separate earlier distribution and is not the current stable package. The evidence below records the earlier experimental qualification and is not, by itself, evidence for stable 3.0.0. CPU-only experimental prerelease qualification passed on exact code head `6f7b6d21d38bda345af664b3b41293a4562caba47ee50b7281f0d2b4d5e8de56` (requalified 2026-12-26/27): Python compatibility workflow `51990993347` passed 5/5, package qualification workflow `51990993358` passed 5/5, and storage/integration workflow `51990993348` passed all 58 steps. Package qualification includes clean wheel and source-distribution installs, installed-wheel tests, source parity, dependency-boundary checks, artifact audits, license inventory, CycloneDX SBOM verification, static correctness lint, and `pip-audit`. Process training drains sibling tasks after failure, bounds draining when a task timeout is configured, and refuses replay until the worker pool is idle; both behaviors have regression coverage. The optional CUDA adapter remains unqualified and is excluded from the supported release surface; no GPU acceleration or hardware pass is claimed. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md).
 
 CI qualification uses a 45-second per-test timeout for package and worker regression tests. Process-worker context-manager teardown is non-blocking when the body raises, so failures are reported without waiting indefinitely for a broken worker.

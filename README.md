@@ -2,48 +2,37 @@
 
 **Learn. Improve. Evolve.**
 
-RID is a research and engineering programme exploring structural knowledge evolution, adaptation, transfer, retention, and controlled improvement in learning systems.
+RID is a research and engineering programme focused on how learning systems can represent, retain, transfer, and improve knowledge in a controlled and measurable way.
 
-## RID V3 Core
+## RIDPy 3.0.0
 
-**RIDPy provides a version-managed public Python namespace, `ridpy`.** RID V3 Core is the current 3.x provider; the separately packaged RIDPy V2 provider remains available for explicit legacy compatibility.
+**RIDPy is RID's native Python framework for building, training, evaluating, and running AI models.** Version 3.0.0 is the stable V3 release.
 
 | Item | Status |
 |---|---|
-| Default/current provider | RID V3 Core (3.x) |
-| Compatibility provider | RIDPy V2 (2.0.0), separately installed |
-| Distribution / install name | `ridpy` |
+| Current provider | RIDPy V3 Core |
+| Stable distribution | `ridpy==3.0.0` |
+| Compatibility provider | `ridpy-v2==2.0.0`, installed separately |
 | Python import | `ridpy` |
-| Target stable release | `3.0.0` |
-| Release status | Qualification candidate; **not yet published** |
-| Supported Python qualification matrix | 3.10–3.14 |
-| Required numerical/autodiff runtime | None (standard-library core) |
+| Qualified Python versions | 3.10–3.14 |
+| Required numerical/autodiff runtime | None — standard-library core |
+| Primary execution backend | Native CPU |
 
-The historical `rid-v3-core==0.1.1` distribution was an experimental V3 package under an earlier distribution name. Historical `ridpy` 1.x releases belong to the retired implementation. The current `ridpy` namespace is a dispatcher that discovers installed providers through the `ridpy.versions` entry-point group; the `ridpy` distribution supplies V3, while `ridpy-v2` supplies the V2 compatibility provider.
-
-### Installation
-
-Once RIDPy 3.x is published, choose either installation command:
-
-**Install the latest published RIDPy version:**
+### Install
 
 ```bash
-pip install ridpy
+python -m pip install ridpy==3.0.0
 ```
 
-**Install exactly RIDPy 3.0.0:**
+To install the latest stable version instead:
 
 ```bash
-pip install ridpy==3.0.0
+python -m pip install ridpy
 ```
 
-The unpinned command installs the latest version available on the package index. The pinned command installs only version 3.0.0. At present, RIDPy 3.0.0 has not yet been published; the commands above will become the V3 installation paths after release. Until then, install the candidate from a source checkout at the repository root:
+The earlier `rid-v3-core==0.1.1` distribution used a separate historical package name. It is not the current V3 distribution. The separately named `ridpy-v2` package preserves V2 compatibility and can coexist with V3.
 
-```bash
-python -m pip install ./packages/rid-v3-core
-```
-
-When both providers are installed, the dispatcher selects the highest installed stable version by default. Select V2 explicitly before accessing the API if compatibility is required:
+When both providers are installed, the version manager selects the highest installed stable provider by default. Select V2 explicitly before accessing the API if needed:
 
 ```python
 import ridpy
@@ -51,53 +40,49 @@ import ridpy
 ridpy.use("2.0.0")
 ```
 
-Version selection is local and does not download or install packages. It becomes locked after public API or submodule access.
+Version selection is local; it does not download packages or invoke pip.
 
-Minimal example:
+## What RIDPy can do today
 
-```python
-import ridpy
+RIDPy provides a native development path for real neural-network and AI model workloads that fit its CPU implementation and the available hardware.
 
-engine = ridpy.TensorEngine(memory_limit_bytes=1024 * 1024)
-x = engine.tensor(
-    [1.0, 2.0],
-    (2,),
-    dtype=ridpy.DType.FLOAT64,
-    requires_grad=True,
-)
-ridpy.sum(ridpy.add(x, x)).backward()
-print(x.grad.to_flat_list())
-```
+- **Tensor computation:** RID-owned CPU tensor storage, typed operations, views, indexing, reductions, and batched linear algebra.
+- **Differentiation:** reverse-mode autodiff, forward-mode JVP, and explicitly supported higher-order derivative paths.
+- **Neural networks:** native parameters and modules, trainable layers, activations, losses, normalization, embeddings, and transformer encoder/decoder and attention components.
+- **Optimization:** SGD, Adam and other supported optimizers, gradient clipping, schedulers, and micro-batch accumulation.
+- **Training:** deterministic datasets and batching, training loops, validation, early stopping, checkpointing, and epoch-boundary resume.
+- **Model lifecycle:** export/import for supported architectures, integrity-checked inference bundles, and bounded in-process inference serving.
+- **Engineering foundations:** local process execution, authenticated remote worker transport, candidate evaluation, and multimodal tensor batching/fusion primitives.
 
-## Implemented research scope
+A practical workflow is to define a model, prepare tensor datasets, train with a RIDPy optimizer and differentiable loss, evaluate validation metrics, checkpoint the model, and export supported architectures for inference.
 
-The V3 core and its explicitly scoped experimental modules include:
+The stable 3.0.0 compatibility guarantee covers the documented top-level API. Advanced neural-network, transformer, training, distributed, governance, serving, and multimodal modules have their own documented scope and qualification boundaries.
 
-- RID-owned CPU tensor storage, typed operations, views, indexing, reductions, and batched linear algebra.
-- Reverse-mode autodiff, forward-mode JVP, and bounded higher-order derivative paths.
-- Native parameters, modules, activations, losses, optimizers, and transformer encoder/decoder reference components.
-- Training orchestration, data pipelines, checkpointing, and model export/import.
-- In-process inference serving and distributed-execution foundations.
-- Candidate evaluation/governance and multimodal tensor batching/fusion foundations.
+### Important boundaries
 
-The public top-level API is deliberately narrower than the full experimental module surface. Advanced functionality should be treated according to its module-level documentation and qualification status.
+- The required runtime has no dependency on PyTorch, TensorFlow, NumPy, JAX, or SciPy.
+- The scalar CPU reference backend defines correctness. The optional native CPU extension accelerates only documented operations.
+- The optional CUDA adapter is not integrated into general TensorEngine dispatch; RIDPy does not claim a general GPU backend.
+- Distributed execution features are foundations, not a production cluster scheduler.
+- Inference serving is in-process; there is no built-in network listener.
+- Process workers are not an OS security sandbox.
+- Large foundation-model training and production-scale distributed training are not turnkey capabilities.
 
-## Runtime and security boundaries
+## RID AI
 
-- The core does not require PyTorch, TensorFlow, NumPy, JAX, or SciPy.
-- The scalar CPU reference backend defines correctness. The optional native CPU extension accelerates only its documented operations.
-- The CUDA adapter is not integrated into TensorEngine dispatch and is not a general GPU backend.
-- Serving is in-process; there is no built-in remote network listener.
-- Process workers are not a security sandbox.
-- HMAC-authenticated remote worker traffic is not encrypted. Use TLS or a trusted network.
-- Memory budgets account for logical RID-managed payload reservations, not process RSS or total interpreter memory.
-- Higher-order autodiff and multimodal capabilities are limited to explicitly implemented paths.
+RID AI is being developed on top of RIDPy, starting with a native causal language model. The language-model implementation is a separate development track and is not part of the published RIDPy 3.0.0 package.
 
-RID V3 is not presented as a complete autonomous recursive self-improvement system, a foundation-model platform, or a production cluster scheduler. Passing software tests does not establish scientific superiority or validate RID's broader research hypotheses.
+The first model milestones are a verified causal model, deterministic tokenization, text-corpus and next-token data preparation, an end-to-end RIDPy training loop, evaluation, and autoregressive generation. These milestones will be reported as implemented and tested; no language-quality or foundation-model-scale capability is claimed before training and evaluation evidence exists.
+
+## RID architecture
+
+RID Architecture is the research identity behind the framework. Its direction includes structural knowledge evolution, adaptation, transfer, retention, and controlled improvement. RIDPy is the software implementation and provides the computational tools on which RID AI and future RID capabilities can be built.
+
+RID is not presented as a complete autonomous recursive self-improvement system. Passing software tests does not establish scientific superiority or validate broader research hypotheses.
 
 ## Development and qualification
 
-Run commands from the repository root. The tool requirements file contains the dependencies used by the repository's qualification tooling.
+Run from the repository root:
 
 ```bash
 python -m pip install --disable-pip-version-check -r packages/rid-v3-core/tools/requirements.txt
@@ -112,29 +97,23 @@ python tools/build_sbom.py dist
 python tools/verify_sbom.py dist
 ```
 
-The release qualification workflow targets Python 3.10–3.14 and checks package boundaries, tests, clean wheel/source installations, dependency and license evidence, SBOMs, and release artifacts. Stable publication additionally requires exact-tag qualification and verified provenance; a passing branch test run alone is not a release.
+The release qualification workflow targets Python 3.10–3.14 and checks package boundaries, tests, clean wheel/source installations, dependency and license evidence, SBOMs, and release artifacts. A passing branch test run alone is not a release or production-readiness claim.
 
 ## Project documents
 
-- [Package guide](packages/rid-v3-core/README.md)
+- [RIDPy package guide](packages/rid-v3-core/README.md)
 - [Master architecture](docs/rid-v3/MASTER_ARCHITECTURE.md)
 - [Tensor semantics](docs/rid-v3/TENSOR_SEMANTICS.md)
 - [Tensor API contract](docs/rid-v3/TENSOR_API_CONTRACT.md)
-- [Stable 3.0.0 qualification contract](docs/rid-v3/STABLE_3_0_0_RELEASE_QUALIFICATION.md)
-- [V3 semantic versioning policy](docs/rid-v3/VERSIONING.md)
+- [Stable 3.0.0 release qualification](docs/rid-v3/STABLE_3_0_0_RELEASE_QUALIFICATION.md)
+- [Versioning policy](docs/rid-v3/VERSIONING.md)
 - [Threat model](docs/rid-v3/THREAT_MODEL.md)
 - [CUDA adapter limitations](docs/rid-v3/CUDA_BACKEND.md)
+- [Changelog](CHANGELOG.md)
 
+## Security and governance
+
+For vulnerability reporting and security boundaries, see the [security policy](SECURITY.md). Project governance is documented in [GOVERNANCE.md](GOVERNANCE.md).
 ## License
 
-Licensed under [Apache-2.0](LICENSE).
-
-## Community and contributing
-
-RID welcomes focused bug fixes, tests, documentation, and research contributions. Please read the [contributing guidelines](CONTRIBUTING.md) before opening a pull request and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
-
-- [Support and questions](SUPPORT.md)
-- [Project governance](GOVERNANCE.md)
-- [Security policy and vulnerability reporting](SECURITY.md)
-- [Changelog](CHANGELOG.md)
-- [Apache License 2.0](LICENSE)
+Apache-2.0. See [LICENSE](LICENSE).
