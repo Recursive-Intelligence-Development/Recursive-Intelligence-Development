@@ -144,7 +144,7 @@ def _preflight_architecture(config: Mapping, engine: TensorEngine) -> None:
     # A Linear temporarily holds Python float lists and then copies values into
     # engine-owned storage/Parameter tensors. Use a conservative peak estimate
     # to reject oversized models before those untracked Python allocations.
-    estimated_peak = totals["parameters"] * 40
+    estimated_peak = totals["parameters"] * 96
     available = engine.memory_snapshot()["available"]
     if estimated_peak > available:
         raise MemoryError(
