@@ -77,6 +77,20 @@ RID V3 Core includes:
 
 The stable 3.0.0 compatibility guarantee covers the documented top-level API in `ridpy.__all__`. Additional training, transformer, serving, distributed, governance, multimodal, and backend modules are available through their documented submodules; APIs still under development are identified in their module documentation.
 
+### This is achievable with RIDPy today
+
+Building and training an AI model with RIDPy is a practical, supported use of the framework—not just a future ambition. The current codebase already contains the essential pieces of a complete model-development workflow:
+
+1. **Define a model:** compose native layers or implement a custom module.
+2. **Prepare data:** create datasets and deterministic batches with the data-loading tools.
+3. **Train:** calculate a loss, run autodiff, and update parameters with supported optimizers.
+4. **Measure progress:** evaluate the model and track training metrics.
+5. **Save and use it:** checkpoint training, export supported model architectures, and run inference.
+
+This workflow can be used now for learning projects, prototypes, and workloads that fit the native CPU implementation and its documented feature limits. You do not need to wait for a future release to start building and training models.
+
+The ambition is larger: make RIDPy a framework in which developers can create, train, evaluate, improve, and deploy increasingly capable AI systems using RID's own computational stack. Larger models, accelerator support, and production-scale distributed training are engineering milestones to build and qualify—not capabilities we claim are already complete.
+
 ## Runtime, security, and operational boundaries
 
 - The core does not require PyTorch, TensorFlow, NumPy, JAX, or SciPy.
