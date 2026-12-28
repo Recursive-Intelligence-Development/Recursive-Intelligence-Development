@@ -184,7 +184,7 @@ class CandidatePromotionGate:
 class GovernanceLedger:
     """Append-only in-memory hash chain for candidate promotion decisions.
 
-    The chain detects accidental or unauthorized edits to recorded decisions;
+    The unkeyed chain detects accidental corruption, not malicious edits;
     it is not a digital signature and does not replace protected storage.
     """
 
