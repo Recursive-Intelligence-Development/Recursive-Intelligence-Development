@@ -1,6 +1,6 @@
 # RID V3 Core — stable 3.0.0 release candidate
 
-This project builds the sole supported Python distribution in this repository: ridpy, imported as ridpy. The stable `ridpy==3.0.0` release is a candidate and has not yet been published. It has isolated build metadata, source inventory, runtime boundary, qualification workflow, and protected release publisher.
+This package builds the RIDPy V3 provider and the public `ridpy` version dispatcher. The stable `ridpy==3.0.0` release is a candidate and has not yet been published. The separately packaged `ridpy-v2==2.0.0` provider preserves V2 compatibility. Both providers register through the `ridpy.versions` entry-point group and can coexist in one environment.
 
 ## Publication status and installation
 
@@ -33,7 +33,7 @@ The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the 
 
 ## RIDPy version manager and V2 compatibility provider
 
-The version-manager implementation is being qualified separately from the V3 stable release. It uses installed provider entry points: the `ridpy` distribution provides V3, while the separately named `ridpy-v2` distribution provides the preserved V2 implementation. This allows both releases to coexist in one Python environment without pip replacing a distribution with the same name.
+The version manager is integrated into the `ridpy` namespace. It uses installed provider entry points: the `ridpy` distribution provides V3, while the separately named `ridpy-v2` distribution provides the preserved V2 implementation. This allows both releases to coexist in one Python environment without pip replacing a distribution with the same name.
 
 Install both from this checkout:
 
