@@ -37,7 +37,7 @@ def audit_release_tree(root: Path) -> dict:
     package_project = _project_section(package_text)
 
     checks = {
-        "v3_distribution_name": _field(package_project, "name") == "rid-v3-core",
+        "v3_distribution_name": _field(package_project, "name") == "ridpy",
         "v3_version_policy": bool(re.fullmatch(r"3\.\d+\.\d+", _field(package_project, "version"))),
         "v3_python_floor": _field(package_project, "requires-python") == ">=3.10",
         "v3_has_no_mandatory_runtime_dependencies": not re.search(r"(?m)^dependencies\s*=", package_project),
