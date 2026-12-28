@@ -81,7 +81,7 @@ def main() -> None:
     expected_header = {
         "schema_version": 1,
         "distribution": "rid-v3-core",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "import_package": "rid_v3",
         "strategy": "reviewed-copy; internal namespace rewrite with additive, provenance-checked package extensions",
     }
