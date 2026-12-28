@@ -354,14 +354,24 @@ jobs:
           name: rid-v3-core-verified-release
           path: release-evidence
 
+      - name: Check out protected source and release tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+
       - name: Recheck bundle checksums and isolate the two V3 distributions
         env:
           RELEASE_VERSION: ${{ needs.verify.outputs.release_version }}
           RELEASE_TAG: ${{ needs.verify.outputs.release_tag }}
-          RELEASE_SHA: ${{ needs.verify.outputs.release_sha }}
         shell: bash
         run: |
           set -euo pipefail
+          # Re-derive the public commit SHA from the immutable tag. Do not pass
+          # the secret-matching SHA through job outputs: GitHub masks it.
+          git fetch origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+          RELEASE_SHA="$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")"
+          export RELEASE_SHA
           (cd release-evidence && sha256sum --check SHA256SUMS)
           python -m pip install --disable-pip-version-check twine==6.2.0
           python - "$RELEASE_VERSION" <<'PY'
