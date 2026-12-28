@@ -46,7 +46,8 @@ def _read_exact(stream, count: int, *, sock=None, deadline: float | None = None)
             if remaining <= 0:
                 raise TimeoutError("remote worker request read deadline exceeded")
             sock.settimeout(remaining)
-        part = stream.read(count - len(chunks))
+        part = (sock.recv(count - len(chunks)) if sock is not None
+                else stream.read(count - len(chunks)))
         if not part:
             raise ConnectionError("remote worker closed an incomplete frame")
         chunks.extend(part)
@@ -119,11 +120,9 @@ class _RemoteServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
         if abs(now - issued_at) > self.nonce_ttl_seconds:
             raise PermissionError("request timestamp is outside the replay window")
         with self.nonce_lock:
-            while self.nonces:
-                oldest, timestamp = next(iter(self.nonces.items()))
-                if timestamp > now:
-                    break
-                self.nonces.pop(oldest)
+            for cached_nonce, expires_at in tuple(self.nonces.items()):
+                if expires_at <= now:
+                    del self.nonces[cached_nonce]
             if nonce in self.nonces:
                 raise PermissionError("request replay detected")
             if len(self.nonces) >= self.max_cached_nonces:
