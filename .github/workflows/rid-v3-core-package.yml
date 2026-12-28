@@ -165,9 +165,9 @@ jobs:
           builtins.__import__ = guarded_import
           sys.meta_path.insert(0, Guard())
 
-          import rid_v3
-          from rid_v3 import DType, TensorEngine, add, batched_matmul, sum
-          from rid_v3.backends import CudaBackend
+          import ridpy
+          from ridpy import DType, TensorEngine, add, batched_matmul, sum
+          from ridpy.backends import CudaBackend
           assert isinstance(CudaBackend.is_available(), bool)
           assert __import__("re").fullmatch(r"3\.\d+\.\d+", importlib.metadata.version("ridpy"))
           assert not ({"rid", "numpy", "torch", "tensorflow", "jax", "scipy"} & set(sys.modules))
@@ -190,9 +190,9 @@ jobs:
           .sdist-venv/bin/python -m pip check
           .sdist-venv/bin/python -I - <<'PY'
           import importlib.metadata
-          import rid_v3
-          from rid_v3 import DType, TensorEngine, add, sum
-          from rid_v3.backends import CudaBackend
+          import ridpy
+          from ridpy import DType, TensorEngine, add, sum
+          from ridpy.backends import CudaBackend
           assert isinstance(CudaBackend.is_available(), bool)
           assert __import__("re").fullmatch(r"3\.\d+\.\d+", importlib.metadata.version("ridpy"))
           engine = TensorEngine(4096)
@@ -219,7 +219,7 @@ jobs:
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
           old = 'V3_SOURCE = Path(__file__).parents[2] / "prototypes" / "rid_v3"'
-          new = 'import rid_v3\nV3_SOURCE = Path(rid_v3.__file__).parent'
+          new = 'import ridpy\nV3_SOURCE = Path(rid_v3.__file__).parent'
           if old not in source:
               raise SystemExit("expected prototype source-path assertion was not found")
           path.write_text(source.replace(old, new), encoding="utf-8")
