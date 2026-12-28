@@ -63,6 +63,20 @@ def test_collate_rejects_missing_mismatched_and_invalid_modalities():
         MultimodalBatch.collate((sample,mismatched),(ModalitySpec("text","text"),))
 
 
+def test_collate_rejects_empty_sequence_before_padding_division():
+    engine = TensorEngine(4 * 1024 * 1024)
+    empty = MultimodalSample({"text": engine.tensor([], (0, 1))})
+    nonempty = MultimodalSample({"text": engine.tensor([1.0, 2.0], (2, 1))})
+
+    # An empty first sample previously reached numel // shape[0] and raised
+    # ZeroDivisionError instead of rejecting the invalid sequence contract.
+    with pytest.raises(ValueError, match="sequence dimensions must be non-empty"):
+        MultimodalBatch.collate(
+            (empty, nonempty),
+            (ModalitySpec("text", "text"),),
+        )
+
+
 def test_dtype_contract_is_enforced():
     e=TensorEngine(4*1024*1024)
     sample=MultimodalSample({"text":e.tensor([1.],(1,1))})
