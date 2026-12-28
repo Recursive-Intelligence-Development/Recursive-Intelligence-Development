@@ -11,7 +11,7 @@ RID v3 is a long-term programme to develop an independently engineered AI and in
 
 RID v3 is not a wrapper around another machine-learning framework. It is also not a claim that the framework already possesses general intelligence, autonomous self-improvement, or superior learning performance. Those are not established by architecture documents or software tests.
 
-**Research identity:** RID Architecture defines the scientific questions and architecture. **Implementation:** RIDPy implements reviewed and validated parts of that architecture.
+**Research identity:** RID Architecture defines the scientific questions and architecture. **Implementation:** RID V3 Core implements the validated computational foundations of that architecture.
 
 ## 2. Non-negotiable independence requirement
 
@@ -99,7 +99,7 @@ The initial tensor semantics are intentionally narrower than the eventual archit
 - [Tensor Semantics — Initial Contract](TENSOR_SEMANTICS.md) defines the first CPU, dense, contiguous owning-tensor contract and validation requirements.
 - [ADR-0001 — Initial CPU Tensor Storage Strategy](decisions/ADR-0001-tensor-storage.md) defines the candidate comparison and evidence needed before selecting storage.
 - [Storage experiment results](STORAGE_EXPERIMENT_RESULTS.md) records the first controlled comparison and the provisional `array.array('d')` selection.
-- The research-only implementation and tests live in `prototypes/rid_v3/` and `tests/rid_v3/`; they are not part of the RIDPy 2.0.0 runtime API.
+- The source-reference implementation and its qualification tests live in `prototypes/rid_v3/` and `tests/rid_v3/`. The installable package is maintained separately under `packages/rid-v3-core/` with import namespace `rid_v3`.
 
 Long-term capabilities listed below are roadmap requirements, not claims about Phase 0 support. The Phase 0 contract takes precedence for the first prototype.
 
@@ -234,11 +234,11 @@ No subsystem is considered complete because its API exists.
 
 Correctness, performance, scientific validity, and security are separate claims and require separate evidence.
 
-## 9. Migration from RIDPy 2.0.0
+## 9. V3-only implementation boundary
 
-RIDPy 2.0.0 remains an unpublished V2 source candidate and is unchanged by this planning work. V3 is developed on separate branches and documented as experimental until it meets release criteria.
+The former root Python implementation and its distribution metadata, source namespace, tests, and publishing workflows are retired. The supported installable implementation is `rid-v3-core`, imported as `rid_v3`. No compatibility guarantee is made for imports from the former root namespace.
 
-Each v2 subsystem is individually audited. Reuse only validated algorithms and components; redesign incompatible interfaces. Do not preserve a v2 interface merely for compatibility if it undermines the v3 architecture. Provide migration documentation when implementation begins.
+The V3 package is independently built and qualified. Research prototypes remain as source-reference and conformance material; they are not a second installable runtime. Stable compatibility is governed by the [3.0.0 release qualification contract](STABLE_3_0_0_RELEASE_QUALIFICATION.md).
 
 ## 10. Development phases
 
@@ -261,7 +261,7 @@ Each phase has explicit entry criteria, exit criteria, and a decision record. No
 
 ## 11. Definition of success
 
-A future RIDPy v3 release should demonstrate, rather than merely claim:
+The first stable RID V3 Core 3.0.0 release must demonstrate, rather than merely claim:
 1. installation and core execution without external numerical/ML frameworks;
 2. correct native tensor operations and documented semantics;
 3. validated RID-owned automatic differentiation;
@@ -293,6 +293,6 @@ Each decision must be supported by requirements, prototypes, tests, and document
 
 ## 13. Governing principle
 
-**RID Architecture defines the research. RIDPy implements reviewed and validated parts of it.**
+**RID Architecture defines the research. RID V3 Core implements reviewed and validated computational foundations.**
 
 RID v3 must own the computational foundations it claims to provide, expose limitations honestly, and accept an improvement only when evidence supports it.
