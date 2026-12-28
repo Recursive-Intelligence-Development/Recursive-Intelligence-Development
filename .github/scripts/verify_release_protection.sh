@@ -65,7 +65,7 @@ if [[ "$mode" == "publish" ]]; then
     if jq -e '
       .target == "tag" and
       .enforcement == "active" and
-      ((.conditions.ref_name.include // []) | index("refs/tags/v3.*")) != null and
+      ((.conditions.ref_name.include // []) | index("refs/tags/v*")) != null and
       any(.rules[]?; .type == "update") and
       any(.rules[]?; .type == "deletion") and
       ((.bypass_actors // []) | length) == 0
@@ -76,7 +76,7 @@ if [[ "$mode" == "publish" ]]; then
   done <<< "$tag_ids"
 
   if [[ "$tag_ok" != true ]]; then
-    echo "Refusing publication: configure an active refs/tags/v3.* ruleset blocking updates and deletion, with zero bypass actors." >&2
+    echo "Refusing publication: configure an active refs/tags/v* ruleset blocking updates and deletion, with zero bypass actors." >&2
     exit 1
   fi
   echo "Verified immutable stable-tag ruleset."
