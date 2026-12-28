@@ -183,11 +183,13 @@ class _RequestHandler(socketserver.StreamRequestHandler):
             payload, signature = envelope["payload"], envelope["signature"]
             if not isinstance(payload, dict) or not isinstance(signature, str):
                 raise ValueError("invalid request payload or signature")
+            # Echo correlation fields even on authentication failure; the
+            # response remains HMAC-authenticated and the client verifies both.
+            task_id = payload.get("task_id")
+            nonce = payload.get("nonce")
             expected = hmac.new(self.server.token, _canonical(payload), hashlib.sha256).hexdigest()
             if not hmac.compare_digest(expected, signature):
                 raise PermissionError("request authentication failed")
-            task_id = payload.get("task_id")
-            nonce = payload.get("nonce")
             name, args, kwargs = payload.get("task"), payload.get("args"), payload.get("kwargs")
             issued_at = payload.get("issued_at")
             if (set(payload) != {"task_id", "task", "args", "kwargs", "nonce", "issued_at"}
