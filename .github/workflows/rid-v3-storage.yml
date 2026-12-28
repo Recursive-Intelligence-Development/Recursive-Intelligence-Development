@@ -41,32 +41,43 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: Mark documentation-only qualification as successful
+        if: needs.detect-changes.outputs.storage_changed != 'true'
+        run: echo "Documentation-only change; full storage qualification is not applicable."
       - name: Check out repository
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
           cache: "pip"
 
       - name: Install test runner
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pip install --disable-pip-version-check pytest==9.2.0 pytest-timeout==2.4.0 ruff==0.14.10
 
       - name: Run RID v3 correctness lint
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: ruff check prototypes/rid_v3 tests/rid_v3 tests/test_rid_v3_batched_matmul_conformance.py --select E9,F821,F822,F823,F901
 
       - name: Run RID v3 prototype correctness tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q tests/rid_v3 tests/test_rid_v3_batched_matmul_conformance.py
 
       - name: Run complete isolated V3 package tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         working-directory: packages/rid-v3-core
         run: PYTHONPATH=src python -m pytest -q tests
 
       - name: Run retained V3 prototype qualification tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q tests/rid_v3 tests/test_rid_v3_*.py
 
       - name: Run reproducible storage comparison
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: >-
           python prototypes/rid_v3/storage_comparison.py
           --sizes 1000 10000 100000 1000000
@@ -75,6 +86,7 @@ jobs:
           > rid-v3-storage-results.json
 
       - name: Run reproducible engine-managed memory benchmark
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: >-
           python -m benchmarks.rid_v3_memory_budget
           --elements 100000
@@ -83,6 +95,7 @@ jobs:
           --output rid-v3-memory-results.json
 
       - name: Run contiguous CPU kernel microbenchmarks
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: >-
           python -m benchmarks.rid_v3.benchmark_cpu_kernels
           --sizes 1024 8192
@@ -91,6 +104,7 @@ jobs:
           > rid-v3-cpu-kernel-results.json
 
       - name: Run batched matmul benchmark
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: >-
           python -m benchmarks.rid_v3.benchmark_batched_matmul
           --warmups 2
@@ -98,9 +112,11 @@ jobs:
           > rid-v3-batched-matmul-results.json
 
       - name: Install isolated RID v3 package with optional native extension
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pip install ./packages/rid-v3-core
 
       - name: Benchmark native CPU kernels against reference
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: >-
           python -m benchmarks.rid_v3.benchmark_native_cpu
           --sizes 32 64 128
@@ -110,98 +126,130 @@ jobs:
           > rid-v3-native-cpu-results.json
 
       - name: Benchmark native training system
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m benchmarks.rid_v3.benchmark_training_system > rid-v3-training-system-results.json
 
       - name: Benchmark native training orchestration
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m benchmarks.rid_v3.benchmark_training_orchestration > rid-v3-training-orchestration-results.json
 
       - name: Run native model lifecycle benchmark
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m benchmarks.rid_v3.benchmark_model_lifecycle > rid-v3-model-lifecycle-results.json
 
       - name: Run Phase 29 model lifecycle tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_model_lifecycle_phase29.py
 
       - name: Run Phase 30 serving runtime tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_serving_phase30.py
 
       - name: Run native serving load and memory benchmark
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m benchmarks.rid_v3.benchmark_serving_runtime > rid-v3-serving-results.json
 
       - name: Run Phase 31 serving reliability tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_serving_reliability_phase31.py
 
       - name: Run Phase 32 serving SLO tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_serving_slo_phase32.py
       - name: Run Phase 32 serving metrics and SLO hardening tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_serving_hardening_phase32.py
       - name: Run Phase 32 serving resilience tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_serving_resilience_phase32.py
 
       - name: Run Phase 33 distributed execution tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_distributed_execution_phase33.py
 
       - name: Run Phase 33 process execution tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -vv -o faulthandler_timeout=180 --timeout=45 --timeout-method=thread packages/rid-v3-core/tests/test_process_workers_phase33.py
 
       - name: Run Phase 33 remote worker transport tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -vv -o faulthandler_timeout=180 --timeout=45 --timeout-method=thread packages/rid-v3-core/tests/test_remote_workers_phase33.py
 
       - name: Run Phase 34 native data pipeline tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_data_pipeline_phase34.py
 
       - name: Run Phase 34 streaming data pipeline tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_data_pipeline_phase34.py -k streaming
 
       - name: Run Phase 35 advanced optimizer tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_advanced_training_phase35.py
 
       - name: Run Phase 36 evaluation and reliability tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_evaluation_reliability_phase36.py
 
       - name: Run Phase 37 multimodal foundations tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_multimodal_phase37.py
 
       - name: Run Phase 38 runtime governance tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_runtime_governance_phase38.py
 
       - name: Run Phase 39 release-readiness audit
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python packages/rid-v3-core/tools/release_readiness.py .
 
       - name: Run Phase 39 release-governance tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_release_readiness_phase39.py
 
       - name: Run serving observability soak benchmark
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m benchmarks.rid_v3.benchmark_serving_reliability > rid-v3-serving-reliability-results.json
 
       - name: Print serving reliability benchmark results for audit log
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: cat rid-v3-serving-reliability-results.json
 
       - name: Print native training benchmark results for audit log
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: cat rid-v3-training-system-results.json
 
       - name: Print model lifecycle benchmark results for audit log
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: cat rid-v3-model-lifecycle-results.json
 
       - name: Print native serving benchmark results for audit log
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: cat rid-v3-serving-results.json
 
 
       - name: Print memory benchmark results for audit log
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: cat rid-v3-memory-results.json
 
       - name: Print benchmark results for audit log
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: cat rid-v3-storage-results.json
 
       - name: Print CPU kernel benchmark results for audit log
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: cat rid-v3-cpu-kernel-results.json
 
       - name: Print batched matmul benchmark results for audit log
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: cat rid-v3-batched-matmul-results.json
 
       - name: Print native CPU benchmark results for audit log
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         run: cat rid-v3-native-cpu-results.json
 
       - name: Upload benchmark results
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rid-v3-storage-results
@@ -210,6 +258,7 @@ jobs:
           retention-days: 30
 
       - name: Upload memory benchmark results
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rid-v3-memory-results
@@ -218,6 +267,7 @@ jobs:
           retention-days: 30
 
       - name: Upload CPU kernel benchmark results
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rid-v3-cpu-kernel-results
@@ -225,6 +275,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Upload batched matmul benchmark results
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rid-v3-batched-matmul-results
@@ -233,6 +284,7 @@ jobs:
           retention-days: 30
 
       - name: Upload native CPU benchmark results
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rid-v3-native-cpu-results
@@ -242,6 +294,7 @@ jobs:
 
 
       - name: Upload native training benchmark results
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rid-v3-training-system-results
@@ -250,6 +303,7 @@ jobs:
           retention-days: 30
 
       - name: Upload native training orchestration results
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rid-v3-training-orchestration-results
@@ -258,6 +312,7 @@ jobs:
           retention-days: 30
 
       - name: Upload model lifecycle benchmark results
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rid-v3-model-lifecycle-results
@@ -266,6 +321,7 @@ jobs:
           retention-days: 30
 
       - name: Upload serving reliability benchmark results
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rid-v3-serving-reliability-results
@@ -274,6 +330,7 @@ jobs:
           retention-days: 30
 
       - name: Upload native serving benchmark results
+        if: needs.detect-changes.outputs.storage_changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rid-v3-serving-results
