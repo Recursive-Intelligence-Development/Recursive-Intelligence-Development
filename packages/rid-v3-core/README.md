@@ -2,15 +2,11 @@
 
 This project builds the sole supported Python distribution in this repository: ridpy, imported as rid_v3. The stable `ridpy==3.0.0` release is a candidate and has not yet been published. It has isolated build metadata, source inventory, runtime boundary, qualification workflow, and protected release publisher.
 
-## Install the published release
+## Publication status and installation
 
-RID V3 0.1.1 was published as the separate experimental distribution `rid-v3-core`. It is not the `ridpy` 3.0.0 candidate. To install that historical experiment:
+The earlier RID V3 0.1.1 experiment used the separate distribution name `rid-v3-core`; it is historical and is not the `ridpy` 3.0.0 candidate. Its registry availability is not required for this release. The `ridpy==3.0.0` V3 release has not been published. Earlier `ridpy` 1.x releases are from the retired implementation and do not provide the `rid_v3` namespace.
 
-```bash
-python -m pip install "rid-v3-core==0.1.1"
-```
-
-The `ridpy==3.0.0` V3 release has not been published. Earlier `ridpy` 1.x releases are from the retired implementation and do not provide the `rid_v3` namespace.
+Install the current V3 candidate from a repository checkout using the command below. Do not use `pip install ridpy==3.0.0` until the protected stable release has been published.
 
 ## Install from a repository checkout
 
