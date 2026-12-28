@@ -1,5 +1,13 @@
 # Changelog
 
+## RID V3 Core 3.0.0 — stable release candidate (not published)
+
+- Sets the package version to 3.0.0 and defines the stable top-level tensor API in `rid_v3.__all__`.
+- Adds an exact public export and call-signature compatibility snapshot.
+- Retains advanced training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs as experimental and outside the 3.x top-level compatibility guarantee.
+- Removes the legacy root implementation and non-V3 language/package integrations from the active repository.
+- Restricts the protected publisher to stable `v3.x.y` tags. No tag or PyPI publication has been performed.
+
 ## RID V3 Core 0.1.1 — experimental release
 
 - Published the isolated `rid-v3-core==0.1.1` distribution with the `rid_v3` import namespace.
