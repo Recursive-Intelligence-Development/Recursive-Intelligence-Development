@@ -30,6 +30,36 @@ print(x.grad.to_flat_list())
 
 The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the proposed stable top-level API for 3.0.0. The currently published 0.1.1 release remains experimental and is not covered by the 3.0.0 compatibility guarantee.
 
+
+## RIDPy version manager and V2 compatibility provider
+
+The version-manager implementation is being qualified separately from the V3 stable release. It uses installed provider entry points: the `ridpy` distribution provides V3, while the separately named `ridpy-v2` distribution provides the preserved V2 implementation. This allows both releases to coexist in one Python environment without pip replacing a distribution with the same name.
+
+Install both from this checkout:
+
+```bash
+python -m pip install ./packages/rid-v3-core ./packages/ridpy-v2
+```
+
+The default selects the newest installed stable provider:
+
+```python
+import ridpy
+
+print(ridpy.__version__)  # 3.0.0 when V3 and V2 are installed
+```
+
+Select V2 explicitly before accessing any RIDPy API or submodule:
+
+```python
+import ridpy
+
+ridpy.use("2.0.0")
+print(ridpy.__version__)  # 2.0.0
+```
+
+A missing exact version raises `VersionNotInstalledError`; malformed or prerelease selections raise `ValueError`. Once a public API or submodule is accessed, version switching is locked to prevent mixing implementation types and runtime state. Import and selection do not download packages or invoke pip.
+
 ## Included research scope
 
 - RID-owned CPU tensor storage and typed scalar semantics.

@@ -20,7 +20,11 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
+[project.entry-points."ridpy.versions"]
+"3.0.0" = "ridpy_v3_provider"
+
 [tool.setuptools]
+py-modules = ["ridpy_v3_provider"]
 package-dir = {"" = "src"}
 include-package-data = false
 

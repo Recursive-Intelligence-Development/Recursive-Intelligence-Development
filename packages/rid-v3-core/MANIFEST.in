@@ -3,3 +3,4 @@ include README.md
 include SOURCE_MANIFEST.json
 include src/rid_v3/_native_cpu.c
 include src/ridpy/__init__.py
+include src/ridpy_v3_provider.py

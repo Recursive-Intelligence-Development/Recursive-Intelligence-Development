@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=83.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ridpy-v2"
+version = "2.0.0"
+description = "RIDPy V2 compatibility provider for the RIDPy version manager"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["rfc8785==0.1.4"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+]
+
+[project.entry-points."ridpy.versions"]
+"2.0.0" = "rid"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5", "numpy>=1.26", "build>=1.2", "twine>=5", "tomli>=2; python_version < '3.11'"]
+structural = ["numpy>=1.26"]
+gnn = ["numpy>=1.26", "torch>=2.2", "torch-geometric>=2.5", "scikit-learn>=1.3"]
+nn = ["numpy>=1.26"]
+torch = ["numpy>=1.26", "torch>=2.2"]
+
+[project.scripts]
+rid-benchmark = "rid.benchmarks.synthetic:main"
+rid-freeze-protocol = "rid.benchmarks.preregistration:main"
+rid-record-run = "rid.benchmarks.reproducibility:main"
+rid-gnn-lab = "rid.benchmarks.gnn_lab.synthetic:main"
+rid-structural-transfer = "rid.benchmarks.structural_transfer:main"
+rid-flis-scaling = "rid.benchmarks.flis_scaling:main"
+rid-neural-benchmark-v2 = "rid.benchmarks.synthetic_v2_neural:main"
+
+
+[tool.ridpy_v2]
+source_commit = "68a7b70119a80dbec6dffe1025a9ff6376538f98ffc36a0557d165bd357b2cff"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["rid", "rid.*"]
+namespaces = false

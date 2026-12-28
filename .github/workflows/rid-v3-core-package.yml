@@ -86,6 +86,10 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check -r tools/requirements.txt
           python -m pip freeze --all > build-dependencies.txt
+      - name: Install the editable public dispatcher for source tests
+        if: needs.detect-changes.outputs.package_changed == 'true'
+        working-directory: packages/rid-v3-core
+        run: python -m pip install --no-deps --no-build-isolation -e .
       - name: Verify frozen source parity
         if: needs.detect-changes.outputs.package_changed == 'true'
         run: python packages/rid-v3-core/tools/check_source_parity.py
