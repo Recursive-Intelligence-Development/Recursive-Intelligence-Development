@@ -2,15 +2,11 @@
 
 This package builds the RIDPy V3 provider and the public `ridpy` version dispatcher. **RIDPy 3.0.0 is published.** The separately packaged `ridpy-v2==2.0.0` provider preserves V2 compatibility. Both providers register through the `ridpy.versions` entry-point group and can coexist in one environment.
 
-## Publication status and installation
+## Installation
 
 The earlier RID V3 0.1.1 experiment used the separate distribution name `rid-v3-core`; it is historical and is not the current `ridpy` distribution. Earlier `ridpy` 1.x releases belong to the retired implementation.
 
 Install the published stable release from the package index:
-
-## Installation
-
-For development against the repository source, install it locally from the repository root with:
 
 ```bash
 python -m pip install ridpy==3.0.0
@@ -29,7 +25,7 @@ import ridpy
 
 engine = ridpy.TensorEngine(memory_limit_bytes=1024 * 1024)
 x = engine.tensor([1.0, 2.0], (2,), dtype=ridpy.DType.FLOAT64, requires_grad=True)
-loss = sum(add(x, x))
+loss = ridpy.sum(ridpy.add(x, x))
 loss.backward()
 print(x.grad.to_flat_list())
 ```
