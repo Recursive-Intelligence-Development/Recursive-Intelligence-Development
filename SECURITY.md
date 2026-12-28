@@ -18,6 +18,6 @@ Do not include real credentials, private user data, or third-party dataset mater
 
 ## Supported release status
 
-The latest public Python distribution is `rid-v3-core==0.1.1`, an experimental release imported as `rid_v3`. The first stable release candidate is `rid-v3-core==3.0.0`; it is not yet tagged or published. Do not treat experimental artifacts or a passing CI run as evidence of stable compatibility or production readiness. Reports affecting the current development branch or a published release will be triaged; no response-time or remediation-time SLA is promised.
+The latest public Python distribution is `rid-v3-core==0.1.1`, an experimental release imported as `rid_v3`. The first stable release candidate is `ridpy==3.0.0`; it is not yet tagged or published. Do not treat experimental artifacts or a passing CI run as evidence of stable compatibility or production readiness. Reports affecting the current development branch or a published release will be triaged; no response-time or remediation-time SLA is promised.
 
 Security scans and passing CI are not substitutes for independent security review or a penetration test.
