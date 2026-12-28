@@ -13,12 +13,6 @@ on:
       - "tests/test_rid_v3_*.py"
       - ".github/workflows/rid-v3-core-package.yml"
   pull_request:
-    paths:
-      - "packages/rid-v3-core/**"
-      - "prototypes/rid_v3/**"
-      - "tests/rid_v3/**"
-      - "tests/test_rid_v3_*.py"
-      - ".github/workflows/rid-v3-core-package.yml"
   workflow_dispatch:
 
 concurrency:
@@ -29,7 +23,31 @@ permissions:
   contents: read
 
 jobs:
+  detect-changes:
+    name: Detect package qualification changes
+    runs-on: ubuntu-latest
+    outputs:
+      package_changed: ${{ steps.scope.outputs.changed }}
+    steps:
+      - name: Check out pull request history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Determine whether package qualification is required
+        id: scope
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" != "pull_request" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" | grep -Eq '^(packages/rid-v3-core/|prototypes/rid_v3/|tests/rid_v3/|tests/test_rid_v3_.*\.py$|\.github/workflows/rid-v3-core-package\.yml$)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No package source changes; reporting the required check without running qualification."
+          fi
+
   package-qualification:
+    needs: detect-changes
     name: Package qualification (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
