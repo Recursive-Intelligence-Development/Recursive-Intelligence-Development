@@ -27,7 +27,6 @@ jobs:
       contents: read
     outputs:
       release_tag: ${{ steps.target.outputs.release_tag }}
-      release_sha: ${{ steps.target.outputs.release_sha }}
       release_version: ${{ steps.target.outputs.release_version }}
     steps:
       - name: Configure Git SHA-256 object format
@@ -348,6 +347,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check out the exact protected release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/tags/${{ needs.verify.outputs.release_tag }}
+          fetch-depth: 1
+
       - name: Download verified V3 release bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -358,10 +363,11 @@ jobs:
         env:
           RELEASE_VERSION: ${{ needs.verify.outputs.release_version }}
           RELEASE_TAG: ${{ needs.verify.outputs.release_tag }}
-          RELEASE_SHA: ${{ needs.verify.outputs.release_sha }}
         shell: bash
         run: |
           set -euo pipefail
+          EXPECTED_RELEASE_SHA="$(git rev-parse HEAD)"
+          export EXPECTED_RELEASE_SHA
           (cd release-evidence && sha256sum --check SHA256SUMS)
           python -m pip install --disable-pip-version-check twine==6.2.0
           python - "$RELEASE_VERSION" <<'PY'
@@ -372,8 +378,8 @@ jobs:
           provenance = json.loads((root / "release-provenance.json").read_text())
           if provenance.get("distribution") != "rid-v3-core" or provenance.get("version") != version:
               raise SystemExit("release provenance distribution/version mismatch")
-          if provenance.get("tag") != os.environ["RELEASE_TAG"] or provenance.get("source_commit") != os.environ["RELEASE_SHA"]:
-              raise SystemExit("release provenance tag/source SHA mismatch")
+          if provenance.get("tag") != os.environ["RELEASE_TAG"] or provenance.get("source_commit") != os.environ["EXPECTED_RELEASE_SHA"]:
+              raise SystemExit("release provenance tag/source SHA mismatch against the independently checked-out protected tag")
           if provenance.get("verified_slsa_provenance") is not True or provenance.get("qualified_python_versions") != ["3.10", "3.11", "3.12", "3.13", "3.14"]:
               raise SystemExit("release provenance does not contain the complete verified qualification evidence")
           files = [p for p in root.iterdir() if p.is_file()]
