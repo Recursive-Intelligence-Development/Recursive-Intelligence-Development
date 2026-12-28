@@ -3,7 +3,7 @@ requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rid-v3-core"
+name = "ridpy"
 version = "3.0.0"
 description = "RID V3 native CPU tensor, autodiff, and transformer core"
 readme = "README.md"
