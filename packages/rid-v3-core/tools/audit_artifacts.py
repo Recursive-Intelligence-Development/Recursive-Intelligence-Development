@@ -60,7 +60,12 @@ def audit_wheel(path: Path) -> None:
             if name.startswith("rid_v3/_native_cpu.")
             and name.endswith((".so", ".pyd", ".dylib"))
         }
-        if len(native_extensions) > 1 or package - native_extensions != PACKAGE_FILES:
+        if len(native_extensions) != 1:
+            raise ValueError(
+                "release wheel must contain exactly one compiled RID v3 native CPU extension; "
+                f"found: {sorted(native_extensions)}"
+            )
+        if package - native_extensions != PACKAGE_FILES:
             raise ValueError(f"wheel package boundary mismatch: {sorted(package)}")
         info_dirs = {
             name.split("/", 1)[0]

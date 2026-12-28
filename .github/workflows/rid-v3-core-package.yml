@@ -36,7 +36,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        include:
+          - python-version: "3.10"
+            cibw-build: cp310-manylinux_x86_64
+          - python-version: "3.11"
+            cibw-build: cp311-manylinux_x86_64
+          - python-version: "3.12"
+            cibw-build: cp312-manylinux_x86_64
+          - python-version: "3.13"
+            cibw-build: cp313-manylinux_x86_64
+          - python-version: "3.14"
+            cibw-build: cp314-manylinux_x86_64
     steps:
       - name: Check out source and provenance history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -61,9 +71,28 @@ jobs:
       - name: Run package boundary tests
         working-directory: packages/rid-v3-core
         run: PYTHONPATH=src python -m pytest -vv -o faulthandler_timeout=180 --timeout=45 --timeout-method=thread tests
-      - name: Build wheel and source distribution
+      - name: Build source distribution
         working-directory: packages/rid-v3-core
-        run: python -m build
+        run: python -m build --sdist
+
+      - name: Set up Python for manylinux wheel builder
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Build native wheel in a manylinux container
+        working-directory: packages/rid-v3-core
+        env:
+          CIBW_BUILD: ${{ matrix.cibw-build }}
+          CIBW_ARCHS_LINUX: x86_64
+        run: |
+          python -m pip install --disable-pip-version-check cibuildwheel==4.3.4
+          python -m cibuildwheel --output-dir dist .
+
+      - name: Restore the qualified Python interpreter
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python-version }}
       - name: Audit wheel and sdist contents
         working-directory: packages/rid-v3-core
         run: python tools/audit_artifacts.py dist
