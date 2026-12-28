@@ -132,7 +132,6 @@ def audit_sdist(path: Path) -> None:
         expected_package = {
             *(prefix + "src/" + item for item in PACKAGE_FILES),
             prefix + "src/rid_v3/_native_cpu.c",
-            prefix + "src/ridpy/__init__.py",
         }
         actual_package = {name for name in files if name.startswith(prefix + "src/rid_v3/")}
         actual_public_package = {name for name in files if name.startswith(prefix + "src/ridpy/")}
