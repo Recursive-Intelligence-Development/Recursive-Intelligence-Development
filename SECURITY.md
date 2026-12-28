@@ -1,6 +1,6 @@
 # Security policy
 
-RID is an experimental research framework. Do not use it as a safety-critical or production autonomous system.
+RID is an AI development framework. Do not use it as a safety-critical or autonomous system where failure could cause harm without independent validation and appropriate safeguards.
 
 ## Reporting a vulnerability
 
@@ -16,8 +16,10 @@ Include:
 
 Do not include real credentials, private user data, or third-party dataset material in a report.
 
+There is currently no paid bug-bounty programme, guaranteed reward, or response-time SLA. Do not assume that a report is eligible for compensation.
+
 ## Supported release status
 
-The latest public Python distribution is `rid-v3-core==0.1.1`, an experimental release imported as `rid_v3`. The first stable release candidate is `ridpy==3.0.0`; it is not yet tagged or published. Do not treat experimental artifacts or a passing CI run as evidence of stable compatibility or production readiness. Reports affecting the current development branch or a published release will be triaged; no response-time or remediation-time SLA is promised.
+The latest stable public Python distribution is ridpy==3.0.0. The repository also contains the separately versioned RID v3 core package, imported as rid_v3; assess reports against the exact package and version affected. Reports affecting a published release or the current development branch will be triaged, but no response-time or remediation-time SLA is promised.
 
 Security scans and passing CI are not substitutes for independent security review or a penetration test.
