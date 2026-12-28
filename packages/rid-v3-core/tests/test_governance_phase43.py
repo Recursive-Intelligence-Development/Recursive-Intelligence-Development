@@ -142,9 +142,6 @@ def test_governance_ledger_hmac_detects_recomputed_hash_chain_tampering():
         json.dumps(unsigned, sort_keys=True, separators=(",", ":"),
                    allow_nan=False).encode()
     ).hexdigest()
-    forged_record = {
-        **unsigned, "entry_hash": payload["entries"][0]["entry_hash"],
-    }
     payload["entries"][0]["entry_mac"] = "0" * 64
     with pytest.raises(ValueError, match="integrity"):
         GovernanceLedger.from_bytes(
