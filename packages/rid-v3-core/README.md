@@ -1,20 +1,18 @@
 # RIDPy 3.0.0 — Native AI development and training
 
-RIDPy is RID's native Python framework for building, training, evaluating, and running AI models. Version 3.0.0 is the stable V3 release. It provides RID-owned CPU tensor operations, autodiff, neural-network and transformer components, optimizers, data pipelines, training orchestration, evaluation, checkpointing, and model lifecycle utilities. The separately packaged `ridpy-v2==2.0.0` provider remains available for explicit V2 compatibility. Both providers register through the `ridpy.versions` entry-point group and can coexist in one environment.
+This package builds the RIDPy V3 provider and the public `ridpy` version dispatcher. **RIDPy 3.0.0 is published.** The separately packaged `ridpy-v2==2.0.0` provider preserves V2 compatibility. Both providers register through the `ridpy.versions` entry-point group and can coexist in one environment.
 
-## Publication status and installation
+## Installation
 
-`ridpy==3.0.0` is the published stable V3 distribution. The earlier `rid-v3-core==0.1.1` distribution used a separate historical package name and is not the current V3 installation. Earlier `ridpy` 1.x releases belong to the retired implementation.
+The earlier RID V3 0.1.1 pre-release used the separate distribution name `rid-v3-core`; it is historical and is not the current `ridpy` distribution. Earlier `ridpy` 1.x releases belong to the retired implementation.
 
-Install the stable release from PyPI:
+Install the published stable release from the package index:
 
 ```bash
 python -m pip install ridpy==3.0.0
 ```
 
-## Development install from a repository checkout
-
-For development against the repository source, install it locally from the repository root with:
+For development against a repository checkout, install the local package from the repository root:
 
 ```bash
 python -m pip install ./packages/rid-v3-core
@@ -32,7 +30,7 @@ loss.backward()
 print(x.grad.to_flat_list())
 ```
 
-The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the stable top-level API guarantee for 3.0.0. The historical `rid-v3-core==0.1.1` distribution is separate and is not covered by that guarantee.
+The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the stable top-level API for 3.0.0. The compatibility guarantee covers only the documented top-level API in `ridpy.__all__`; advanced submodule APIs remain under active development unless explicitly documented otherwise.
 
 
 ## RIDPy version manager and V2 compatibility provider
@@ -64,7 +62,8 @@ print(ridpy.__version__)  # 2.0.0
 
 A missing exact version raises `VersionNotInstalledError`; malformed or prerelease selections raise `ValueError`. Once a public API or submodule is accessed, version switching is locked to prevent mixing implementation types and runtime state. Import and selection do not download packages or invoke pip.
 
-## Included research scope
+## AI development and training capabilities
+
 - RID-owned CPU tensor storage and typed scalar semantics.
 - Native elementwise operations, reductions, views, indexing, and batched linear algebra.
 - RID-owned reverse-mode autodiff, forward-mode JVP, and an explicit higher-order graph-building VJP subset (including dot products, rank-two and batched matrix products and supported view/indexing transforms).
@@ -76,31 +75,24 @@ A missing exact version raises `VersionNotInstalledError`; malformed or prerelea
 - Distributed execution foundations: worker scheduling, local process workers, process-backed synchronous training, authenticated JSON-RPC worker transport, and checkpoint-based recovery.
 - Candidate promotion/governance ledgers and multimodal tensor batching with masks and mean-fusion foundations (not modality encoders).
 
-This is a research core, not a complete RID V3 AI runtime. The 3.0.0 stable guarantee covers only the documented top-level tensor API in `ridpy.__all__`; transformer, training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental. Transformer blocks are native CPU reference implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels or accelerator support. Higher-order autodiff, Adam, and no-grad inference remain bounded research functionality, not production guarantees. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
+RIDPy provides the building blocks to create and train AI models: native tensors, automatic differentiation, trainable modules, neural-network layers, transformer components, loss functions, optimizers, data loading, training loops, evaluation, checkpoints, model export, and inference. You can define your own model architectures and train them with RIDPy's native CPU stack without installing PyTorch, TensorFlow, or NumPy. The stable 3.0.0 guarantee covers the documented top-level tensor API in `ridpy.__all__`; additional capabilities are exposed through their documented submodules, and APIs still under development are identified below.
 
-## Build and train AI models with RIDPy today
+### What you can achieve with RIDPy now
 
-RIDPy is usable for real model development on workloads that fit its native CPU implementation and available hardware. A developer can define a model with native parameters and modules, run forward and backward passes, optimize weights, evaluate validation data, save training checkpoints, and export supported model architectures for inference.
+Creating and training an AI model is an achievable use of the current code—not something that depends on a hypothetical future version. A developer can:
 
-The current toolkit includes:
+1. Define a model with native layers or a custom module.
+2. Prepare a dataset and iterate through deterministic batches.
+3. Compute predictions and loss, calculate gradients with RID autodiff, and update parameters with supported optimizers.
+4. Evaluate the model, monitor metrics, and use checkpoints to save or resume training.
+5. Export supported model architectures and run inference.
 
-- Native CPU tensors, typed operations, reverse-mode autodiff, and explicitly supported forward-mode and higher-order derivative paths.
-- Trainable neural-network modules, losses, causal self-attention, transformer encoder/decoder components, and custom differentiable operations.
-- SGD, Adam and additional supported optimizers, gradient clipping, deterministic batching, schedulers, micro-batch accumulation, and training-loop orchestration.
-- Evaluation metrics, early stopping, epoch-boundary checkpoint/resume, model export/import for supported architectures, and bounded in-process inference serving.
+This gives you an end-to-end path from model definition to a trained, saved model using RIDPy's own CPU stack. It is suitable for learning, prototypes, and workloads that fit the current implementation and available hardware. Model size and training speed depend on the architecture, dataset, memory budget, and machine.
 
-Example model-development workflow:
+The longer-term goal is to make RIDPy increasingly capable of building, training, evaluating, improving, and deploying advanced AI systems with its own computational stack. Larger-scale training, general GPU acceleration, and production-grade distributed training are concrete engineering goals that still require implementation and qualification; they are not presented as completed features.
+ Transformer blocks are native CPU implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels or accelerator support. Higher-order autodiff, some optimizer paths, and inference features have bounded supported behavior rather than a blanket production guarantee. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
 
-1. Define a model using RIDPy modules and parameters.
-2. Prepare tensor datasets and deterministic train/validation loaders.
-3. Train with a RIDPy optimizer and a differentiable loss.
-4. Track validation metrics and checkpoint the best state.
-5. Export a supported model and run inference.
-
-The stable 3.0.0 compatibility guarantee remains limited to the documented top-level API. Advanced neural-network, transformer, training, distributed, governance, serving, and multimodal modules have their own documented scope and qualification boundaries. The native implementation is CPU-first: CUDA is not integrated into general TensorEngine dispatch, and large foundation-model training or production-scale distributed training is not a turnkey capability.
-
-**RID AI language-model development:** RID AI is being built on top of RIDPy. Its initial native causal language-model implementation is being developed separately and is not included in the published RIDPy 3.0.0 package. Tokenization, corpus preparation, end-to-end training, evaluation, and generation are being developed as distinct milestones; no language-quality or foundation-model capability is claimed yet.
-
+**Practical scope:** RIDPy is suitable for building and training custom neural networks and experimenting with transformer-based architectures on CPU. It is not currently a turnkey platform for training frontier-scale foundation models; large-scale accelerator training and production distributed deployment require additional backend and infrastructure work.
 
 ## CPU kernel backend extension point
 
@@ -177,7 +169,7 @@ CI builds wheel and sdist on Python 3.10–3.14, installs both artifacts into cl
 
 Engine accounting measures logical RID-owned payload reservations. It does not measure process RSS, Python object/graph overhead, allocator capacity or metadata, or interpreter memory. The no-engine construction path is not covered by engine budgets. These limitations must remain explicit in any release documentation.
 
-The package is published through the repository's protected, manually dispatched GitHub Actions workflow using PyPI Trusted Publishing. The workflow is restricted to ridpy and verifies the exact protected tag, source SHA, qualification evidence, artifact hashes, SBOM, and provenance.
+The package is published through the repository's protected, manually dispatched GitHub Actions workflow using PyPI Trusted Publishing. The workflow is restricted to ridpy and verifies the exact protected tag, source SHA, qualification evidence, artifact hashes, SBOM, and provenance. The stable release tag is `v3.0.0`.
 
 ## Experimental extension APIs
 
@@ -212,7 +204,7 @@ The ordinary `step()` methods remain eager, validate-before-publish updates. Eag
 
 ### Native data and training system (Phase 27)
 
-The experimental `rid_v3.training_system` module adds deterministic `TensorDataset` and `DataLoader` batching, epoch-addressable seeded `BatchSampler`, `StepLR`, `ExponentialLR`, and `CosineAnnealingLR`, global gradient-norm clipping, eager micro-batch gradient accumulation, and bounded JSON training checkpoints. Checkpoints restore model parameter values, module train/eval flags, native dropout PRNG states, eager SGD/Adam state (including Adam moments and step), scheduler state, sampler epoch, and progress counters. Checkpoints are data-only (never pickle) and validate model/optimizer/scheduler/sampler topology before publishing restored parameters.
+The `rid_v3.training_system` module adds deterministic `TensorDataset` and `DataLoader` batching, epoch-addressable seeded `BatchSampler`, `StepLR`, `ExponentialLR`, and `CosineAnnealingLR`, global gradient-norm clipping, eager micro-batch gradient accumulation, and bounded JSON training checkpoints. Checkpoints restore model parameter values, module train/eval flags, native dropout PRNG states, eager SGD/Adam state (including Adam moments and step), scheduler state, sampler epoch, and progress counters. Checkpoints are data-only (never pickle) and validate model/optimizer/scheduler/sampler topology before publishing restored parameters.
 
 Example imports:
 
@@ -228,7 +220,7 @@ Use `NativeTrainer.train_micro_batches` when `accumulation_steps > 1`; each supp
 
 ### Native fit, evaluation, and resume orchestration (Phase 28)
 
-The experimental `rid_v3.training_orchestration` module adds a validated `ExperimentConfig`, epoch-level `NativeTrainingLoop.fit`, weighted validation metrics and serializable `MetricHistory`, deterministic ordered callback events, patience/min-delta early stopping, and best-model-weight restoration without rewinding the final optimizer or scheduler. `evaluate` temporarily switches every module to evaluation mode, disables graph recording with RID's `no_grad` context, rejects non-finite metrics, and restores every module's prior train/eval flag even if evaluation raises.
+The `rid_v3.training_orchestration` module adds a validated `ExperimentConfig`, epoch-level `NativeTrainingLoop.fit`, weighted validation metrics and serializable `MetricHistory`, deterministic ordered callback events, patience/min-delta early stopping, and best-model-weight restoration without rewinding the final optimizer or scheduler. `evaluate` temporarily switches every module to evaluation mode, disables graph recording with RID's `no_grad` context, rejects non-finite metrics, and restores every module's prior train/eval flag even if evaluation raises.
 
 Example:
 
@@ -251,7 +243,7 @@ Epoch-boundary resume uses `save_training_checkpoint(loop, train_loader)` and `l
 
 ### Native model lifecycle and deployment bundles (Phase 29)
 
-The experimental \`rid_v3.model_lifecycle\` module adds model-only, canonical JSON export/import that is independent of optimizer and training checkpoints. RIDT tensor payloads are embedded as base64 data, with SHA-256 integrity checks, bounded artifact sizes, duplicate-key rejection, finite-weight validation, architecture/topology fingerprints, and semantic model version metadata. Deserialization never imports a class or executes a payload from the artifact.
+The under-development \`rid_v3.model_lifecycle\` module adds model-only, canonical JSON export/import that is independent of optimizer and training checkpoints. RIDT tensor payloads are embedded as base64 data, with SHA-256 integrity checks, bounded artifact sizes, duplicate-key rejection, finite-weight validation, architecture/topology fingerprints, and semantic model version metadata. Deserialization never imports a class or executes a payload from the artifact.
 
 Architecture reconstruction currently allow-lists native \`Linear\`, \`ReLU\`, \`Tanh\`, and nested \`Sequential\` modules. Other module families (including transformer modules and user-defined modules) are intentionally rejected until they have explicit reviewed architecture adapters; no arbitrary Python object reconstruction is attempted.
 
@@ -267,12 +259,12 @@ deployed, metadata = load_inference_bundle(bundle, engine)
 batch_outputs = predict_batches(deployed, inputs, batch_size=128)
 \`\`\`
 
-Prediction uses bounded deterministic batches, RID \`no_grad\`, evaluation mode, and restores each module's prior train/eval flag. Outputs are returned as a tuple of batch tensors; callers retain control over output assembly and serving transport. The model artifact contains architecture, weights, compatibility fingerprint, and metadata only—no optimizer, scheduler, sampler, callbacks, or training progress. These deployment APIs remain experimental and do not imply a stable cross-version serving ABI.
+Prediction uses bounded deterministic batches, RID \`no_grad\`, evaluation mode, and restores each module's prior train/eval flag. Outputs are returned as a tuple of batch tensors; callers retain control over output assembly and serving transport. The model artifact contains architecture, weights, compatibility fingerprint, and metadata only—no optimizer, scheduler, sampler, callbacks, or training progress. These deployment APIs are still under development and do not imply a stable cross-version serving ABI.
 
 
 ### Native inference serving runtime (Phase 30)
 
-The experimental `rid_v3.serving` module adds a transport-neutral in-process serving engine. `ModelRegistry` stores immutable versioned snapshots, supports explicit version pinning, and atomically changes the active version for new requests. Requests already submitted retain the exact model snapshot selected at submission time.
+The `rid_v3.serving` module adds a transport-neutral in-process serving engine. `ModelRegistry` stores immutable versioned snapshots, supports explicit version pinning, and atomically changes the active version for new requests. Requests already submitted retain the exact model snapshot selected at submission time.
 
 `InferenceServer` provides a bounded non-blocking request queue, configurable worker count, static or dynamic micro-batching, per-model execution locks, request deadlines, cancellation before execution, input/output tensor schemas, finite-value checks, and per-request fallback when a batched forward fails. Each request supplies one sample tensor and receives one output sample tensor.
 
@@ -289,12 +281,12 @@ with InferenceServer(registry, max_queue_size=256, max_batch_size=16,
 
 Timeouts/cancellation are cooperative: requests cancelled or expired before execution are skipped. Python cannot safely interrupt an already-running native tensor operation; a caller timeout does not terminate a kernel already in progress. Queue overload fails immediately with `ServingError`. A hot swap affects new submissions only; version-pinned and already queued requests continue on their original snapshot. The module provides no network listener, authentication, or external transport.
 
-The serving API remains experimental. Static batching waits up to a bounded flush interval for the target batch; dynamic batching coalesces arrivals during the configured batch window. Both may dispatch a partial batch at the end of that interval to preserve bounded latency.
+The serving API remains under development. Static batching waits up to a bounded flush interval for the target batch; dynamic batching coalesces arrivals during the configured batch window. Both may dispatch a partial batch at the end of that interval to preserve bounded latency.
 
 
 ### Native serving observability and reliability (Phase 31)
 
-The experimental `rid_v3.serving_reliability` module layers bounded structured request traces and operational controls over the Phase 30 in-process server. It exposes request completion/error/shed counters, queue depth and high-watermark, batch efficiency, latency aggregates, bounded per-request trace records, health/readiness snapshots, and graceful draining with a deadline.
+The `rid_v3.serving_reliability` module layers bounded structured request traces and operational controls over the Phase 30 in-process server. It exposes request completion/error/shed counters, queue depth and high-watermark, batch efficiency, latency aggregates, bounded per-request trace records, health/readiness snapshots, and graceful draining with a deadline.
 
 `ReliableInferenceServer` supports configurable queue-watermark shedding, RID engine-managed memory-pressure shedding, a consecutive-failure circuit breaker with explicit reset, and replacement of unexpectedly terminated worker threads when admission is attempted. The memory guard measures only the engine's `MemoryBudget`; it is not a process-RSS monitor. Traces are retained in a bounded ring buffer and all metrics are in-process; no telemetry exporter or external dependency is introduced.
 
@@ -364,7 +356,7 @@ remains finite, and overload decisions are made before accepting new work.
 
 ### Distributed execution control-plane foundation (Phase 33)
 
-The experimental `rid_v3.distributed` module provides transport-agnostic worker
+The `rid_v3.distributed` module provides transport-agnostic worker
 capability registration, deterministic least-normalized-load placement, label
 and memory eligibility checks, heartbeat health gating, generation-pinned task
 leases, bounded lease expiry, and atomic capacity/memory reservation. It is a
@@ -376,7 +368,7 @@ is described as production-ready.
 
 ### Native data pipeline (Phase 34)
 
-The experimental `rid_v3.data` module adds deterministic dataset composition,
+The `rid_v3.data` module adds deterministic dataset composition,
 subsets and seeded splits, lazy field transforms, feature normalization,
 weighted sampling, and deterministic rank-based batch partitioning. The existing
 `TensorDataset` / `DataLoader` remain the tensor-backed batching primitives.
@@ -401,7 +393,7 @@ The `rid_v3.evaluation` module provides regression and classification metrics, p
 
 ### Multimodal foundations (Phase 37)
 
-The experimental `rid_v3.multimodal` module defines named modality contracts,
+The `rid_v3.multimodal` module defines named modality contracts,
 validated per-sample tensor bundles, variable-length padded batches with boolean
 masks, and masked mean fusion into a shared feature vector. It is an architecture
 foundation only: tokenizers, image/audio/video codecs, pretrained encoders, and
@@ -442,10 +434,41 @@ transport or OS security sandbox.
 
 `rid_v3.remote_workers` adds bounded TCP JSON-RPC for explicitly registered
 callables, HMAC request authentication, strict JSON framing and size limits,
-concurrency admission, bounded socket read/TLS-handshake deadlines, task error
-envelopes, and optional TLS contexts. It never unpickles remote input or accepts
-arbitrary remote code. HMAC alone does not encrypt traffic; use TLS or a trusted
-network. This transport is independent of the local process-worker backend.
+concurrency admission, bounded total frame-read and TLS-handshake deadlines,
+task error envelopes, and optional TLS contexts. It never unpickles remote
+input or accepts arbitrary remote code. Request/response correlation binds the
+task ID and nonce; the client also pins a server ID and per-process epoch.
+Construct `RemoteWorkerClient` with the server's advertised `server_identity`
+(two strings, available as `server.identity`). The identity must be conveyed
+out-of-band over a trusted channel. The epoch changes after restart, so clients
+must receive the new identity before reconnecting. HMAC alone does not encrypt
+traffic; use TLS or a trusted network. This transport is independent of the
+local process-worker backend.
+
+Remote worker example:
+
+```python
+server = RemoteWorkerServer(registry, token=TOKEN, server_id="worker-a")
+client = RemoteWorkerClient(
+    *server.address,
+    token=TOKEN,
+    server_identity=server.identity,
+)
+```
+
+### Optional artifact and ledger authentication
+
+Model lifecycle artifacts, distributed checkpoints, and governance ledgers
+support optional HMAC-SHA256 authentication using an externally managed key
+of at least 32 bytes. The key is supplied to the corresponding export/save and
+load/verify APIs; it is never embedded in the artifact. Signed artifacts must
+be loaded with the matching key, and supplying a key for an unsigned artifact
+is rejected. Keep keys in a secret manager or protected runtime configuration,
+never in source control or alongside the artifact. Unsigned SHA-256 digests and
+hash-linked governance entries detect accidental corruption, but do not
+authenticate data against a malicious editor. HMAC provides authenticity only
+while the key remains secret; it does not provide confidentiality or prevent
+replay by itself.
 
 
 ### Streaming data path (Phase 34 follow-up)
@@ -480,7 +503,7 @@ caller-managed idempotency.
 The native NN module includes Sigmoid, LeakyReLU, the tanh-approximation GELU,
 and Flatten alongside the earlier layers. The transformer reference stack now
 includes multi-head cross-attention and causal decoder layers/stacks as well as
-the encoder. These are RID Tensor-composed CPU research implementations; they
+the encoder. These are RID Tensor-composed CPU implementations; they
 do not claim PyTorch parity, fused attention, KV caching, or production
 throughput. Numerical and gradient qualification is required for every
 supported path.
@@ -498,6 +521,7 @@ release gate.
 
 ### Release status
 
-RIDPy 3.0.0 is the published stable V3 distribution. The historical `rid-v3-core==0.1.1` package is a separate earlier distribution and is not the current stable package. The evidence below records the earlier experimental qualification and is not, by itself, evidence for stable 3.0.0. CPU-only experimental prerelease qualification passed on exact code head `6f7b6d21d38bda345af664b3b41293a4562caba47ee50b7281f0d2b4d5e8de56` (requalified 2026-12-26/27): Python compatibility workflow `51990993347` passed 5/5, package qualification workflow `51990993358` passed 5/5, and storage/integration workflow `51990993348` passed all 58 steps. Package qualification includes clean wheel and source-distribution installs, installed-wheel tests, source parity, dependency-boundary checks, artifact audits, license inventory, CycloneDX SBOM verification, static correctness lint, and `pip-audit`. Process training drains sibling tasks after failure, bounds draining when a task timeout is configured, and refuses replay until the worker pool is idle; both behaviors have regression coverage. The optional CUDA adapter remains unqualified and is excluded from the supported release surface; no GPU acceleration or hardware pass is claimed. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md).
+RIDPy `3.0.0` is published on PyPI as the `ridpy` distribution and is tagged `v3.0.0`. The protected publish workflow `52323068238` completed successfully; the published sdist and CPython 3.14 manylinux wheel SHA-256 values were checked against the PyPI release metadata. The release qualification included clean wheel/source installation checks, installed-package tensor/autodiff tests, and a neural-network training/checkpoint-resume smoke test. The earlier `rid-v3-core==0.1.1` package was a historical pre-release distribution and is not the current release.
 
+The optional CUDA adapter remains outside the supported release surface: it is not integrated into general TensorEngine dispatch, and no GPU acceleration or hardware qualification is claimed. The post-publication packaging and security follow-up is tracked separately in [PR #368](https://github.com/abeezfaulad/Recursive-Intelligence-Development/pull/368); its branch checks must not be confused with the already-published `3.0.0` release evidence. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md).
 CI qualification uses a 45-second per-test timeout for package and worker regression tests. Process-worker context-manager teardown is non-blocking when the body raises, so failures are reported without waiting indefinitely for a broken worker.

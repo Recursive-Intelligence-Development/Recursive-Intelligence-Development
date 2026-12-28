@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import hmac
 import json
 import math
 import random
@@ -184,11 +185,18 @@ class CandidatePromotionGate:
 class GovernanceLedger:
     """Append-only in-memory hash chain for candidate promotion decisions.
 
-    The chain detects accidental or unauthorized edits to recorded decisions;
+    The unkeyed chain detects accidental corruption, not malicious edits;
     it is not a digital signature and does not replace protected storage.
     """
 
-    def __init__(self, entries: Sequence[dict] = ()) -> None:
+    def __init__(
+        self, entries: Sequence[dict] = (), *, integrity_key: bytes | None = None,
+    ) -> None:
+        if integrity_key is not None and (
+            not isinstance(integrity_key, bytes) or len(integrity_key) < 32
+        ):
+            raise ValueError("integrity_key must contain at least 32 bytes")
+        self._integrity_key = integrity_key
         self._entries = [dict(item) for item in entries]
         if not self.verify():
             raise ValueError("governance ledger integrity check failed")
@@ -215,6 +223,10 @@ class GovernanceLedger:
         }
         digest = hashlib.sha256(_canonical(record)).hexdigest()
         record["entry_hash"] = digest
+        if self._integrity_key is not None:
+            record["entry_mac"] = hmac.new(
+                self._integrity_key, _canonical(record), hashlib.sha256
+            ).hexdigest()
         self._entries.append(record)
         return digest
 
@@ -233,13 +245,27 @@ class GovernanceLedger:
             if not isinstance(candidate_id, str) or candidate_id in seen:
                 return False
             seen.add(candidate_id)
-            unsigned = {key: value for key, value in entry.items() if key != "entry_hash"}
+            unsigned = {key: value for key, value in entry.items()
+                        if key not in ("entry_hash", "entry_mac")}
             try:
                 digest = hashlib.sha256(_canonical(unsigned)).hexdigest()
             except (TypeError, ValueError):
                 return False
             if entry.get("entry_hash") != digest:
                 return False
+            if self._integrity_key is None:
+                if "entry_mac" in entry:
+                    return False
+            else:
+                expected_mac = hmac.new(
+                    self._integrity_key,
+                    _canonical({**unsigned, "entry_hash": digest}),
+                    hashlib.sha256,
+                ).hexdigest()
+                if not isinstance(entry.get("entry_mac"), str) or not hmac.compare_digest(
+                    expected_mac, entry["entry_mac"]
+                ):
+                    return False
             previous = digest
         return True
 
@@ -249,7 +275,9 @@ class GovernanceLedger:
         return _canonical({"format": "RIDV3-GOV-1", "entries": self._entries})
 
     @classmethod
-    def from_bytes(cls, data: bytes) -> "GovernanceLedger":
+    def from_bytes(
+        cls, data: bytes, *, integrity_key: bytes | None = None,
+    ) -> "GovernanceLedger":
         if not isinstance(data, bytes) or len(data) > 32 * 1024 * 1024:
             raise ValueError("governance ledger must be bytes no larger than 32 MiB")
         try:
@@ -259,7 +287,7 @@ class GovernanceLedger:
         if (not isinstance(payload, dict) or payload.get("format") != "RIDV3-GOV-1"
                 or not isinstance(payload.get("entries"), list)):
             raise ValueError("unsupported governance ledger format")
-        return cls(payload["entries"])
+        return cls(payload["entries"], integrity_key=integrity_key)
 
 
 __all__ = (

@@ -270,3 +270,31 @@ def test_distributed_checkpoint_rechecks_actual_read_size_after_stat(tmp_path, m
     with pytest.raises(ValueError, match="size is invalid"):
         load_distributed_checkpoint(path, model, optimizer)
     assert model.weight.tensor.to_flat_list() == before
+
+
+def test_distributed_checkpoint_hmac_blocks_recomputed_manifest_hash(tmp_path):
+    path = tmp_path / "authenticated.ridckpt"
+    key = b"rid-v3-checkpoint-integrity-key-32-bytes"
+    model, optimizer, _, _ = components()
+    save_distributed_checkpoint(
+        path, model, optimizer, worker_states=worker_states(), integrity_key=key,
+    )
+    assert load_distributed_checkpoint(
+        path, model, optimizer, integrity_key=key,
+    )["workers"] == worker_states()
+    with pytest.raises(ValueError, match="integrity key presence"):
+        load_distributed_checkpoint(path, model, optimizer)
+
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["workers"]["replica-a"]["completed_tasks"] = 999
+    unsigned = {
+        name: value for name, value in manifest.items()
+        if name not in ("manifest_sha256", "manifest_hmac_sha256")
+    }
+    from rid_v3.distributed_checkpoint import _canonical
+    import hashlib
+    manifest["manifest_sha256"] = hashlib.sha256(_canonical(unsigned)).hexdigest()
+    manifest["manifest_hmac_sha256"] = "0" * 64
+    path.write_bytes(_canonical(manifest))
+    with pytest.raises(ValueError, match="HMAC authentication"):
+        load_distributed_checkpoint(path, model, optimizer, integrity_key=key)

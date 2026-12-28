@@ -82,6 +82,38 @@ def _parse(data: bytes) -> dict:
     return result
 
 
+def _validate_integrity_key(integrity_key: bytes | None) -> None:
+    if integrity_key is not None and (
+        not isinstance(integrity_key, bytes) or len(integrity_key) < 32
+    ):
+        raise ValueError("integrity_key must contain at least 32 bytes")
+
+
+def _verified_model_payload(envelope: dict, integrity_key: bytes | None) -> dict:
+    _validate_integrity_key(integrity_key)
+    if not isinstance(envelope, dict) or not isinstance(envelope.get("payload"), dict):
+        raise ModelFormatError("invalid model artifact envelope")
+    required = {"payload", "sha256"}
+    signed = required | {"hmac_sha256"}
+    if set(envelope) not in (required, signed):
+        raise ModelFormatError("invalid model artifact envelope fields")
+    if ("hmac_sha256" in envelope) != (integrity_key is not None):
+        raise ModelFormatError("model artifact integrity key presence mismatch")
+    payload = envelope["payload"]
+    digest = hashlib.sha256(_canonical(payload)).hexdigest()
+    if not isinstance(envelope["sha256"], str) or not hmac.compare_digest(
+        digest, envelope["sha256"]
+    ):
+        raise ModelFormatError("model artifact integrity check failed")
+    if integrity_key is not None:
+        expected = hmac.new(integrity_key, _canonical(payload), hashlib.sha256).hexdigest()
+        if not isinstance(envelope["hmac_sha256"], str) or not hmac.compare_digest(
+            expected, envelope["hmac_sha256"]
+        ):
+            raise ModelFormatError("model artifact HMAC authentication failed")
+    return payload
+
+
 def architecture_config(model: Module) -> dict:
     """Return a reconstructable allow-listed architecture description."""
     if isinstance(model, Linear):
@@ -100,10 +132,64 @@ def architecture_config(model: Module) -> dict:
     )
 
 
+def _preflight_architecture(config: Mapping, engine: TensorEngine) -> None:
+    """Bound architecture complexity and memory before Linear allocates Python lists."""
+    totals = {"modules": 0, "parameters": 0}
+
+    def visit(node: Mapping, depth: int) -> None:
+        if depth > 64:
+            raise ModelFormatError("model architecture nesting exceeds 64 levels")
+        if not isinstance(node, Mapping):
+            raise ModelFormatError("architecture nodes must be mappings")
+        totals["modules"] += 1
+        if totals["modules"] > 10_000:
+            raise ModelFormatError("model architecture exceeds the module limit")
+        kind = node.get("type")
+        if kind == "Linear":
+            if set(node) != {"type", "in_features", "out_features", "bias"}:
+                raise ModelFormatError("invalid Linear architecture fields")
+            in_features, out_features = node["in_features"], node["out_features"]
+            if (type(in_features) is not int or type(out_features) is not int
+                    or not 1 <= in_features <= 8_000_000
+                    or not 1 <= out_features <= 8_000_000
+                    or type(node["bias"]) is not bool):
+                raise ModelFormatError("Linear dimensions or bias are invalid")
+            elements = in_features * out_features + (out_features if node["bias"] else 0)
+            totals["parameters"] += elements
+            if totals["parameters"] > 8_000_000:
+                raise ModelFormatError("model parameter count exceeds the loader limit")
+        elif kind in ("ReLU", "Tanh"):
+            if set(node) != {"type"}:
+                raise ModelFormatError("invalid activation architecture fields")
+        elif kind == "Sequential":
+            if set(node) != {"type", "layers"}:
+                raise ModelFormatError("invalid Sequential architecture fields")
+            layers = node["layers"]
+            if not isinstance(layers, list) or not 1 <= len(layers) <= 256:
+                raise ModelFormatError("Sequential requires 1..256 layers")
+            for layer in layers:
+                visit(layer, depth + 1)
+        else:
+            raise ModelFormatError(f"unsupported or malformed architecture type: {kind!r}")
+
+    visit(config, 0)
+    # A Linear temporarily holds Python float lists and then copies values into
+    # engine-owned storage/Parameter tensors. Use a conservative peak estimate
+    # to reject oversized models before those untracked Python allocations.
+    estimated_peak = totals["parameters"] * 96
+    available = engine.memory_snapshot()["available"]
+    if estimated_peak > available:
+        raise MemoryError(
+            f"model architecture needs an estimated {estimated_peak} bytes before "
+            f"allocation, but the TensorEngine has {available} bytes available"
+        )
+
+
 def build_model(config: Mapping, engine: TensorEngine) -> Module:
     """Reconstruct only explicitly allow-listed native module types."""
     if not isinstance(config, Mapping) or not isinstance(engine, TensorEngine):
         raise TypeError("config mapping and TensorEngine are required")
+    _preflight_architecture(config, engine)
     kind = config.get("type")
     if kind == "Linear":
         if set(config) != {"type", "in_features", "out_features", "bias"}:
@@ -165,8 +251,11 @@ def validate_model(model: Module) -> dict:
             "module_count": len(modules)}
 
 
-def export_model(model: Module, metadata: ModelMetadata) -> bytes:
-    """Export model-only weights and architecture, independent of optimizer/checkpoints."""
+def export_model(
+    model: Module, metadata: ModelMetadata, *, integrity_key: bytes | None = None,
+) -> bytes:
+    """Export model data; optionally HMAC-authenticate it with an external secret."""
+    _validate_integrity_key(integrity_key)
     if not isinstance(metadata, ModelMetadata):
         raise TypeError("metadata must be ModelMetadata")
     validation = validate_model(model)
@@ -184,25 +273,25 @@ def export_model(model: Module, metadata: ModelMetadata) -> bytes:
         "weights": records,
     }
     digest = hashlib.sha256(_canonical(payload)).hexdigest()
-    artifact = _canonical({"payload": payload, "sha256": digest})
+    envelope = {"payload": payload, "sha256": digest}
+    if integrity_key is not None:
+        envelope["hmac_sha256"] = hmac.new(
+            integrity_key, _canonical(payload), hashlib.sha256
+        ).hexdigest()
+    artifact = _canonical(envelope)
     if len(artifact) > MAX_MODEL_BYTES:
         raise ModelFormatError("model artifact exceeds the 64 MiB limit")
     return artifact
 
 
-def load_model(data: bytes, engine: TensorEngine) -> tuple[Module, ModelMetadata]:
-    """Verify then reconstruct a model; no code paths are loaded from artifact data."""
+def load_model(
+    data: bytes, engine: TensorEngine, *, integrity_key: bytes | None = None,
+) -> tuple[Module, ModelMetadata]:
+    """Verify and reconstruct a data-only model, requiring its HMAC key if signed."""
     if not isinstance(engine, TensorEngine):
         raise TypeError("engine must be a TensorEngine")
     envelope = _parse(data)
-    if set(envelope) != {"payload", "sha256"} or not isinstance(envelope["payload"], dict):
-        raise ModelFormatError("invalid model envelope")
-    payload = envelope["payload"]
-    digest = hashlib.sha256(_canonical(payload)).hexdigest()
-    if not isinstance(envelope["sha256"], str) or not hmac.compare_digest(
-        digest, envelope["sha256"]
-    ):
-        raise ModelFormatError("model artifact integrity check failed")
+    payload = _verified_model_payload(envelope, integrity_key)
     if payload.get("format") != MODEL_FORMAT:
         raise ModelFormatError("unsupported model format")
     metadata_raw = payload.get("metadata")
@@ -243,15 +332,14 @@ def load_model(data: bytes, engine: TensorEngine) -> tuple[Module, ModelMetadata
     return model, metadata
 
 
-def create_inference_bundle(model_artifact: bytes) -> bytes:
+def create_inference_bundle(
+    model_artifact: bytes, *, integrity_key: bytes | None = None,
+) -> bytes:
     """Wrap a verified model artifact in a deployment-oriented data-only bundle."""
     envelope = _parse(model_artifact)
-    payload = envelope.get("payload")
-    if not isinstance(payload, dict) or payload.get("format") != MODEL_FORMAT:
+    payload = _verified_model_payload(envelope, integrity_key)
+    if payload.get("format") != MODEL_FORMAT:
         raise ModelFormatError("inference bundle requires a native model artifact")
-    if not hmac.compare_digest(hashlib.sha256(_canonical(payload)).hexdigest(),
-                                  str(envelope.get("sha256", ""))):
-        raise ModelFormatError("model artifact integrity check failed")
     bundle_payload = {"format": BUNDLE_FORMAT,
                       "model": base64.b64encode(model_artifact).decode("ascii"),
                       "fingerprint": payload.get("fingerprint"),
@@ -260,7 +348,9 @@ def create_inference_bundle(model_artifact: bytes) -> bytes:
     return _canonical({"payload": bundle_payload, "sha256": digest})
 
 
-def load_inference_bundle(data: bytes, engine: TensorEngine) -> tuple[Module, ModelMetadata]:
+def load_inference_bundle(
+    data: bytes, engine: TensorEngine, *, integrity_key: bytes | None = None,
+) -> tuple[Module, ModelMetadata]:
     envelope = _parse(data)
     payload = envelope.get("payload")
     if not isinstance(payload, dict) or payload.get("format") != BUNDLE_FORMAT:
@@ -274,7 +364,7 @@ def load_inference_bundle(data: bytes, engine: TensorEngine) -> tuple[Module, Mo
         model_data = base64.b64decode(payload["model"], validate=True)
     except (KeyError, ValueError, TypeError) as exc:
         raise ModelFormatError("invalid bundled model encoding") from exc
-    model, metadata = load_model(model_data, engine)
+    model, metadata = load_model(model_data, engine, integrity_key=integrity_key)
     if payload.get("fingerprint") != compatibility_fingerprint(model):
         raise ModelFormatError("bundle/model compatibility fingerprint mismatch")
     if payload.get("model_version") != metadata.version:
