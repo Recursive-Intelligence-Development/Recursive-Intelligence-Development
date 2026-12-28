@@ -22,13 +22,21 @@ The historical `rid-v3-core==0.1.1` distribution was an experimental V3 package 
 
 ### Installation
 
-**After the stable release is published**, install RID V3 with:
+Once RIDPy 3.x is published, choose either installation command:
+
+**Install the latest published RIDPy version:**
 
 ```bash
-python -m pip install ridpy==3.0.0
+pip install ridpy
 ```
 
-Until then, the candidate can be installed from a source checkout at the repository root:
+**Install exactly RIDPy 3.0.0:**
+
+```bash
+pip install ridpy==3.0.0
+```
+
+The unpinned command installs the latest version available on the package index. The pinned command installs only version 3.0.0. At present, RIDPy 3.0.0 has not yet been published; the commands above will become the V3 installation paths after release. Until then, install the candidate from a source checkout at the repository root:
 
 ```bash
 python -m pip install ./packages/rid-v3-core
