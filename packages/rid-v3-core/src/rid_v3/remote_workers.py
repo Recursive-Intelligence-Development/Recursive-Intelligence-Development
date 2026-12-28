@@ -364,15 +364,23 @@ class RemoteWorkerClient:
                 raw.close()
         if not isinstance(response, dict) or type(response.get("ok")) is not bool:
             raise RemoteExecutionError("invalid remote response")
-        if response.get("id") != task_id:
-            raise RemoteExecutionError("remote response task ID mismatch")
-        if response.get("nonce") != payload["nonce"]:
-            raise RemoteExecutionError("remote response nonce mismatch")
         if not response["ok"]:
+            # A server that rejects a connection before reading its request
+            # (for example, at the concurrency limit) cannot echo correlation
+            # fields. Accept absent fields only on authenticated error replies;
+            # when present, they must still match this request.
+            if response.get("id") not in (None, task_id):
+                raise RemoteExecutionError("remote response task ID mismatch")
+            if response.get("nonce") not in (None, payload["nonce"]):
+                raise RemoteExecutionError("remote response nonce mismatch")
             error = response.get("error", {})
             raise RemoteExecutionError(
                 f"{error.get('type', 'RemoteError')}: {error.get('message', 'request failed')}"
             )
+        if response.get("id") != task_id:
+            raise RemoteExecutionError("remote response task ID mismatch")
+        if response.get("nonce") != payload["nonce"]:
+            raise RemoteExecutionError("remote response nonce mismatch")
         return response.get("result")
 
 
