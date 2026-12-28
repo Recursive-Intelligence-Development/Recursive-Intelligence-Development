@@ -18,7 +18,7 @@ RIDPy V2 remains separate. The ridpy==2.0.0 GitHub tag/release exists, but the V
 
 ## RIDPy 2.0.0 — release notes (unpublished; 2026-12-13)
 
-These notes describe the current RIDPy V2 software release candidate. Package, import, and citation metadata are aligned at 2.0.0, A v2.0.0 Git tag and GitHub Release exist, but ridpy==2.0.0 has not been uploaded to PyPI. RID remains an experimental research framework; software packaging does not imply scientific validation.
+These notes describe the current RIDPy V2 software release candidate. Package, import, and citation metadata are aligned at 2.0.0. The v2.0.0 Git tag and GitHub Release exist, but ridpy==2.0.0 has not been uploaded to PyPI. RID remains an experimental research framework; software packaging does not imply scientific validation.
 
 ### Included software
 
