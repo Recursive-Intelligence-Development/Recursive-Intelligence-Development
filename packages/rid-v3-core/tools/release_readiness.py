@@ -14,14 +14,14 @@ except ModuleNotFoundError:
 
 
 def _project_section(source: str) -> str:
-    match = re.search(r"(?ms)^\\[project\\]\\s*(.*?)(?=^\\[|\\Z)", source)
+    match = re.search(r"(?ms)^\[project\]\s*(.*?)(?=^\[|\Z)", source)
     if not match:
         raise ValueError("missing [project] metadata section")
     return match.group(1)
 
 
 def _field(section: str, name: str) -> str:
-    match = re.search(rf'(?m)^{re.escape(name)}\\s*=\\s*"([^"]+)"', section)
+    match = re.search(rf'(?m)^{re.escape(name)}\s*=\s*"([^"]+)"', section)
     if not match:
         raise ValueError(f"missing project field: {name}")
     return match.group(1)
@@ -38,9 +38,9 @@ def audit_release_tree(root: Path) -> dict:
 
     checks = {
         "v3_distribution_name": _field(package_project, "name") == "rid-v3-core",
-        "v3_version_policy": bool(re.fullmatch(r"(?:0\\.1\\.1|3\\.\\d+\\.\\d+)", _field(package_project, "version"))),
+        "v3_version_policy": bool(re.fullmatch(r"(?:0\.1\.1|3\.\d+\.\d+)", _field(package_project, "version"))),
         "v3_python_floor": _field(package_project, "requires-python") == ">=3.10",
-        "v3_has_no_mandatory_runtime_dependencies": not re.search(r"(?m)^dependencies\\s*=", package_project),
+        "v3_has_no_mandatory_runtime_dependencies": not re.search(r"(?m)^dependencies\s*=", package_project),
         "legacy_root_python_manifest_absent": not (root / "pyproject.toml").exists(),
         "legacy_root_manifest_absent": not (root / "MANIFEST.in").exists(),
         "legacy_rid_namespace_absent": not (root / "src" / "rid").exists(),
