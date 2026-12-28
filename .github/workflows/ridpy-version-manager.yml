@@ -66,7 +66,7 @@ jobs:
           cache: pip
       - name: Install the preserved V2 provider and historical test dependencies
         run: |
-          python -m pip install --disable-pip-version-check ".[dev]"
+          python -m pip install --disable-pip-version-check "packages/ridpy-v2[dev]"
       - name: Check all frozen V2 source files against their provenance commit
         run: python packages/ridpy-v2/tools/check_source_parity.py
       - name: Materialize the exact historical V2 test suite
