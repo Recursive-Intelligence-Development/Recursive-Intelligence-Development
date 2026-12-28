@@ -6,6 +6,8 @@ import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
+PUBLIC_PACKAGE_FILES = {"ridpy/__init__.py"}
+
 PACKAGE_FILES = {
     "rid_v3/backends/__init__.py",
     "rid_v3/backends/cuda.py",
@@ -55,6 +57,9 @@ def audit_wheel(path: Path) -> None:
                 files.add(name)
 
         package = {name for name in files if name.startswith("rid_v3/")}
+        public_package = {name for name in files if name.startswith("ridpy/")}
+        if public_package != PUBLIC_PACKAGE_FILES:
+            raise ValueError(f"wheel public import facade mismatch: {sorted(public_package)}")
         native_extensions = {
             name for name in package
             if name.startswith("rid_v3/_native_cpu.")
@@ -88,7 +93,7 @@ def audit_wheel(path: Path) -> None:
             for name in files
         ):
             raise ValueError("wheel missing Apache-2.0 license text")
-        allowed_roots = {"rid_v3", info}
+        allowed_roots = {"rid_v3", "ridpy", info}
         if {name.split("/", 1)[0] for name in files} != allowed_roots:
             raise ValueError("wheel contains unexpected top-level files")
         if any("prototypes/" in name or name.startswith("rid/") for name in names):
@@ -129,6 +134,14 @@ def audit_sdist(path: Path) -> None:
             prefix + "src/rid_v3/_native_cpu.c",
         }
         actual_package = {name for name in files if name.startswith(prefix + "src/rid_v3/")}
+        actual_public_package = {name for name in files if name.startswith(prefix + "src/ridpy/")}
+        expected_public_package = {prefix + "src/" + item for item in PUBLIC_PACKAGE_FILES}
+        if actual_public_package != expected_public_package:
+            raise ValueError(
+                "sdist public import facade mismatch; "
+                f"missing={sorted(expected_public_package - actual_public_package)}, "
+                f"unexpected={sorted(actual_public_package - expected_public_package)}"
+            )
         if actual_package != expected_package:
             raise ValueError(
                 "sdist package inventory mismatch; "

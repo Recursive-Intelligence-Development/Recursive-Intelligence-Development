@@ -1,10 +1,10 @@
 # RID V3 Core — stable 3.0.0 release candidate
 
-This project builds the sole supported Python distribution in this repository: ridpy, imported as rid_v3. The stable `ridpy==3.0.0` release is a candidate and has not yet been published. It has isolated build metadata, source inventory, runtime boundary, qualification workflow, and protected release publisher.
+This project builds the sole supported Python distribution in this repository: ridpy, imported as ridpy. The stable `ridpy==3.0.0` release is a candidate and has not yet been published. It has isolated build metadata, source inventory, runtime boundary, qualification workflow, and protected release publisher.
 
 ## Publication status and installation
 
-The earlier RID V3 0.1.1 experiment used the separate distribution name `rid-v3-core`; it is historical and is not the `ridpy` 3.0.0 candidate. Its registry availability is not required for this release. The `ridpy==3.0.0` V3 release has not been published. Earlier `ridpy` 1.x releases are from the retired implementation and do not provide the `rid_v3` namespace.
+The earlier RID V3 0.1.1 experiment used the separate distribution name `rid-v3-core`; it is historical and is not the `ridpy` 3.0.0 candidate. Its registry availability is not required for this release. The `ridpy==3.0.0` V3 release has not been published. Earlier `ridpy` 1.x releases are from the retired implementation and do not provide the `ridpy` namespace.
 
 Install the current V3 candidate from a repository checkout using the command below. Do not use `pip install ridpy==3.0.0` until the protected stable release has been published.
 
@@ -19,10 +19,10 @@ python -m pip install ./packages/rid-v3-core
 Then import the isolated namespace:
 
 ```python
-from rid_v3 import DType, TensorEngine, add, sum
+import ridpy
 
-engine = TensorEngine(memory_limit_bytes=1024 * 1024)
-x = engine.tensor([1.0, 2.0], (2,), dtype=DType.FLOAT64, requires_grad=True)
+engine = ridpy.TensorEngine(memory_limit_bytes=1024 * 1024)
+x = engine.tensor([1.0, 2.0], (2,), dtype=ridpy.DType.FLOAT64, requires_grad=True)
 loss = sum(add(x, x))
 loss.backward()
 print(x.grad.to_flat_list())
@@ -43,7 +43,7 @@ The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the 
 - Distributed execution foundations: worker scheduling, local process workers, process-backed synchronous training, authenticated JSON-RPC worker transport, and checkpoint-based recovery.
 - Candidate promotion/governance ledgers and multimodal tensor batching with masks and mean-fusion foundations (not modality encoders).
 
-This is a research core, not a complete RID V3 AI runtime. The 3.0.0 stable guarantee covers only the documented top-level tensor API in `rid_v3.__all__`; transformer, training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental. Transformer blocks are native CPU reference implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels or accelerator support. Higher-order autodiff, Adam, and no-grad inference remain bounded research functionality, not production guarantees. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
+This is a research core, not a complete RID V3 AI runtime. The 3.0.0 stable guarantee covers only the documented top-level tensor API in `ridpy.__all__`; transformer, training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental. Transformer blocks are native CPU reference implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels or accelerator support. Higher-order autodiff, Adam, and no-grad inference remain bounded research functionality, not production guarantees. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
 
 ## CPU kernel backend extension point
 
