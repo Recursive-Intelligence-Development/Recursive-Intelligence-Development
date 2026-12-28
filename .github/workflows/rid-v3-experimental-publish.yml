@@ -176,19 +176,45 @@ jobs:
           python - <<'PY'
           import email, os, subprocess, tarfile, zipfile
           from pathlib import Path
+          from packaging.utils import canonicalize_name, parse_wheel_filename
+          from packaging.version import Version
+
           versions = ("3.10", "3.11", "3.12", "3.13", "3.14")
-          expected_names = None
+          expected_sdist_name = None
+          expected_version = Version(os.environ["RELEASE_VERSION"])
           for version in versions:
               dist = Path(f"evidence/rid-v3-core-package-evidence-py{version}/dist")
               wheels = list(dist.glob("*.whl"))
               sdists = list(dist.glob("*.tar.gz"))
               if len(wheels) != 1 or len(sdists) != 1:
                   raise SystemExit(f"Python {version}: expected exactly one wheel and one sdist")
-              names = {wheels[0].name, sdists[0].name}
-              if expected_names is None:
-                  expected_names = names
-              elif names != expected_names:
-                  raise SystemExit(f"distribution filenames differ across Python builds: {version}")
+
+              wheel_name, wheel_version, _build, wheel_tags = parse_wheel_filename(wheels[0].name)
+              if canonicalize_name(wheel_name) != "rid-v3-core" or wheel_version != expected_version:
+                  raise SystemExit(f"Python {version}: wheel filename has an unexpected distribution or version")
+              interpreter = f"cp{version.replace('.', '')}"
+              compatible_tags = [
+                  tag for tag in wheel_tags
+                  if tag.interpreter in {"py3", interpreter}
+                  and (
+                      (tag.interpreter == "py3" and tag.abi == "none" and tag.platform == "any")
+                      or (tag.interpreter == interpreter and tag.abi in {interpreter, "abi3", "none"})
+                  )
+              ]
+              if not compatible_tags:
+                  raise SystemExit(
+                      f"Python {version}: wheel has no compatible universal or exact-CPython tag: "
+                      f"{sorted(map(str, wheel_tags))}"
+                  )
+
+              if expected_sdist_name is None:
+                  expected_sdist_name = sdists[0].name
+              elif sdists[0].name != expected_sdist_name:
+                  raise SystemExit(
+                      f"Python {version}: source distribution filename differs from other builds: "
+                      f"{sdists[0].name!r} != {expected_sdist_name!r}"
+                  )
+
               with zipfile.ZipFile(wheels[0]) as archive:
                   member = next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
                   wheel_meta = email.message_from_bytes(archive.read(member))
@@ -196,10 +222,11 @@ jobs:
                   member = next(m for m in archive.getmembers() if m.name.endswith("/PKG-INFO"))
                   sdist_meta = email.message_from_bytes(archive.extractfile(member).read())
               for metadata in (wheel_meta, sdist_meta):
-                  if metadata["Name"].lower().replace("_", "-") != "rid-v3-core" or metadata["Version"] != os.environ["RELEASE_VERSION"]:
+                  if canonicalize_name(metadata["Name"]) != "rid-v3-core" or Version(metadata["Version"]) != expected_version:
                       raise SystemExit(f"Python {version}: distribution metadata mismatch")
               subprocess.run(["python", "-m", "twine", "check", str(wheels[0]), str(sdists[0])], check=True)
-          print(f"All five Python builds contain valid rid-v3-core {os.environ['RELEASE_VERSION']} wheel/sdist artifacts.")
+              print(f"Python {version}: {wheels[0].name}; {sdists[0].name}")
+          print(f"All five Python builds contain valid rid-v3-core {expected_version} wheel/sdist artifacts.")
           PY
           selected="evidence/rid-v3-core-package-evidence-py3.14/dist"
           python - "$selected" "$RELEASE_VERSION" <<'PY'
