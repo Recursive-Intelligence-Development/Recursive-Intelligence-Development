@@ -1,6 +1,6 @@
 # RID V3 Core — stable 3.0.0 release candidate
 
-This project builds the sole supported Python distribution in this repository: ridpy, imported as rid_v3. It has isolated build metadata, source inventory, runtime boundary, qualification workflow, and protected release publisher.
+This project builds the sole supported Python distribution in this repository: ridpy, imported as rid_v3. The stable `ridpy==3.0.0` release is a candidate and has not yet been published. It has isolated build metadata, source inventory, runtime boundary, qualification workflow, and protected release publisher.
 
 ## Install the published release
 
