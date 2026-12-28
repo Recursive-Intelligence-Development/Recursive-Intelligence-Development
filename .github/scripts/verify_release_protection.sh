@@ -26,6 +26,7 @@ while IFS= read -r id; do
       ((.parameters.required_reviewers // []) | length) == 0 and
       .parameters.require_code_owner_review == false and
       .parameters.require_last_push_approval == false and
+      .parameters.require_extra_approval_for_unattributed_changes == false and
       .parameters.required_review_thread_resolution == true) and
     any(.rules[]?; .type == "required_status_checks" and
       .parameters.strict_required_status_checks_policy == true and
