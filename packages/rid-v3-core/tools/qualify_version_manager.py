@@ -94,6 +94,48 @@ except ridpy.VersionSelectionLockedError:
 else:
     raise AssertionError("switch after submodule import was allowed")
 """)
+
+    run("""
+import ridpy
+assert ridpy.__version__ == "3.0.0"
+assert not hasattr(ridpy, "ridpy_attribute_that_does_not_exist")
+ridpy.use("2.0.0")
+assert ridpy.__version__ == "2.0.0"
+""")
+
+    run("""
+from importlib import metadata
+from importlib.metadata import EntryPoint
+class DuplicateProviders:
+    def select(self, **kwargs):
+        return [
+            EntryPoint(name="3.0.0", value="ridpy_v3_provider", group="ridpy.versions"),
+            EntryPoint(name="3.0.0", value="rid", group="ridpy.versions"),
+        ]
+metadata.entry_points = lambda: DuplicateProviders()
+try:
+    import ridpy
+except Exception as exc:
+    assert type(exc).__name__ == "ProviderRegistrationError", type(exc).__name__
+else:
+    raise AssertionError("duplicate provider registrations were accepted")
+""")
+
+    run("""
+from importlib import metadata
+from importlib.metadata import EntryPoint
+class MismatchedProvider:
+    def select(self, **kwargs):
+        return [EntryPoint(name="3.0.0", value="rid", group="ridpy.versions")]
+metadata.entry_points = lambda: MismatchedProvider()
+try:
+    import ridpy
+except Exception as exc:
+    assert type(exc).__name__ == "ProviderRegistrationError", type(exc).__name__
+else:
+    raise AssertionError("provider version metadata mismatch was accepted")
+""")
+
     print("RIDPy V2/V3 installed-wheel coexistence and version-selection checks passed")
 
 
