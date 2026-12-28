@@ -119,3 +119,35 @@ def test_governance_ledger_rejects_non_json_decision():
     ledger = GovernanceLedger()
     with pytest.raises(ValueError, match="Out of range"):
         ledger.append({"candidate_id": "bad", "metric": float("inf")})
+
+
+def test_governance_ledger_hmac_detects_recomputed_hash_chain_tampering():
+    key = b"test-governance-integrity-key-32-bytes-minimum"
+    ledger = GovernanceLedger(integrity_key=key)
+    decision = gate().evaluate("candidate-hmac", {
+        "validation_loss": comparison(-0.2),
+    })
+    ledger.append(decision)
+    encoded = ledger.to_bytes()
+    assert GovernanceLedger.from_bytes(encoded, integrity_key=key).verify()
+    with pytest.raises(ValueError, match="integrity"):
+        GovernanceLedger.from_bytes(encoded)
+    payload = json.loads(encoded)
+    payload["entries"][0]["decision"]["decision"] = "promote-anyway"
+    unsigned = {
+        name: value for name, value in payload["entries"][0].items()
+        if name not in ("entry_hash", "entry_mac")
+    }
+    payload["entries"][0]["entry_hash"] = __import__("hashlib").sha256(
+        json.dumps(unsigned, sort_keys=True, separators=(",", ":"),
+                   allow_nan=False).encode()
+    ).hexdigest()
+    forged_record = {
+        **unsigned, "entry_hash": payload["entries"][0]["entry_hash"],
+    }
+    payload["entries"][0]["entry_mac"] = "0" * 64
+    with pytest.raises(ValueError, match="integrity"):
+        GovernanceLedger.from_bytes(
+            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode(),
+            integrity_key=key,
+        )
