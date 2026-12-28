@@ -32,20 +32,43 @@ def test_no_workflow_can_automatically_publish_or_move_release_tags():
         "git push --force",
         "git push -f ",
     )
-    publisher = WORKFLOWS / "pypi-publish.yml"
-    publisher_count = 0
+    authorized_publishers = {
+        WORKFLOWS / "pypi-publish.yml",
+        WORKFLOWS / "rid-v3-experimental-publish.yml",
+    }
+    publishers = set()
     violations = []
     for path in sorted(WORKFLOWS.glob("*.yml")) + sorted(WORKFLOWS.glob("*.yaml")):
         lowered = path.read_text(encoding="utf-8").lower()
         if "pypa/gh-action-pypi-publish" in lowered:
-            publisher_count += 1
-            if path != publisher:
+            publishers.add(path)
+            if path not in authorized_publishers:
                 violations.append(f"{path.relative_to(ROOT)} contains an unauthorized PyPI publisher")
         for marker in forbidden:
             if marker in lowered:
                 violations.append(f"{path.relative_to(ROOT)} contains {marker!r}")
-    assert publisher_count == 1, "Exactly one protected manual PyPI publisher must exist"
+    assert publishers == authorized_publishers, (
+        "Exactly the isolated RIDPy V2 and RID v3 protected PyPI publishers must exist"
+    )
     assert not violations, "\\n".join(violations)
+
+
+def test_rid_v3_pypi_publisher_is_manual_protected_and_isolated():
+    workflow = (WORKFLOWS / "rid-v3-experimental-publish.yml").read_text(encoding="utf-8")
+    lowered = workflow.lower()
+
+    assert "workflow_dispatch:" in workflow
+    assert "\\n  push:" not in workflow
+    assert "github.ref == 'refs/heads/main'" in workflow
+    assert "rid_v3_release_sha" in lowered
+    assert "verify_release_protection.sh publish" in workflow
+    assert "name: pypi-rid-v3" in lowered
+    assert "id-token: write" in lowered
+    assert "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086" in lowered
+    assert "rid-v3-core" in lowered
+    assert "ridpy-2.0.0" not in lowered
+    assert "contents: write" not in lowered
+    assert "packages: write" not in lowered
 
 
 def test_pypi_publisher_is_manual_protected_tag_bound_and_sha_pinned():
