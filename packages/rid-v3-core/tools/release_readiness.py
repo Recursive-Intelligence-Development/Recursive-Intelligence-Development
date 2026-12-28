@@ -80,6 +80,7 @@ def audit_release_tree(root: Path) -> dict:
                 )
             )
             and "Core tests (Python 3.10)" not in (root / ".github" / "scripts" / "verify_release_protection.sh").read_text(encoding="utf-8")
+            and ".parameters.require_extra_approval_for_unattributed_changes == false" in (root / ".github" / "scripts" / "verify_release_protection.sh").read_text(encoding="utf-8")
         ),
     }
 
