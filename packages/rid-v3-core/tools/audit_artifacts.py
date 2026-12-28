@@ -95,6 +95,8 @@ def audit_wheel(path: Path) -> None:
         ):
             raise ValueError("wheel missing Apache-2.0 license text")
         allowed_roots = {"rid_v3", "ridpy", info, "ridpy_v3_provider.py"}
+        if not PUBLIC_MODULE_FILES <= files:
+            raise ValueError("wheel missing the RIDPy V3 provider bridge")
         if {name.split("/", 1)[0] for name in files} != allowed_roots:
             raise ValueError("wheel contains unexpected top-level files")
         if any("prototypes/" in name or name.startswith("rid/") for name in names):
