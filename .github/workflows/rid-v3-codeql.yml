@@ -1,0 +1,47 @@
+name: RID v3 CodeQL security analysis
+
+on:
+  push:
+    branches:
+      - main
+      - "rid-v3/**"
+      - rid-v3-release-evidence-phase60
+  pull_request:
+    branches:
+      - main
+      - "rid-v3/**"
+  schedule:
+    - cron: "23 5 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rid-v3-codeql-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze Python with CodeQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - name: Check out exact commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: python
+          build-mode: none
+      - name: Analyze and upload security results
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          # GitHub CodeQL default setup is enabled for this repository and owns SARIF upload.
+          # Keep this pinned advanced workflow as an independent analysis gate without a conflicting upload.
+          upload: never
+          category: "/language:python"
