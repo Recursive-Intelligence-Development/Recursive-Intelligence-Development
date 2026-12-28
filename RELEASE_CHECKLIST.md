@@ -37,6 +37,8 @@ This checklist is governed by the [stable 3.0.0 qualification contract](docs/rid
 
 - [ ] Package metadata, citation, changelog, README, tag, GitHub Release, and SBOM agree on `3.0.0`.
 - [ ] The protected publisher accepts only `v3.x.y` tags and verifies exact-source qualification.
+- [ ] The active default-branch ruleset requires the current V3 contexts: all five `Package qualification (Python 3.10–3.14)` jobs, `Standard-library storage comparison`, and `Analyze Python with CodeQL`; obsolete root-package status contexts are removed.
+- [ ] The branch ruleset has zero required approving reviews, zero required reviewers, no last-push approval gate, strict checks, thread resolution, and no bypass actors.
 - [ ] The exact `v3.0.0` tag is reachable from protected `main`.
 - [ ] The publisher's environment, Trusted Publishing identity, and required permissions are configured.
 - [ ] The exact-tag qualification workflow completes successfully before any upload.
