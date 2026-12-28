@@ -1,7 +1,8 @@
 """Stable RID V3 Core top-level API signature snapshot for 3.0.0."""
-from inspect import signature
+from inspect import Parameter, signature
 
 import rid_v3
+from rid_v3 import DType
 
 
 def test_stable_api_parameter_names_are_frozen():
@@ -46,6 +47,48 @@ def test_stable_api_parameter_names_are_frozen():
 
     for name, parameters in expected.items():
         assert tuple(signature(objects[name]).parameters) == parameters, name
+
+
+def test_stable_api_defaults_and_keyword_only_parameters_are_frozen():
+    defaults = {
+        "TensorEngine.tensor": {"requires_grad": False, "dtype": DType.FLOAT64},
+        "sum": {"axis": None, "keepdims": False},
+        "mean": {"axis": None, "keepdims": False},
+        "flatten": {"start_dim": 0, "end_dim": -1},
+        "transpose": {"dim0": 0, "dim1": 1},
+        "squeeze": {"axis": None},
+        "gather": {"axis": 0},
+        "jvp": {"create_graph": False},
+        "deserialize_tensor": {"engine": None},
+    }
+    keyword_only = {
+        "TensorEngine.tensor": ("requires_grad", "dtype"),
+        "sum": ("keepdims",),
+        "mean": ("keepdims",),
+        "jvp": ("create_graph",),
+        "deserialize_tensor": ("engine",),
+    }
+    objects = {
+        name: getattr(rid_v3, name)
+        for name in set(defaults) | set(keyword_only)
+        if "." not in name
+    }
+    objects["TensorEngine.tensor"] = rid_v3.TensorEngine.tensor
+
+    for name in set(defaults) | set(keyword_only):
+        parameters = signature(objects[name]).parameters
+        actual_defaults = {
+            parameter.name: parameter.default
+            for parameter in parameters.values()
+            if parameter.default is not Parameter.empty
+        }
+        assert actual_defaults == defaults.get(name, {}), name
+        actual_keyword_only = tuple(
+            parameter.name
+            for parameter in parameters.values()
+            if parameter.kind is Parameter.KEYWORD_ONLY
+        )
+        assert actual_keyword_only == keyword_only.get(name, ()), name
 
 
 def test_experimental_facade_helpers_are_not_in_stable_all():
