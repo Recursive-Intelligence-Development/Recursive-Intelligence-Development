@@ -4,56 +4,51 @@
 
 RID is a research and engineering programme exploring structural knowledge evolution, adaptation, transfer, retention, and controlled improvement in learning systems.
 
-## RID V3 Core
+## RIDPy 3.0.0
 
-**RIDPy provides a version-managed public Python namespace, `ridpy`.** RID V3 Core is the current 3.x provider; the separately packaged RIDPy V2 provider remains available for explicit legacy compatibility.
+**RIDPy 3.0.0 is published.** The current RIDPy distribution provides the RID V3 Core implementation through the `ridpy` namespace. The separately distributed `ridpy-v2` package preserves the V2 compatibility provider.
 
 | Item | Status |
 |---|---|
-| Default/current provider | RID V3 Core (3.x) |
-| Compatibility provider | RIDPy V2 (2.0.0), separately installed |
-| Distribution / install name | `ridpy` |
+| Current distribution | `ridpy` |
+| Current release | **3.0.0** |
 | Python import | `ridpy` |
-| Target stable release | `3.0.0` |
-| Release status | Qualification candidate; **not yet published** |
-| Supported Python qualification matrix | 3.10–3.14 |
-| Required numerical/autodiff runtime | None (standard-library core) |
+| V2 compatibility distribution | `ridpy-v2==2.0.0` |
+| Qualified Python versions | 3.10–3.14 |
+| Required numerical/autodiff runtime | None; standard-library core |
 
-The historical `rid-v3-core==0.1.1` distribution was an experimental V3 package under an earlier distribution name. Historical `ridpy` 1.x releases belong to the retired implementation. The current `ridpy` namespace is a dispatcher that discovers installed providers through the `ridpy.versions` entry-point group; the `ridpy` distribution supplies V3, while `ridpy-v2` supplies the V2 compatibility provider.
-
-### Installation
-
-Once RIDPy 3.x is published, choose either installation command:
-
-**Install the latest published RIDPy version:**
+Install the published release:
 
 ```bash
-pip install ridpy
+python -m pip install ridpy==3.0.0
 ```
 
-**Install exactly RIDPy 3.0.0:**
+Or install the latest available version:
 
 ```bash
-pip install ridpy==3.0.0
+python -m pip install ridpy
 ```
 
-The unpinned command installs the latest version available on the package index. The pinned command installs only version 3.0.0. At present, RIDPy 3.0.0 has not yet been published; the commands above will become the V3 installation paths after release. Until then, install the candidate from a source checkout at the repository root:
+The historical `rid-v3-core==0.1.1` distribution was an earlier experimental package under a different name. Historical `ridpy` 1.x releases belong to the retired implementation.
+
+### Version selection and V2 compatibility
+
+When both providers are installed, the dispatcher selects the highest installed stable version by default. Select V2 before accessing the public API if legacy compatibility is required:
 
 ```bash
-python -m pip install ./packages/rid-v3-core
+python -m pip install ridpy==3.0.0 ridpy-v2==2.0.0
 ```
-
-When both providers are installed, the dispatcher selects the highest installed stable version by default. Select V2 explicitly before accessing the API if compatibility is required:
 
 ```python
 import ridpy
 
 ridpy.use("2.0.0")
+print(ridpy.__version__)
 ```
 
-Version selection is local and does not download or install packages. It becomes locked after public API or submodule access.
+Version selection is local; it does not download packages or invoke pip. Selection locks after public API or submodule access to prevent mixing provider types and runtime state.
 
-Minimal example:
+### Minimal example
 
 ```python
 import ridpy
@@ -71,33 +66,48 @@ print(x.grad.to_flat_list())
 
 ## Implemented research scope
 
-The V3 core and its explicitly scoped experimental modules include:
+RID V3 Core includes:
 
 - RID-owned CPU tensor storage, typed operations, views, indexing, reductions, and batched linear algebra.
-- Reverse-mode autodiff, forward-mode JVP, and bounded higher-order derivative paths.
-- Native parameters, modules, activations, losses, optimizers, and transformer encoder/decoder reference components.
-- Training orchestration, data pipelines, checkpointing, and model export/import.
+- Reverse-mode autodiff, forward-mode JVP, and explicitly bounded higher-order derivative paths.
+- Native parameters, modules, activations, losses, optimizers, and transformer reference components.
+- Training orchestration, deterministic data pipelines, checkpointing, and model export/import.
 - In-process inference serving and distributed-execution foundations.
-- Candidate evaluation/governance and multimodal tensor batching/fusion foundations.
+- Evaluation, candidate governance, and multimodal tensor batching/fusion foundations.
 
-The public top-level API is deliberately narrower than the full experimental module surface. Advanced functionality should be treated according to its module-level documentation and qualification status.
+The stable 3.0.0 compatibility guarantee is intentionally narrower than the full experimental module surface. It covers the documented top-level API in `ridpy.__all__`. Advanced training, transformer, serving, distributed, governance, multimodal, and backend modules remain experimental unless their module documentation states otherwise.
 
-## Runtime and security boundaries
+## Runtime, security, and operational boundaries
 
 - The core does not require PyTorch, TensorFlow, NumPy, JAX, or SciPy.
 - The scalar CPU reference backend defines correctness. The optional native CPU extension accelerates only its documented operations.
-- The CUDA adapter is not integrated into TensorEngine dispatch and is not a general GPU backend.
-- Serving is in-process; there is no built-in remote network listener.
-- Process workers are not a security sandbox.
-- HMAC-authenticated remote worker traffic is not encrypted. Use TLS or a trusted network.
-- Memory budgets account for logical RID-managed payload reservations, not process RSS or total interpreter memory.
+- The optional CUDA adapter is not integrated into general TensorEngine dispatch and is not a general GPU backend.
+- Serving is in-process; it does not expose a built-in network listener.
+- Process workers are not an operating-system security sandbox.
+- Remote worker transport authenticates requests with HMAC, validates task IDs/nonces and server process identity, and applies bounded frame-read and TLS-handshake deadlines. HMAC does **not** encrypt traffic; use TLS or a trusted network.
+- Remote clients must pin the server identity out-of-band. Construct a client with the server's advertised identity:
+  
+  ```python
+  from rid_v3.remote_workers import RemoteWorkerClient, RemoteWorkerServer
+
+  server = RemoteWorkerServer(registry, token=TOKEN, server_id="worker-a")
+  client = RemoteWorkerClient(
+      *server.address,
+      token=TOKEN,
+      server_identity=server.identity,
+  )
+  ```
+
+  The identity includes a process epoch. After a server restart, obtain and distribute its new identity before reconnecting clients. Treat the token and identity as secrets/configuration and deliver them through a trusted channel.
+- Model artifacts, distributed checkpoints, and governance ledgers support optional HMAC authentication when configured with an externally managed key of at least 32 bytes. Keep keys outside artifacts and source control. Unsigned SHA-256 hashes detect accidental corruption but do not authenticate an artifact against a malicious editor.
+- Model architecture limits and estimated memory are checked before model parameter allocation. Engine memory budgets still account for logical RID-managed payload reservations, not process RSS or all interpreter overhead.
 - Higher-order autodiff and multimodal capabilities are limited to explicitly implemented paths.
 
 RID V3 is not presented as a complete autonomous recursive self-improvement system, a foundation-model platform, or a production cluster scheduler. Passing software tests does not establish scientific superiority or validate RID's broader research hypotheses.
 
 ## Development and qualification
 
-Run commands from the repository root. The tool requirements file contains the dependencies used by the repository's qualification tooling.
+Run from the repository root. Install the repository's qualification-tool dependencies, then run the relevant checks:
 
 ```bash
 python -m pip install --disable-pip-version-check -r packages/rid-v3-core/tools/requirements.txt
@@ -112,7 +122,7 @@ python tools/build_sbom.py dist
 python tools/verify_sbom.py dist
 ```
 
-The release qualification workflow targets Python 3.10–3.14 and checks package boundaries, tests, clean wheel/source installations, dependency and license evidence, SBOMs, and release artifacts. Stable publication additionally requires exact-tag qualification and verified provenance; a passing branch test run alone is not a release.
+The release qualification workflow targets Python 3.10–3.14 and checks package boundaries, tests, clean wheel/source installations, dependency and license evidence, SBOMs, and release artifacts. Stable publication uses protected tag qualification, verified artifact hashes, and provenance. A passing branch test run alone is not a release qualification.
 
 ## Project documents
 
@@ -124,6 +134,7 @@ The release qualification workflow targets Python 3.10–3.14 and checks package
 - [V3 semantic versioning policy](docs/rid-v3/VERSIONING.md)
 - [Threat model](docs/rid-v3/THREAT_MODEL.md)
 - [CUDA adapter limitations](docs/rid-v3/CUDA_BACKEND.md)
+- [Security and reliability audit](docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md)
 
 ## License
 
