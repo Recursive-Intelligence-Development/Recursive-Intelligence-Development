@@ -1,4 +1,4 @@
-"""RID v3 experimental release-readiness contract audit."""
+"""RID V3 release-readiness contract audit, including historical 0.1.1 and future 3.x.y."""
 from __future__ import annotations
 
 import json
@@ -39,7 +39,7 @@ def audit_release_tree(root: Path) -> dict:
 
     checks = {
         "v3_distribution_name": _field(package_project, "name") == "rid-v3-core",
-        "v3_experimental_version": _field(package_project, "version") == "0.1.1",
+        "v3_version_policy": bool(re.fullmatch(r"(?:0\.1\.1|3\.\d+\.\d+)", _field(package_project, "version"))),
         "v3_python_floor": _field(package_project, "requires-python") == ">=3.10",
         "v3_has_no_mandatory_runtime_dependencies": not re.search(
             r"(?m)^dependencies\s*=", package_project
