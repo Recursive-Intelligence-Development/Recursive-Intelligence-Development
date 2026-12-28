@@ -3,10 +3,10 @@
 **Status:** qualification contract; not evidence of release readiness  
 **Applies to:** `packages/rid-v3-core` (distribution `rid-v3-core`, import namespace `rid_v3`)  
 **Target:** first stable RID V3 Core release, `3.0.0`  
-**Current release line:** experimental `0.1.1`  
+**Current candidate:** `rid-v3-core==3.0.0` (not yet published). The already-published `0.1.1` remains historical experimental.  
 **Repository policy:** RID V3 is the sole supported Python implementation. RIDPy V2 must be absent from active source, packaging, CI, publishing workflows, and user-facing release documentation. Historical public registry records are handled separately and are not evidence of V3 readiness.
 
-This document defines objective, machine-verifiable conditions for declaring RID V3 Core 3.0.0 stable. It does not change the package version, create a tag, publish an artifact, or authorize a release. Historical experimental evidence remains historical and must not be relabelled as 3.0.0 evidence.
+This document defines objective, machine-verifiable conditions for declaring RID V3 Core 3.0.0 stable. It does not create a tag, publish an artifact, or authorize a release. Historical experimental evidence remains historical and must not be relabelled as 3.0.0 evidence.
 
 ## 1. Release identity and isolation
 
@@ -114,4 +114,4 @@ The release is **not qualified** if any required check is missing, stale, failed
 
 ## Current status
 
-This contract is newly defined. It does not assert that the current experimental package satisfies these conditions. In particular, the current README identifies the package as research-stage and says its API contract is not a stability promise. Until the V3-only repository boundary, stable public API contract, compatibility tests, release evidence, and exact-SHA publisher gate are complete, RID V3 Core must remain experimental at 0.1.1.
+This contract defines the conditions for the 3.0.0 candidate; it does not treat the previously published 0.1.1 experimental artifacts as stable evidence. The candidate must not be tagged or published until the V3-only repository boundary, stable public API contract, compatibility tests, exact-head release evidence, and protected publisher checks all pass.
