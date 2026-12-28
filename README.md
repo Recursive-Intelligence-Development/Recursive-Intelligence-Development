@@ -6,12 +6,14 @@ RID is a research and engineering programme for structural knowledge evolution, 
 
 ## RID V3 Core
 
-The sole supported Python implementation is **RID V3 Core**, distributed as `rid-v3-core` and imported as `rid_v3`. It is an independently engineered, RID-owned CPU tensor, autodiff, neural-network, transformer, training, inference, serialization, and distributed-execution research core.
+The sole supported Python implementation is **RID V3 Core**, distributed as `ridpy` and imported as `rid_v3`. The stable `ridpy==3.0.0` release is a candidate and has not yet been published. It is an independently engineered, RID-owned CPU tensor, autodiff, neural-network, transformer, training, inference, serialization, and distributed-execution research core.
 
-The latest published package is experimental `0.1.1`:
+The previously published RID V3 experimental package used the separate distribution name `rid-v3-core==0.1.1`. The `ridpy==3.0.0` V3 distribution is not published yet. Earlier `ridpy` 1.x releases belong to the retired implementation and do not provide the `rid_v3` namespace.
+
+To use the current V3 candidate from a source checkout, install it from the repository root:
 
 ```bash
-python -m pip install "rid-v3-core==0.1.1"
+python -m pip install ./packages/rid-v3-core
 ```
 
 ```python
@@ -33,7 +35,7 @@ print(x.grad.to_flat_list())
 
 ## Important limitations
 
-RID V3 Core remains experimental at 0.1.1. The 3.0.0 stable release candidate is being qualified; it is not yet published. It is not a complete autonomous recursive self-improvement system, foundation-model platform, production cluster scheduler, or general GPU-accelerated runtime.
+RID V3 Core remains an experimental release candidate until the exact-source qualification and protected release process are complete. The 3.0.0 candidate is not yet published; historical 0.1.x artifacts are not evidence of 3.0.0 readiness. It is not a complete autonomous recursive self-improvement system, foundation-model platform, production cluster scheduler, or general GPU-accelerated runtime.
 
 The scalar CPU reference backend defines correctness. The optional native CPU extension accelerates only documented operations. The CUDA adapter is not integrated into TensorEngine dispatch and is not a general GPU backend. Serving is in-process and has no network listener. Process workers are not a security sandbox. HMAC-authenticated remote worker traffic is not encrypted; use TLS or a trusted network. Memory budgets account for logical RID-managed payload reservations, not process RSS or total interpreter memory. Higher-order autodiff and multimodal capabilities are limited to explicitly implemented paths.
 

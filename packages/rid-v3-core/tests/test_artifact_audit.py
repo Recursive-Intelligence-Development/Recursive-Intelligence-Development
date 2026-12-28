@@ -44,7 +44,7 @@ def test_wheel_audit_rejects_symlink_entries(tmp_path):
 def test_sdist_audit_rejects_symbolic_links(tmp_path):
     sdist = tmp_path / "malicious.tar.gz"
     with tarfile.open(sdist, "w:gz") as archive:
-        member = tarfile.TarInfo("rid-v3-core-0.1.0/link")
+        member = tarfile.TarInfo("ridpy-3.0.0/link")
         member.type = tarfile.SYMTYPE
         member.linkname = "../../outside"
         archive.addfile(member)
@@ -57,7 +57,7 @@ def test_sdist_audit_rejects_duplicate_entries(tmp_path):
     with tarfile.open(sdist, "w:gz") as archive:
         for _ in range(2):
             payload = b"x"
-            member = tarfile.TarInfo("rid-v3-core-0.1.0/README.md")
+            member = tarfile.TarInfo("ridpy-3.0.0/README.md")
             member.size = len(payload)
             archive.addfile(member, io.BytesIO(payload))
     with pytest.raises(ValueError, match="duplicate"):

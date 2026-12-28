@@ -1,14 +1,12 @@
 # RID V3 Core — stable 3.0.0 release candidate
 
-This project builds the sole supported Python distribution in this repository: rid-v3-core, imported as rid_v3. It has isolated build metadata, source inventory, runtime boundary, qualification workflow, and protected release publisher.
+This project builds the sole supported Python distribution in this repository: ridpy, imported as rid_v3. The stable `ridpy==3.0.0` release is a candidate and has not yet been published. It has isolated build metadata, source inventory, runtime boundary, qualification workflow, and protected release publisher.
 
-## Install the published release
+## Publication status and installation
 
-RID v3 core 0.1.1 is published on PyPI as an experimental release. Install it with:
+The earlier RID V3 0.1.1 experiment used the separate distribution name `rid-v3-core`; it is historical and is not the `ridpy` 3.0.0 candidate. Its registry availability is not required for this release. The `ridpy==3.0.0` V3 release has not been published. Earlier `ridpy` 1.x releases are from the retired implementation and do not provide the `rid_v3` namespace.
 
-```bash
-python -m pip install "rid-v3-core==0.1.1"
-```
+Install the current V3 candidate from a repository checkout using the command below. Do not use `pip install ridpy==3.0.0` until the protected stable release has been published.
 
 ## Install from a repository checkout
 
@@ -122,7 +120,7 @@ CI builds wheel and sdist on Python 3.10–3.14, installs both artifacts into cl
 
 Engine accounting measures logical RID-owned payload reservations. It does not measure process RSS, Python object/graph overhead, allocator capacity or metadata, or interpreter memory. The no-engine construction path is not covered by engine budgets. These limitations must remain explicit in any release documentation.
 
-The package is published through the repository's protected, manually dispatched GitHub Actions workflow using PyPI Trusted Publishing. The workflow is restricted to rid-v3-core and verifies the exact protected tag, source SHA, qualification evidence, artifact hashes, SBOM, and provenance.
+The package is published through the repository's protected, manually dispatched GitHub Actions workflow using PyPI Trusted Publishing. The workflow is restricted to ridpy and verifies the exact protected tag, source SHA, qualification evidence, artifact hashes, SBOM, and provenance.
 
 ## Experimental extension APIs
 

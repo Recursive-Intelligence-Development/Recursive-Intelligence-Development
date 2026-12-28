@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "distribution": "rid-v3-core",
+  "distribution": "ridpy",
   "version": "0.1.1",
   "import_package": "rid_v3",
   "source_branch": "rid-v3/serialization-empty-shape-fix",

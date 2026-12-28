@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
 VERSION = PROJECT["version"]
-ROOT_REF = f"pkg:pypi/rid-v3-core@{VERSION}"
+ROOT_REF = f"pkg:pypi/ridpy@{VERSION}"
 dist = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
 artifacts = sorted([*dist.glob("*.whl"), *dist.glob("*.tar.gz")])
 if len(artifacts) != 2:
@@ -31,6 +31,6 @@ for line in freeze.read_text(encoding="utf-8").splitlines():
     if "==" in line and not line.startswith("#"):
         name, version = line.split("==", 1)
         components.append({"type":"library","name":name.lower().replace("_","-"),"version":version,"scope":"excluded","properties":[{"name":"rid:dependency-scope","value":"build-environment-only"}]})
-bom={"bomFormat":"CycloneDX","specVersion":"1.5","version":1,"metadata":{"component":{"type":"library","name":"rid-v3-core","version":VERSION,"purl":ROOT_REF,"bom-ref":ROOT_REF},"properties":[{"name":"rid:runtime-dependencies","value":"none"},{"name":"rid:optional-dependencies","value":"none"}]},"components":components,"dependencies":[{"ref":ROOT_REF,"dependsOn":[]}]}
-(dist / "rid-v3-core.cdx.json").write_text(json.dumps(bom,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+bom={"bomFormat":"CycloneDX","specVersion":"1.5","version":1,"metadata":{"component":{"type":"library","name":"ridpy","version":VERSION,"purl":ROOT_REF,"bom-ref":ROOT_REF},"properties":[{"name":"rid:runtime-dependencies","value":"none"},{"name":"rid:optional-dependencies","value":"none"}]},"components":components,"dependencies":[{"ref":ROOT_REF,"dependsOn":[]}]}
+(dist / "ridpy.cdx.json").write_text(json.dumps(bom,indent=2,sort_keys=True)+"\n",encoding="utf-8")
 print(f"wrote CycloneDX SBOM for {len(artifacts)} distributions and {len(components)} components")

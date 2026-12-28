@@ -2,7 +2,7 @@
 
 ## Identity
 
-RID V3 is the third major generation of the RID architecture. Its sole supported Python distribution is `rid-v3-core`, imported through the `rid_v3` namespace. The former root Python implementation and its package identity are retired from the active repository.
+RID V3 is the third major generation of the RID architecture. Its sole supported Python distribution is `ridpy`, imported through the `rid_v3` namespace. The former root Python implementation and its package identity are retired from the active repository.
 
 ## Stable version line
 
@@ -40,7 +40,7 @@ Until those conditions are met, the package must remain an experimental release.
 The Git tag and GitHub Release for the first stable RID V3 Core release will be `v3.0.0`. The PyPI distribution version will be `3.0.0`, installed as:
 
 ```bash
-python -m pip install "rid-v3-core==3.0.0"
+python -m pip install "ridpy==3.0.0"
 ```
 
 The protected publisher accepts only stable `v3.x.y` tags. No tag, GitHub Release, or PyPI publication is created as part of release preparation without explicit authorization.
