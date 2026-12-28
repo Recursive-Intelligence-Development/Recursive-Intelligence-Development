@@ -43,4 +43,5 @@ jobs:
           "${{ runner.temp }}/ridpy-env/bin/python" -m pip install --no-deps "${{ runner.temp }}"/ridpy-wheels/*.whl
           "${{ runner.temp }}/ridpy-env/bin/python" -m pip check
       - name: Qualify exact selection, default selection, and selection lock
-        run: "${{ runner.temp }}/ridpy-env/bin/python" packages/rid-v3-core/tools/qualify_version_manager.py
+        run: |
+          "${{ runner.temp }}/ridpy-env/bin/python" packages/rid-v3-core/tools/qualify_version_manager.py
