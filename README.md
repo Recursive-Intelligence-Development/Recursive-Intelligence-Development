@@ -33,7 +33,7 @@ print(x.grad.to_flat_list())
 
 ## Important limitations
 
-RID V3 Core remains experimental at 0.1.1. The first stable release target is 3.0.0 and is not yet qualified. It is not a complete autonomous recursive self-improvement system, foundation-model platform, production cluster scheduler, or general GPU-accelerated runtime.
+RID V3 Core remains experimental at 0.1.1. The 3.0.0 stable release candidate is being qualified; it is not yet published. It is not a complete autonomous recursive self-improvement system, foundation-model platform, production cluster scheduler, or general GPU-accelerated runtime.
 
 The scalar CPU reference backend defines correctness. The optional native CPU extension accelerates only documented operations. The CUDA adapter is not integrated into TensorEngine dispatch and is not a general GPU backend. Serving is in-process and has no network listener. Process workers are not a security sandbox. HMAC-authenticated remote worker traffic is not encrypted; use TLS or a trusted network. Memory budgets account for logical RID-managed payload reservations, not process RSS or total interpreter memory. Higher-order autodiff and multimodal capabilities are limited to explicitly implemented paths.
 
