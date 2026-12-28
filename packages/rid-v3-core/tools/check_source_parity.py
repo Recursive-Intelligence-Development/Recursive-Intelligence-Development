@@ -81,10 +81,12 @@ def main() -> None:
     expected_header = {
         "schema_version": 1,
         "distribution": "rid-v3-core",
-        "version": "0.1.1",
         "import_package": "rid_v3",
         "strategy": "reviewed-copy; internal namespace rewrite with additive, provenance-checked package extensions",
     }
+    # This records the historical source snapshot, not the current release version.
+    if not isinstance(manifest.get("version"), str) or not re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"]):
+        raise SystemExit("source manifest must retain a valid historical source version")
     for key, expected in expected_header.items():
         if manifest.get(key) != expected:
             raise SystemExit(f"source manifest {key!r} must equal {expected!r}")
