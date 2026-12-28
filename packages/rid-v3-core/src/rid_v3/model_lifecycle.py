@@ -100,10 +100,64 @@ def architecture_config(model: Module) -> dict:
     )
 
 
+def _preflight_architecture(config: Mapping, engine: TensorEngine) -> None:
+    """Bound architecture complexity and memory before Linear allocates Python lists."""
+    totals = {"modules": 0, "parameters": 0}
+
+    def visit(node: Mapping, depth: int) -> None:
+        if depth > 64:
+            raise ModelFormatError("model architecture nesting exceeds 64 levels")
+        if not isinstance(node, Mapping):
+            raise ModelFormatError("architecture nodes must be mappings")
+        totals["modules"] += 1
+        if totals["modules"] > 10_000:
+            raise ModelFormatError("model architecture exceeds the module limit")
+        kind = node.get("type")
+        if kind == "Linear":
+            if set(node) != {"type", "in_features", "out_features", "bias"}:
+                raise ModelFormatError("invalid Linear architecture fields")
+            in_features, out_features = node["in_features"], node["out_features"]
+            if (type(in_features) is not int or type(out_features) is not int
+                    or not 1 <= in_features <= 8_000_000
+                    or not 1 <= out_features <= 8_000_000
+                    or type(node["bias"]) is not bool):
+                raise ModelFormatError("Linear dimensions or bias are invalid")
+            elements = in_features * out_features + (out_features if node["bias"] else 0)
+            totals["parameters"] += elements
+            if totals["parameters"] > 8_000_000:
+                raise ModelFormatError("model parameter count exceeds the loader limit")
+        elif kind in ("ReLU", "Tanh"):
+            if set(node) != {"type"}:
+                raise ModelFormatError("invalid activation architecture fields")
+        elif kind == "Sequential":
+            if set(node) != {"type", "layers"}:
+                raise ModelFormatError("invalid Sequential architecture fields")
+            layers = node["layers"]
+            if not isinstance(layers, list) or not 1 <= len(layers) <= 256:
+                raise ModelFormatError("Sequential requires 1..256 layers")
+            for layer in layers:
+                visit(layer, depth + 1)
+        else:
+            raise ModelFormatError(f"unsupported or malformed architecture type: {kind!r}")
+
+    visit(config, 0)
+    # A Linear temporarily holds Python float lists and then copies values into
+    # engine-owned storage/Parameter tensors. Use a conservative peak estimate
+    # to reject oversized models before those untracked Python allocations.
+    estimated_peak = totals["parameters"] * 40
+    available = engine.memory_snapshot()["available"]
+    if estimated_peak > available:
+        raise MemoryError(
+            f"model architecture needs an estimated {estimated_peak} bytes before "
+            f"allocation, but the TensorEngine has {available} bytes available"
+        )
+
+
 def build_model(config: Mapping, engine: TensorEngine) -> Module:
     """Reconstruct only explicitly allow-listed native module types."""
     if not isinstance(config, Mapping) or not isinstance(engine, TensorEngine):
         raise TypeError("config mapping and TensorEngine are required")
+    _preflight_architecture(config, engine)
     kind = config.get("type")
     if kind == "Linear":
         if set(config) != {"type", "in_features", "out_features", "bias"}:
