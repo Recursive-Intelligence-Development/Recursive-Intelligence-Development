@@ -20,6 +20,12 @@ except ridpy.VersionNotInstalledError:
 else:
     raise AssertionError("missing version did not fail")
 assert ridpy.__version__ == "3.0.0"
+try:
+    ridpy.use("3.0.0rc1")
+except ValueError:
+    pass
+else:
+    raise AssertionError("prerelease selection was accepted")
 from ridpy import Tensor, TensorEngine
 assert Tensor is not None and TensorEngine is not None
 """)
@@ -45,6 +51,37 @@ except ridpy.VersionSelectionLockedError:
     pass
 else:
     raise AssertionError("switch after API use was allowed")
+""")
+
+    run("""
+from importlib import metadata
+from importlib.metadata import EntryPoint
+class OnlyV3:
+    def select(self, **kwargs):
+        return [EntryPoint(name="3.0.0", value="ridpy_v3_provider", group="ridpy.versions")]
+metadata.entry_points = lambda: OnlyV3()
+import ridpy
+assert ridpy.__version__ == "3.0.0"
+try:
+    ridpy.use("2.0.0")
+except ridpy.VersionNotInstalledError:
+    pass
+else:
+    raise AssertionError("uninstalled V2 provider was accepted")
+""")
+
+    run("""
+from importlib import metadata
+class Empty:
+    def select(self, **kwargs):
+        return []
+metadata.entry_points = lambda: Empty()
+try:
+    import ridpy
+except Exception as exc:
+    assert type(exc).__name__ == "NoInstalledVersionError", type(exc).__name__
+else:
+    raise AssertionError("import succeeded without an installed provider")
 """)
 
     run("""
