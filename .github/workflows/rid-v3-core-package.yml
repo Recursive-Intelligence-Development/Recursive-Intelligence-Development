@@ -144,7 +144,7 @@ jobs:
           variable = engine.tensor([2.0], (), requires_grad=True)
           sum(add(variable, variable)).backward()
           assert variable.grad.item() == 2.0
-          print("clean installed-wheel import, V2/framework guard, matmul and autodiff checks passed")
+          print("clean installed-wheel import, legacy/framework guard, matmul and autodiff checks passed")
           PY
       - name: Install and smoke-test source distribution in a clean environment
         working-directory: packages/rid-v3-core
