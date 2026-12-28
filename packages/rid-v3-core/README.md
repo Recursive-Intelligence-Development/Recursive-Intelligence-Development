@@ -8,7 +8,7 @@ The earlier RID V3 0.1.1 experiment used the separate distribution name `rid-v3-
 
 Install the published stable release from the package index:
 
-## Install from a repository checkout
+## Installation
 
 For development against the repository source, install it locally from the repository root with:
 
@@ -156,7 +156,7 @@ CI builds wheel and sdist on Python 3.10–3.14, installs both artifacts into cl
 
 Engine accounting measures logical RID-owned payload reservations. It does not measure process RSS, Python object/graph overhead, allocator capacity or metadata, or interpreter memory. The no-engine construction path is not covered by engine budgets. These limitations must remain explicit in any release documentation.
 
-The package is published through the repository's protected, manually dispatched GitHub Actions workflow using PyPI Trusted Publishing. The workflow is restricted to ridpy and verifies the exact protected tag, source SHA, qualification evidence, artifact hashes, SBOM, and provenance.
+The package is published through the repository's protected, manually dispatched GitHub Actions workflow using PyPI Trusted Publishing. The workflow is restricted to ridpy and verifies the exact protected tag, source SHA, qualification evidence, artifact hashes, SBOM, and provenance. The stable release tag is `v3.0.0`.
 
 ## Experimental extension APIs
 
@@ -508,6 +508,7 @@ release gate.
 
 ### Release status
 
-The published `0.1.1` package remains experimental. The repository is preparing `3.0.0` as the first stable release candidate; it has not been tagged or published. The evidence below records the earlier experimental qualification and is not, by itself, evidence for stable 3.0.0. CPU-only experimental prerelease qualification passed on exact code head `6f7b6d21d38bda345af664b3b41293a4562caba47ee50b7281f0d2b4d5e8de56` (requalified 2026-12-26/27): Python compatibility workflow `51990993347` passed 5/5, package qualification workflow `51990993358` passed 5/5, and storage/integration workflow `51990993348` passed all 58 steps. Package qualification includes clean wheel and source-distribution installs, installed-wheel tests, source parity, dependency-boundary checks, artifact audits, license inventory, CycloneDX SBOM verification, static correctness lint, and `pip-audit`. Process training drains sibling tasks after failure, bounds draining when a task timeout is configured, and refuses replay until the worker pool is idle; both behaviors have regression coverage. The optional CUDA adapter remains unqualified and is excluded from the supported release surface; no GPU acceleration or hardware pass is claimed. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md).
+RIDPy `3.0.0` is published on PyPI as the `ridpy` distribution and is tagged `v3.0.0`. The protected publish workflow `52323068238` completed successfully; the published sdist and CPython 3.14 manylinux wheel SHA-256 values were checked against the PyPI release metadata. The release qualification included clean wheel/source installation checks, installed-package tensor/autodiff tests, and a neural-network training/checkpoint-resume smoke test. The earlier `rid-v3-core==0.1.1` package remains a historical experimental distribution and is not the current release.
 
+The optional CUDA adapter remains outside the supported release surface: it is not integrated into general TensorEngine dispatch, and no GPU acceleration or hardware qualification is claimed. The post-publication packaging and security follow-up is tracked separately in [PR #368](https://github.com/abeezfaulad/Recursive-Intelligence-Development/pull/368); its branch checks must not be confused with the already-published `3.0.0` release evidence. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md).
 CI qualification uses a 45-second per-test timeout for package and worker regression tests. Process-worker context-manager teardown is non-blocking when the body raises, so failures are reported without waiting indefinitely for a broken worker.
