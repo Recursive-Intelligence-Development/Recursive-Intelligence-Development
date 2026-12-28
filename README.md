@@ -117,3 +117,13 @@ The release qualification workflow targets Python 3.10–3.14 and checks package
 ## License
 
 Licensed under [Apache-2.0](LICENSE).
+
+## Community and contributing
+
+RID welcomes focused bug fixes, tests, documentation, and research contributions. Please read the [contributing guidelines](CONTRIBUTING.md) before opening a pull request and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+- [Support and questions](SUPPORT.md)
+- [Project governance](GOVERNANCE.md)
+- [Security policy and vulnerability reporting](SECURITY.md)
+- [Changelog](CHANGELOG.md)
+- [Apache License 2.0](LICENSE)
