@@ -5,7 +5,7 @@ performs network access, package installation, or code downloads.
 """
 from __future__ import annotations
 
-from importlib import import_module, metadata
+from importlib import import_module, metadata, util
 import re
 import sys
 from types import ModuleType
@@ -32,7 +32,7 @@ class ProviderRegistrationError(VersionManagerError):
     """Raised for duplicate, malformed, or inconsistent provider metadata."""
 
 
-_VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)(?:\\.(0|[1-9][0-9]*)){1,3}$")
+_VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*)){1,3}$")
 _PROVIDER_GROUP = "ridpy.versions"
 _provider: ModuleType | None = None
 _selected_version: str | None = None
@@ -93,11 +93,6 @@ def _select(version: str) -> None:
     _selected_version = version
     __version__ = version
     __path__ = module.__path__
-    implementation = getattr(module, "__ridpy_implementation__", module)
-    prefix = implementation.__name__ + "."
-    for loaded_name, loaded_module in tuple(sys.modules.items()):
-        if loaded_name.startswith(prefix):
-            sys.modules["ridpy." + loaded_name[len(prefix):]] = loaded_module
     __all__ = tuple(getattr(module, "__all__", ())) + (
         "use",
         "VersionManagerError",
@@ -143,11 +138,43 @@ def __dir__() -> list[str]:
     return sorted(names)
 
 
+class _ProviderSubmoduleLoader:
+    def __init__(self, module: ModuleType):
+        self.module = module
+
+    def create_module(self, spec):
+        return self.module
+
+    def exec_module(self, module):
+        return None
+
+
+class _ProviderSubmoduleFinder:
+    def find_spec(self, fullname, path=None, target=None):
+        global _locked
+        if not fullname.startswith("ridpy.") or _provider is None:
+            return None
+        implementation = getattr(_provider, "__ridpy_implementation__", _provider)
+        suffix = fullname[len("ridpy."):]
+        try:
+            module = import_module(implementation.__name__ + "." + suffix)
+        except ModuleNotFoundError as exc:
+            if exc.name in {implementation.__name__ + "." + suffix, implementation.__name__}:
+                return None
+            raise
+        _locked = True
+        return util.spec_from_loader(fullname, _ProviderSubmoduleLoader(module))
+
+
 def _lock_if_submodule_imported() -> None:
     global _locked
     if any(name.startswith("ridpy.") for name in sys.modules):
         _locked = True
 
+
+# Route public submodule imports through the selected provider.
+if not any(isinstance(finder, _ProviderSubmoduleFinder) for finder in sys.meta_path):
+    sys.meta_path.insert(0, _ProviderSubmoduleFinder())
 
 # Resolve the default once, at import time. Prerelease/dev providers are excluded.
 try:
