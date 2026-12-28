@@ -59,6 +59,9 @@ def audit_release_tree(root: Path) -> dict:
         "exact_python_module_inventory": False,
         "package_release_documents_present": all((package / name).is_file() for name in ("README.md", "LICENSE", "pyproject.toml")),
         "stable_api_signature_tests_present": (package / "tests" / "test_stable_api_contract.py").is_file(),
+        "stable_release_contract_present": (root / "docs" / "rid-v3" / "STABLE_3_0_0_RELEASE_QUALIFICATION.md").is_file(),
+        "semantic_versioning_policy_present": (root / "docs" / "rid-v3" / "VERSIONING.md").is_file(),
+        "v3_release_checklist_present": (root / "RELEASE_CHECKLIST.md").is_file(),
     }
 
     source_root = package / "src"
