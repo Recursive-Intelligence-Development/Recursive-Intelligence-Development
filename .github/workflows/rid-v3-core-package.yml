@@ -32,6 +32,7 @@ jobs:
       - name: Check out pull request history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Determine whether package qualification is required
         id: scope
@@ -73,13 +74,13 @@ jobs:
         if: needs.detect-changes.outputs.package_changed == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Set up Python
         if: needs.detect-changes.outputs.package_changed == 'true'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
       - name: Install isolated build and test tooling
         if: needs.detect-changes.outputs.package_changed == 'true'
         working-directory: packages/rid-v3-core
@@ -283,6 +284,7 @@ jobs:
       - name: Check out the exact tagged source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Download the Python 3.14 qualification artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
