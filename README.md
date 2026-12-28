@@ -2,7 +2,7 @@
 
 **Learn. Improve. Evolve.**
 
-RID is a research and engineering programme exploring structural knowledge evolution, adaptation, transfer, retention, and controlled improvement in learning systems.
+RID is an AI systems development initiative focused on building software for tensor computation, automatic differentiation, neural-network construction, model training, evaluation, and deployment.
 
 ## RIDPy 3.0.0
 
@@ -29,7 +29,7 @@ Or install the latest available version:
 python -m pip install ridpy
 ```
 
-The historical `rid-v3-core==0.1.1` distribution was an earlier experimental package under a different name. Historical `ridpy` 1.x releases belong to the retired implementation.
+The historical `rid-v3-core==0.1.1` distribution was an earlier pre-release package under a different name. Historical `ridpy` 1.x releases belong to the retired implementation.
 
 ### Version selection and V2 compatibility
 
@@ -64,7 +64,7 @@ ridpy.sum(ridpy.add(x, x)).backward()
 print(x.grad.to_flat_list())
 ```
 
-## Implemented research scope
+## What RIDPy can do
 
 RID V3 Core includes:
 
@@ -75,7 +75,7 @@ RID V3 Core includes:
 - In-process inference serving and distributed-execution foundations.
 - Evaluation, candidate governance, and multimodal tensor batching/fusion foundations.
 
-The stable 3.0.0 compatibility guarantee is intentionally narrower than the full experimental module surface. It covers the documented top-level API in `ridpy.__all__`. Advanced training, transformer, serving, distributed, governance, multimodal, and backend modules remain experimental unless their module documentation states otherwise.
+The stable 3.0.0 compatibility guarantee covers the documented top-level API in `ridpy.__all__`. Additional training, transformer, serving, distributed, governance, multimodal, and backend modules are available through their documented submodules; APIs still under development are identified in their module documentation.
 
 ## Runtime, security, and operational boundaries
 
@@ -103,7 +103,7 @@ The stable 3.0.0 compatibility guarantee is intentionally narrower than the full
 - Model architecture limits and estimated memory are checked before model parameter allocation. Engine memory budgets still account for logical RID-managed payload reservations, not process RSS or all interpreter overhead.
 - Higher-order autodiff and multimodal capabilities are limited to explicitly implemented paths.
 
-RID V3 is not presented as a complete autonomous recursive self-improvement system, a foundation-model platform, or a production cluster scheduler. Passing software tests does not establish scientific superiority or validate RID's broader research hypotheses.
+RIDPy can be used to build and train neural networks and other custom AI models using its native tensor, autodiff, neural-network, optimizer, and training components. It is not a one-command foundation-model service or a production cluster scheduler: large-scale training, accelerator integration, and distributed deployment require additional infrastructure and qualification. Passing software tests does not by itself establish model quality or suitability for a particular workload.
 
 ## Development and qualification
 
@@ -142,7 +142,7 @@ Licensed under [Apache-2.0](LICENSE).
 
 ## Community and contributing
 
-RID welcomes focused bug fixes, tests, documentation, and research contributions. Please read the [contributing guidelines](CONTRIBUTING.md) before opening a pull request and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+RID welcomes focused bug fixes, tests, documentation, and engineering and documentation contributions. Please read the [contributing guidelines](CONTRIBUTING.md) before opening a pull request and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 - [Support and questions](SUPPORT.md)
 - [Project governance](GOVERNANCE.md)
