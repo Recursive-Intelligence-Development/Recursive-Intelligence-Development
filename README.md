@@ -43,7 +43,7 @@ RID v3 is a separate, long-term research and engineering programme. Its goal is 
 - model serialization and data interfaces;
 - structural knowledge, adaptation, evaluation, and recursive-development systems.
 
-The V3 core is designed to avoid mandatory NumPy, PyTorch, TensorFlow, JAX, and external autodiff/neural-network runtimes. The current implementation is an isolated experimental Python package at `packages/rid-v3-core` (distribution `rid-v3-core==0.1.0`, import namespace `rid_v3`). Its CPU TensorEngine is the default execution path.
+The V3 core is designed to avoid mandatory NumPy, PyTorch, TensorFlow, JAX, and external autodiff/neural-network runtimes. The current implementation is an isolated experimental Python package at `packages/rid-v3-core` (distribution `rid-v3-core`, next experimental candidate version `0.1.1`—not yet published; import namespace `rid_v3`). Its CPU TensorEngine is the default execution path.
 
 **RID v3 is not released or production-ready.** The repository now contains substantially more than the initial tensor prototype. Implemented research components include:
 
