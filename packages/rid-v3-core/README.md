@@ -1,16 +1,22 @@
-# RID V3 Core — stable 3.0.0 release candidate
+# RID V3 Core — RIDPy 3.0.0
 
-This package builds the RIDPy V3 provider and the public `ridpy` version dispatcher. The stable `ridpy==3.0.0` release is a candidate and has not yet been published. The separately packaged `ridpy-v2==2.0.0` provider preserves V2 compatibility. Both providers register through the `ridpy.versions` entry-point group and can coexist in one environment.
+This package builds the RIDPy V3 provider and the public `ridpy` version dispatcher. **RIDPy 3.0.0 is published.** The separately packaged `ridpy-v2==2.0.0` provider preserves V2 compatibility. Both providers register through the `ridpy.versions` entry-point group and can coexist in one environment.
 
 ## Publication status and installation
 
-The earlier RID V3 0.1.1 experiment used the separate distribution name `rid-v3-core`; it is historical and is not the `ridpy` 3.0.0 candidate. Its registry availability is not required for this release. The `ridpy==3.0.0` V3 release has not been published. Earlier `ridpy` 1.x releases are from the retired implementation and do not provide the `ridpy` namespace.
+The earlier RID V3 0.1.1 experiment used the separate distribution name `rid-v3-core`; it is historical and is not the current `ridpy` distribution. Earlier `ridpy` 1.x releases belong to the retired implementation.
 
-Install the current V3 candidate from a repository checkout using the command below. Do not use `pip install ridpy==3.0.0` until the protected stable release has been published.
+Install the published stable release from the package index:
 
 ## Install from a repository checkout
 
 For development against the repository source, install it locally from the repository root with:
+
+```bash
+python -m pip install ridpy==3.0.0
+```
+
+For development against a repository checkout, install the local package from the repository root:
 
 ```bash
 python -m pip install ./packages/rid-v3-core
@@ -28,7 +34,7 @@ loss.backward()
 print(x.grad.to_flat_list())
 ```
 
-The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the proposed stable top-level API for 3.0.0. The currently published 0.1.1 release remains experimental and is not covered by the 3.0.0 compatibility guarantee.
+The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the stable top-level API for 3.0.0. The compatibility guarantee covers only the documented top-level API in `ridpy.__all__`; advanced submodule APIs remain experimental unless explicitly documented otherwise.
 
 
 ## RIDPy version manager and V2 compatibility provider
@@ -415,10 +421,41 @@ transport or OS security sandbox.
 
 `rid_v3.remote_workers` adds bounded TCP JSON-RPC for explicitly registered
 callables, HMAC request authentication, strict JSON framing and size limits,
-concurrency admission, bounded socket read/TLS-handshake deadlines, task error
-envelopes, and optional TLS contexts. It never unpickles remote input or accepts
-arbitrary remote code. HMAC alone does not encrypt traffic; use TLS or a trusted
-network. This transport is independent of the local process-worker backend.
+concurrency admission, bounded total frame-read and TLS-handshake deadlines,
+task error envelopes, and optional TLS contexts. It never unpickles remote
+input or accepts arbitrary remote code. Request/response correlation binds the
+task ID and nonce; the client also pins a server ID and per-process epoch.
+Construct `RemoteWorkerClient` with the server's advertised `server_identity`
+(two strings, available as `server.identity`). The identity must be conveyed
+out-of-band over a trusted channel. The epoch changes after restart, so clients
+must receive the new identity before reconnecting. HMAC alone does not encrypt
+traffic; use TLS or a trusted network. This transport is independent of the
+local process-worker backend.
+
+Remote worker example:
+
+```python
+server = RemoteWorkerServer(registry, token=TOKEN, server_id="worker-a")
+client = RemoteWorkerClient(
+    *server.address,
+    token=TOKEN,
+    server_identity=server.identity,
+)
+```
+
+### Optional artifact and ledger authentication
+
+Model lifecycle artifacts, distributed checkpoints, and governance ledgers
+support optional HMAC-SHA256 authentication using an externally managed key
+of at least 32 bytes. The key is supplied to the corresponding export/save and
+load/verify APIs; it is never embedded in the artifact. Signed artifacts must
+be loaded with the matching key, and supplying a key for an unsigned artifact
+is rejected. Keep keys in a secret manager or protected runtime configuration,
+never in source control or alongside the artifact. Unsigned SHA-256 digests and
+hash-linked governance entries detect accidental corruption, but do not
+authenticate data against a malicious editor. HMAC provides authenticity only
+while the key remains secret; it does not provide confidentiality or prevent
+replay by itself.
 
 
 ### Streaming data path (Phase 34 follow-up)
