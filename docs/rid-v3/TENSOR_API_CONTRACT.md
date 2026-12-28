@@ -1,6 +1,6 @@
 # RID v3 tensor API contract (research package)
 
-**Status:** current research-stage package API; not a stable public API. Distribution: `rid-v3-core==0.1.0`; import namespace: `rid_v3`.
+**Status:** current research-stage package API; not a stable public API. Distribution: `rid-v3-core==0.1.1`; import namespace: `rid_v3`.
 
 This document records the behavior implemented by the RID v3 CPU tensor core and its curated `rid_v3` package facade. The separately buildable `rid-v3-core` distribution is research-stage and has no compatibility guarantee across released versions. The prototype namespace remains the source/reference implementation; the installable package is separate from RIDPy V2 (`ridpy`, import namespace `rid`).
 
@@ -350,7 +350,7 @@ oversized inputs, and trailing bytes are rejected with serialization errors.
 
 ## 10. Deliberately unsupported or not yet stable
 
-- Version `0.1.0` is research-stage only; no stable compatibility guarantee is assigned to this API.
+- Version `0.1.1` is research-stage only; no stable compatibility guarantee is assigned to this API.
 - CPU only; no GPU device or native SIMD/vectorized backend is claimed.
 - No in-place tensor mutation, operator overloads, advanced indexing, or
   new-axis indexing.
