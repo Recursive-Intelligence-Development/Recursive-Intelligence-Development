@@ -2,6 +2,12 @@
 
 This subproject builds a separately installable experimental Python distribution named rid-v3-core, imported as rid_v3. It is deliberately separate from RIDPy V2 (distribution ridpy, import namespace rid). The root V2 manifest, namespace, optional PyTorch support, and publication workflow are not part of this package.
 
+## Versioning policy
+
+RID V3 Core uses the `3.x.y` version line for its stable-generation releases. The first stable RID V3 Core release will be `3.0.0`; subsequent backward-compatible feature releases increment the minor component (`3.1.0`, `3.2.0`), and backward-compatible fixes increment the patch component (`3.0.1`, `3.0.2`). Breaking changes after `3.0.0` require a new major version.
+
+The published `0.1.0` and `0.1.1` releases are historical experimental releases and remain valid, immutable release records. They are not renamed or represented as `3.x.y`. The current `0.1.1` package remains experimental; adopting this policy does not itself declare the implementation stable or authorize a `3.0.0` publication. `3.0.0` may be released only after the project explicitly completes and verifies its stable-release criteria.
+
 ## Install the published release
 
 RID v3 core 0.1.1 is published on PyPI as an experimental release. Install it with:
