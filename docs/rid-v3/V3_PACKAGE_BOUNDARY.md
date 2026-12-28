@@ -1,6 +1,7 @@
 # RID V3 Core package boundary
 
-**Current distribution:** `rid-v3-core==0.1.1` (experimental)  
+**Previously published experimental distribution:** `rid-v3-core==0.1.1`  
+**Target stable distribution:** `ridpy==3.0.0` (not yet published)  
 **Import namespace:** `rid_v3`  
 **Source root:** `packages/rid-v3-core/src/rid_v3`
 
