@@ -19,7 +19,7 @@ The major component communicates the RID generation. The minor component communi
 
 The published `0.1.0` and `0.1.1` artifacts remain historical experimental releases. They are not aliases for `3.0.0`, and their version metadata must not be rewritten. The active repository, source package, and publisher now target the V3-only `3.x.y` release line.
 
-Historical PyPI artifacts are separate from repository cleanup. Their removal or yanking requires the PyPI project owner/support process and is not performed by GitHub repository changes.
+Historical PyPI artifacts are separate from repository cleanup. PyPI yanking is a non-destructive alternative and currently applies to whole releases; deletion is permanent, irreversible, and can break downstream pinned installs. GitHub repository changes do not delete, yank, or otherwise alter PyPI releases. No PyPI action is performed by this release-preparation PR. See the [PyPI yanking policy](https://docs.pypi.org/project-management/yanking/) and [PyPI deletion guidance](https://docs.pypi.org/project-management/troubleshooting/).
 
 ## Conditions for 3.0.0
 
