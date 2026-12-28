@@ -1,4 +1,4 @@
-# RID V3 Core — isolated research distribution
+# RID V3 Core — stable 3.0.0 release candidate
 
 This project builds the sole supported Python distribution in this repository: rid-v3-core, imported as rid_v3. It has isolated build metadata, source inventory, runtime boundary, qualification workflow, and protected release publisher.
 
@@ -30,7 +30,7 @@ loss.backward()
 print(x.grad.to_flat_list())
 ```
 
-The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) documents the current research API and its limitations. It is not a stability or compatibility promise.
+The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the proposed stable top-level API for 3.0.0. The currently published 0.1.1 release remains experimental and is not covered by the 3.0.0 compatibility guarantee.
 
 ## Included research scope
 
@@ -45,7 +45,7 @@ The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) documents th
 - Distributed execution foundations: worker scheduling, local process workers, process-backed synchronous training, authenticated JSON-RPC worker transport, and checkpoint-based recovery.
 - Candidate promotion/governance ledgers and multimodal tensor batching with masks and mean-fusion foundations (not modality encoders).
 
-This is a research-stage core, not a complete RID V3 AI runtime or a stable public API. Transformer blocks are native CPU reference implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels, distributed execution, or accelerator support. Higher-order autodiff, Adam, and no-grad inference are implemented research APIs, not production guarantees. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
+This is a research core, not a complete RID V3 AI runtime. The 3.0.0 stable guarantee covers only the documented top-level tensor API in `rid_v3.__all__`; transformer, training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental. Transformer blocks are native CPU reference implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels or accelerator support. Higher-order autodiff, Adam, and no-grad inference remain bounded research functionality, not production guarantees. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
 
 ## CPU kernel backend extension point
 
