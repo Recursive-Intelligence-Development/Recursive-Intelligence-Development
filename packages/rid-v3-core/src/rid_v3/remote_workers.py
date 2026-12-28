@@ -102,8 +102,10 @@ class _RemoteServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
     def __init__(self, address, handler, *, token: bytes, registry: RemoteTaskRegistry,
                  max_frame_bytes: int, max_concurrent: int, request_timeout_s: float,
-                 ssl_context: ssl.SSLContext | None):
+                 ssl_context: ssl.SSLContext | None, server_id: str, server_epoch: str):
         self.token = token
+        self.server_id = server_id
+        self.server_epoch = server_epoch
         self.registry = registry
         self.max_frame_bytes = max_frame_bytes
         self.request_timeout_s = float(request_timeout_s)
@@ -192,13 +194,17 @@ class _RequestHandler(socketserver.StreamRequestHandler):
                 raise PermissionError("request authentication failed")
             name, args, kwargs = payload.get("task"), payload.get("args"), payload.get("kwargs")
             issued_at = payload.get("issued_at")
-            if (set(payload) != {"task_id", "task", "args", "kwargs", "nonce", "issued_at"}
+            if (set(payload) != {"task_id", "task", "args", "kwargs", "nonce", "issued_at",
+                                 "server_id", "server_epoch"}
                     or not isinstance(task_id, str) or not task_id or len(task_id) > 256
                     or not isinstance(name, str) or not isinstance(args, list)
                     or not isinstance(kwargs, dict) or not isinstance(nonce, str)
                     or len(nonce) != 32 or any(ch not in "0123456789abcdef" for ch in nonce)
                     or type(issued_at) not in (int, float) or not math.isfinite(issued_at)):
                 raise ValueError("invalid task request fields")
+            if (payload["server_id"] != self.server.server_id
+                    or payload["server_epoch"] != self.server.server_epoch):
+                raise PermissionError("request targets a different worker server instance")
             self.server.claim_nonce(nonce, float(issued_at))
             function = self.server.registry.resolve(name)
             result = function(*args, **kwargs)
@@ -219,7 +225,8 @@ class RemoteWorkerServer:
                  host: str = "127.0.0.1", port: int = 0,
                  max_frame_bytes: int = 1024 * 1024, max_concurrent: int = 4,
                  request_timeout_s: float = 10.0,
-                 ssl_context: ssl.SSLContext | None = None) -> None:
+                 ssl_context: ssl.SSLContext | None = None,
+                 server_id: str | None = None) -> None:
         if not isinstance(registry, RemoteTaskRegistry):
             raise TypeError("registry must be a RemoteTaskRegistry")
         if type(max_frame_bytes) is not int or max_frame_bytes < 1024:
@@ -231,14 +238,24 @@ class RemoteWorkerServer:
             raise ValueError("request_timeout_s must be positive and finite")
         if ssl_context is not None and not isinstance(ssl_context, ssl.SSLContext):
             raise TypeError("ssl_context must be an SSLContext or None")
+        if server_id is not None and (
+            not isinstance(server_id, str) or not server_id.strip() or len(server_id) > 128
+        ):
+            raise ValueError("server_id must be a non-empty string of at most 128 characters")
         self._server = _RemoteServer(
             (host, port), _RequestHandler, token=_token_bytes(token),
             registry=registry, max_frame_bytes=max_frame_bytes,
             max_concurrent=max_concurrent, request_timeout_s=request_timeout_s,
-            ssl_context=ssl_context,
+            ssl_context=ssl_context, server_id=server_id or secrets.token_hex(16),
+            server_epoch=secrets.token_hex(16),
         )
         self._thread: threading.Thread | None = None
         self._closed = False
+
+    @property
+    def identity(self) -> tuple[str, str]:
+        """Return the server ID and process epoch clients must pin out of band."""
+        return self._server.server_id, self._server.server_epoch
 
     @property
     def address(self) -> tuple[str, int]:
@@ -279,7 +296,8 @@ class RemoteWorkerClient:
 
     def __init__(self, host: str, port: int, *, token: str | bytes,
                  timeout: float = 5.0, max_frame_bytes: int = 1024 * 1024,
-                 ssl_context: ssl.SSLContext | None = None) -> None:
+                 ssl_context: ssl.SSLContext | None = None,
+                 server_identity: tuple[str, str]) -> None:
         if not isinstance(host, str) or not host:
             raise ValueError("host must be a non-empty string")
         if type(port) is not int or not 0 < port < 65536:
@@ -291,6 +309,10 @@ class RemoteWorkerClient:
             raise TypeError("ssl_context must be an SSLContext or None")
         if type(max_frame_bytes) is not int or max_frame_bytes < 1024:
             raise ValueError("max_frame_bytes must be an integer >= 1024")
+        if (not isinstance(server_identity, tuple) or len(server_identity) != 2
+                or any(not isinstance(value, str) or not value for value in server_identity)):
+            raise ValueError("server_identity must be the (server_id, server_epoch) tuple from the server")
+        self.server_id, self.server_epoch = server_identity
         self.host, self.port = host, port
         self.token = _token_bytes(token)
         self.timeout, self.max_frame_bytes = float(timeout), max_frame_bytes
@@ -302,7 +324,8 @@ class RemoteWorkerClient:
         if not isinstance(task, str) or not task:
             raise ValueError("task must be a registered task name")
         payload = {"task_id": task_id, "task": task, "args": list(args), "kwargs": kwargs,
-                   "nonce": secrets.token_hex(16), "issued_at": time.time()}
+                   "nonce": secrets.token_hex(16), "issued_at": time.time(),
+                   "server_id": self.server_id, "server_epoch": self.server_epoch}
         signature = hmac.new(self.token, _canonical(payload), hashlib.sha256).hexdigest()
         request = _canonical({"payload": payload, "signature": signature})
         if len(request) > self.max_frame_bytes:
