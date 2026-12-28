@@ -1,8 +1,8 @@
 # RID v3 — Master Architecture
 
 **Status:** Research and architecture proposal  
-**Target implementation:** RIDPy 3.x  
-**V2 source candidate:** RIDPy 2.0.0 remains separate and unpublished  
+**Target implementation:** RID V3 Core (`rid-v3-core`, import namespace `rid_v3`)  
+**Repository policy:** RID V3 Core is the sole supported Python implementation; the former root implementation has been retired  
 **Branch:** `research/rid-v3-native-ai-architecture`
 
 ## 1. Purpose
@@ -287,7 +287,7 @@ The following are deliberately not frozen:
 - GPU backend timing and interface;
 - transformer variants and tokenizer scope;
 - model serialization format;
-- package/module names and public API stability.
+- advanced submodule compatibility beyond the explicitly frozen top-level API.
 
 Each decision must be supported by requirements, prototypes, tests, and documented trade-offs.
 
