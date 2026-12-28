@@ -78,4 +78,4 @@ jobs:
         working-directory: ${{ runner.temp }}/rid-v2-source
         env:
           PYTHONPATH: ${{ github.workspace }}/packages/ridpy-v2/src
-        run: python -m pytest -q tests
+        run: python -m pytest -q -o "pythonpath=${GITHUB_WORKSPACE}/packages/ridpy-v2/src" tests
