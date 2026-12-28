@@ -1,8 +1,8 @@
-# RID v3 tensor API contract (research package)
+# RID V3 Core stable tensor API contract
 
-**Status:** current research-stage package API; not a stable public API. Distribution: `rid-v3-core==0.1.1`; import namespace: `rid_v3`.
+**Status:** proposed stable top-level API contract for `rid-v3-core==3.0.0`; import namespace: `rid_v3`. The already-published `0.1.1` package remains experimental and is not retroactively covered by this contract.
 
-This document records the behavior implemented by the RID v3 CPU tensor core and its curated `rid_v3` package facade. The separately buildable `rid-v3-core` distribution is research-stage and has no compatibility guarantee across released versions. The prototype namespace remains the source/reference implementation; the installable `rid-v3-core` distribution is the sole supported Python package.
+The names in `rid_v3.__all__` are the complete stable top-level API for 3.0.0. Their call signatures and core semantics are snapshot-tested. Advanced training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental unless explicitly listed in the top-level facade. The prototype namespace remains source/reference material; the installable `rid-v3-core` distribution is the sole supported Python package.
 
 ## 1. Supported imports
 
@@ -53,10 +53,7 @@ engine = TensorEngine(memory_limit_bytes=16 * 1024 * 1024)
 managed = engine.tensor(values, (2, 2), dtype=DType.FLOAT32)
 ```
 
-`Tensor.from_flat(values, shape, *, requires_grad=False, engine=None,
-dtype=DType.FLOAT64)` copies values into new owning storage. `TensorEngine.tensor`
-uses the same construction rules but attaches the tensor to that engine's
-shared managed-memory budget. Input iterables must yield exactly the shape's
+`TensorEngine.tensor(values, shape, *, requires_grad=False, dtype=DType.FLOAT64)` is the stable managed construction path and attaches the tensor to that engine's shared memory budget. `Tensor.from_flat(...)` remains available for unmanaged research use but is outside the stable facade contract. Input iterables must yield exactly the shape's
 element count; too few or too many values are rejected.
 
 A rank-zero shape `()` represents a scalar and contains one element. Shapes
@@ -348,9 +345,10 @@ or accumulated gradients. The decoder accepts legacy RIDT v1 float64 streams.
 Invalid headers, dtypes, shape/payload lengths, non-canonical bool bytes,
 oversized inputs, and trailing bytes are rejected with serialization errors.
 
-## 10. Deliberately unsupported or not yet stable
+## 10. Deliberately unsupported or experimental
 
-- Version `0.1.1` is research-stage only; no stable compatibility guarantee is assigned to this API.
+- The stable compatibility guarantee applies only to the exact names in `rid_v3.__all__` and the signatures captured by `tests/test_stable_api_contract.py`.
+- Advanced submodule APIs, including `nn`, `optim`, training orchestration, distributed workers, serving, governance, multimodal, and CUDA adapter interfaces, remain experimental and may change without 3.x compatibility guarantees.
 - CPU only; no GPU device or native SIMD/vectorized backend is claimed.
 - No in-place tensor mutation, operator overloads, advanced indexing, or
   new-axis indexing.
@@ -360,7 +358,11 @@ oversized inputs, and trailing bytes are rejected with serialization errors.
 - Timing and memory observations are environment-dependent. The CI benchmark
   is not a substitute for measurements on a target developer machine.
 
-Before calling this a stable public API, RID v3 still needs an approved compatibility and deprecation policy, broader API documentation and compatibility tests, and reconciliation with the separately reported local package-bootstrap branch. Cross-version CI evidence does not by itself establish mathematical correctness or stable compatibility. Update this document alongside every approved API change.
+## 11. Compatibility and deprecation policy
+
+The stable 3.0.0 contract begins only when the 3.0.0 distribution is published. Within the 3.x line, names in `rid_v3.__all__`, their parameter names/order/kinds/defaults, documented dtype/shape/error behavior, and serialization guarantees are backward compatible. Additive APIs may be introduced without breaking existing calls. A breaking change requires a new major version. Stable API removals or semantic changes require a deprecation notice in a prior minor release and must be recorded here. Experimental APIs outside the top-level contract are not covered.
+
+Update this document and the signature snapshot alongside every approved stable API change. Cross-version CI evidence does not by itself establish mathematical correctness, scientific validity, or production readiness.
 
 
 ## Trainable parameter-space JVP qualification (Phase 25)
