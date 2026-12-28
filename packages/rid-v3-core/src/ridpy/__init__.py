@@ -93,7 +93,8 @@ def _select(version: str) -> None:
     _selected_version = version
     __version__ = version
     __path__ = module.__path__
-    prefix = module.__name__ + "."
+    implementation = getattr(module, "__ridpy_implementation__", module)
+    prefix = implementation.__name__ + "."
     for loaded_name, loaded_module in tuple(sys.modules.items()):
         if loaded_name.startswith(prefix):
             sys.modules["ridpy." + loaded_name[len(prefix):]] = loaded_module
