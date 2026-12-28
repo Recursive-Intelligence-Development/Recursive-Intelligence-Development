@@ -4,7 +4,7 @@
 **Applies to:** `packages/rid-v3-core` (distribution `rid-v3-core`, import namespace `rid_v3`)  
 **Target:** first stable RID V3 Core release, `3.0.0`  
 **Current release line:** experimental `0.1.1`  
-**Out of scope:** RIDPy V2 (`ridpy==2.0.0`, import namespace `rid`)
+**Repository policy:** RID V3 is the sole supported Python implementation. RIDPy V2 must be absent from active source, packaging, CI, publishing workflows, and user-facing release documentation. Historical public registry records are handled separately and are not evidence of V3 readiness.
 
 This document defines objective, machine-verifiable conditions for declaring RID V3 Core 3.0.0 stable. It does not change the package version, create a tag, publish an artifact, or authorize a release. Historical experimental evidence remains historical and must not be relabelled as 3.0.0 evidence.
 
@@ -13,9 +13,9 @@ This document defines objective, machine-verifiable conditions for declaring RID
 All conditions must pass on one immutable 64-character Git commit SHA that is reachable from protected `main` and is the target of the protected `v3.0.0` tag.
 
 - [ ] Package metadata is exactly `rid-v3-core==3.0.0`; import namespace is `rid_v3`.
-- [ ] Root RIDPy metadata remains exactly `ridpy==2.0.0`; import namespace remains `rid`.
-- [ ] Root V2 manifest, dependency set, console scripts, and publisher are unchanged by the V3 release.
-- [ ] V3 has no mandatory third-party runtime dependencies and imports no V2, NumPy, PyTorch, TensorFlow, JAX, SciPy, or other external numerical/autodiff runtime.
+- [ ] No root `ridpy` distribution metadata, `rid` import package, V2 manifest, V2 console scripts, or V2 PyPI publisher remains in the active repository.
+- [ ] No active source, tests, workflows, package metadata, or user-facing release instructions depend on RIDPy V2. Historical research material must be explicitly classified and must not be presented as an installable implementation.
+- [ ] V3 has no mandatory third-party runtime dependencies and imports no legacy RID package, NumPy, PyTorch, TensorFlow, JAX, SciPy, or other external numerical/autodiff runtime.
 - [ ] Package module inventory, source parity, license inventory, and artifact contents match the release source.
 - [ ] Wheel and sdist metadata, file inventories, and hashes agree; both artifacts install in clean isolated environments.
 
@@ -114,4 +114,4 @@ The release is **not qualified** if any required check is missing, stale, failed
 
 ## Current status
 
-This contract is newly defined. It does not assert that the current experimental package satisfies these conditions. In particular, the current README identifies the package as research-stage and says its API contract is not a stability promise. Until the public API contract, compatibility tests, release evidence, and exact-SHA publisher gate are complete, RID V3 Core must remain experimental at 0.1.1.
+This contract is newly defined. It does not assert that the current experimental package satisfies these conditions. In particular, the current README identifies the package as research-stage and says its API contract is not a stability promise. Until the V3-only repository boundary, stable public API contract, compatibility tests, release evidence, and exact-SHA publisher gate are complete, RID V3 Core must remain experimental at 0.1.1.
