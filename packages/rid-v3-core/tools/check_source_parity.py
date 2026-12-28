@@ -92,8 +92,10 @@ def main() -> None:
     source_commit = manifest.get("source_commit")
     if not isinstance(source_commit, str) or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", source_commit):
         raise SystemExit("source manifest must identify a full Git commit hash")
+    # The provenance commit may be on a pre-squash development branch.
+    # Its object must exist, and the exact source blobs are verified below;
+    # requiring ancestry would reject an equivalent protected-main squash.
     _git("cat-file", "-e", f"{source_commit}^{{commit}}")
-    _git("merge-base", "--is-ancestor", source_commit, "HEAD")
 
     files = manifest.get("files")
     if not isinstance(files, list) or len(files) != len(EXPECTED_MODULES):

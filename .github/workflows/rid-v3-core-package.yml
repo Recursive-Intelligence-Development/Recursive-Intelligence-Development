@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - "rid-v3/core-package-qualification-remote"
+    tags:
+      - "v0.*"
     paths:
       - "packages/rid-v3-core/**"
       - "prototypes/rid_v3/**"
@@ -194,3 +196,34 @@ jobs:
             packages/rid-v3-core/memory-benchmark.json
           if-no-files-found: error
           retention-days: 30
+
+  attest-release-artifacts:
+    name: Attest exact-tag RID v3 release artifacts
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v0.')
+    needs: package-qualification
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out the exact tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Download the Python 3.14 qualification artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: rid-v3-core-package-evidence-py3.14
+          path: evidence
+      - name: Re-audit the exact distributions and SBOM before attestation
+        run: |
+          python packages/rid-v3-core/tools/audit_artifacts.py evidence/dist
+          python packages/rid-v3-core/tools/verify_sbom.py evidence/dist
+      - name: Create signed SLSA build provenance for the distributions and SBOM
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: |
+            evidence/dist/*.whl
+            evidence/dist/*.tar.gz
+            evidence/dist/rid-v3-core.cdx.json
