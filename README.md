@@ -43,9 +43,19 @@ RID v3 is a separate, long-term research and engineering programme. Its goal is 
 - model serialization and data interfaces;
 - structural knowledge, adaptation, evaluation, and recursive-development systems.
 
-The V3 core is designed to avoid mandatory NumPy, PyTorch, TensorFlow, JAX, and external autodiff/neural-network runtimes. The current implementation is an isolated experimental Python package at `packages/rid-v3-core` (distribution `rid-v3-core`, next experimental candidate version `0.1.1`—not yet published; import namespace `rid_v3`). Its CPU TensorEngine is the default execution path.
+The V3 core is designed to avoid mandatory NumPy, PyTorch, TensorFlow, JAX, and external autodiff/neural-network runtimes. The implementation is an isolated experimental Python package at `packages/rid-v3-core` (distribution `rid-v3-core`, published version `0.1.1`; import namespace `rid_v3`). Its CPU TensorEngine is the default execution path.
 
-**RID v3 is not released or production-ready.** The repository now contains substantially more than the initial tensor prototype. Implemented research components include:
+Install the published V3 package separately from RIDPy V2:
+
+```bash
+python -m pip install "rid-v3-core==0.1.1"
+```
+
+```python
+from rid_v3 import TensorEngine
+```
+
+**RID v3 core 0.1.1 is published as an experimental package; the broader RID v3 programme is not complete or production-ready.** The repository now contains substantially more than the initial tensor prototype. Implemented research components include:
 
 - RID-owned CPU tensor storage, operations, memory accounting, reverse-mode autodiff, forward-mode JVP, and an explicitly bounded higher-order derivative subset.
 - Native neural-network modules, parameters, activations, losses, optimizers, and training helpers.
@@ -151,7 +161,7 @@ See the [S1–S6 archive](docs/research/archive/S1_S6_ARCHIVE.md) and the [V2 re
 
 ## Development and verification
 
-The repository includes Python 3.10–3.13 compatibility tests, package/build checks, benchmark and integration tests, optional GNN smoke tests, optional PyTorch backend tests, and Rust/TypeScript kernel checks. Passing these establishes software behavior for the tested configurations; it does not validate the research hypotheses.
+The repository's V2 compatibility workflows cover Python 3.10–3.13; the isolated V3 package qualification covers Python 3.10–3.14. The repository also includes package/build checks, benchmark and integration tests, optional GNN smoke tests, optional PyTorch backend tests, and Rust/TypeScript kernel checks. Passing these establishes software behavior for the tested configurations; it does not validate the research hypotheses.
 
 Useful commands from a development checkout:
 

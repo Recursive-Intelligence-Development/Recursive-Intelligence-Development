@@ -2,9 +2,17 @@
 
 This subproject builds a separately installable experimental Python distribution named rid-v3-core, imported as rid_v3. It is deliberately separate from RIDPy V2 (distribution ridpy, import namespace rid). The root V2 manifest, namespace, optional PyTorch support, and publication workflow are not part of this package.
 
+## Install the published release
+
+RID v3 core 0.1.1 is published on PyPI as an experimental release. Install it with:
+
+```bash
+python -m pip install "rid-v3-core==0.1.1"
+```
+
 ## Install from a repository checkout
 
-This research distribution is not published to PyPI. From the repository root, install it locally with:
+For development against the repository source, install it locally from the repository root with:
 
 ```bash
 python -m pip install ./packages/rid-v3-core
@@ -32,6 +40,10 @@ The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) documents th
 - Native `Parameter`, `Module`, deterministic `Linear`, `ReLU`, `Tanh`, `Sigmoid`, `LeakyReLU`, `GELU`, `Flatten`, `Sequential`, MSE loss, softmax/log-softmax, layer normalization, embedding, sinusoidal positional encoding, seeded dropout, masked/causal multi-head self-attention, transformer encoder, decoder, and cross-attention primitives.
 - Custom VJP/JVP registration with optional differentiable custom VJPs, atomic SGD/Adam updates, and an explicit single-batch training helper.
 - Portable tensor serialization and engine-managed logical memory accounting.
+- Deterministic data loading, seeded batching, schedulers, gradient clipping, micro-batch accumulation, training checkpoints, evaluation, early stopping, and epoch-boundary resume.
+- Model export/import, architecture fingerprints, integrity-checked inference bundles, and bounded in-process inference serving with model-version snapshots, batching, deadlines, and reliability/SLO metrics.
+- Distributed execution foundations: worker scheduling, local process workers, process-backed synchronous training, authenticated JSON-RPC worker transport, and checkpoint-based recovery.
+- Candidate promotion/governance ledgers and multimodal tensor batching with masks and mean-fusion foundations (not modality encoders).
 
 This is a research-stage core, not a complete RID V3 AI runtime or a stable public API. Transformer blocks are native CPU reference implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels, distributed execution, or accelerator support. Higher-order autodiff, Adam, and no-grad inference are implemented research APIs, not production guarantees. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
 
@@ -54,6 +66,12 @@ print(available_backends())  # ('reference',)
 with use_backend("reference"):
     ...
 ```
+
+
+
+## Distributed, serving, and multimodal boundaries
+
+The distributed modules are engineering foundations, not a production cluster scheduler. Local process workers use Python multiprocessing and are not a security sandbox. The remote worker transport uses an explicit task allowlist, bounded JSON frames, HMAC authentication, timestamps, and replay protection. HMAC does not encrypt traffic: configure TLS or keep the endpoint on a trusted network. The serving runtime is in-process and transport-neutral; it does not expose a network listener or provide network authentication. Multimodal support currently provides typed modality containers, padded batches, masks, and simple fusion foundations; tokenizers, image/audio/video codecs, pretrained encoders, and full cross-modal attention are not included.
 
 ## Optional native CPU kernels
 
@@ -104,7 +122,7 @@ CI builds wheel and sdist on Python 3.10–3.14, installs both artifacts into cl
 
 Engine accounting measures logical RID-owned payload reservations. It does not measure process RSS, Python object/graph overhead, allocator capacity or metadata, or interpreter memory. The no-engine construction path is not covered by engine budgets. These limitations must remain explicit in any release documentation.
 
-No publishing workflow or release credentials are configured by this subproject.
+The experimental package is published through the repository's protected, manually dispatched GitHub Actions workflow using PyPI Trusted Publishing. That publisher is isolated to rid-v3-core; the root RIDPy V2 publisher remains separate.
 
 ## Experimental extension APIs
 

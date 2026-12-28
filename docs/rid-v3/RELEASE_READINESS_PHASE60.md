@@ -1,5 +1,8 @@
 # RID v3 release-readiness evidence ledger
 
+**Historical evidence ledger:** This record concerns the original 0.1.0 experimental prerelease qualification. Its statement that it is not approval to publish applies to that historical assessment; rid-v3-core==0.1.1 was later separately qualified and published. It remains an experimental, non-production package.
+
+
 **Assessment: CPU-only experimental prerelease qualification passed on exact head `d64c56182f1eb6eaa987a9a44f94176a689feff323209b41e19cfa127d951f74`.** This ledger distinguishes a CPU-only experimental prerelease from any CUDA hardware claim. It is not approval to merge, publish, or make a stable-release claim.
 
 ## Scope and isolation

@@ -1,5 +1,8 @@
 # RID v3 Core — Release Readiness Review
 
+**Historical record:** This review documents the 0.1.0 package-readiness assessment and its then-open release gates. It is retained as historical evidence and is superseded for current publication status by the 0.1.1 exact-tag qualification and protected PyPI publisher records. The 0.1.1 publication does not imply a stable API or production readiness.
+
+
 **Review status:** engineering evidence review complete; local-bootstrap reconciliation and maintainer release decision remain open.  
 **Package:** `rid-v3-core==0.1.0` (`rid_v3`)  
 **Review branch:** `rid-v3/core-package-qualification-remote`  

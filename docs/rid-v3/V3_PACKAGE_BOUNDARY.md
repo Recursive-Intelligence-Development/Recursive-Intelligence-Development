@@ -1,5 +1,8 @@
 # RID v3 Package Boundary and V2 Dependency Audit
 
+**Historical baseline:** This document records the initial 0.1.0 package-boundary/bootstrap audit. Its initial-version and not-yet-published statements are historical, not the current release status. The current published experimental package is rid-v3-core==0.1.1; the V2/V3 isolation boundary remains in force.
+
+
 **Status:** V3 core package bootstrap and automated qualification implemented on a dedicated branch; repository-wide V2 transitive audit remains preliminary.  
 **Audited package branch:** `rid-v3/core-package-qualification-remote`  
 **Prototype baseline:** `8f02bbf34eec2aacf1374f616431dff061cd266d266880bf803a8ca9280c592b`  
