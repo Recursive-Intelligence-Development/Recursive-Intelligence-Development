@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability reporting
+    url: https://github.com/abeezfaulad/Recursive-Intelligence-Development/security/advisories/new
+    about: Privately report a suspected security vulnerability. Do not disclose it in a public issue.
+  - name: Contribution guidelines
+    url: https://github.com/abeezfaulad/Recursive-Intelligence-Development/blob/main/CONTRIBUTING.md
+    about: Read the setup, testing, and pull request guidelines before contributing.
