@@ -99,7 +99,7 @@ The following repository-level checks were performed after the Phase 62 qualific
 - Verified the active `refs/tags/v*` ruleset blocks tag updates and deletion and has no bypass actors.
 - PR #338 currently targets the staging branch `rid-v3/recoverable-process-tasks-phase44a`, while the active branch ruleset applies only to `~DEFAULT_BRANCH`. Therefore the default-branch protection does not govern merging PR #338 into its current base. Any eventual promotion to `main` must occur through the protected default-branch path and satisfy its applicable checks.
 - The connected GitHub integration cannot read the branch-protection endpoint or the code-scanning/Dependabot alert inventories. No claim of zero alerts or independently verified branch-protection settings is made. The ruleset records above were read directly from the repository rulesets API.
-- The root `release.yml` and `pypi-publish.yml` workflows explicitly validate/publish RIDPy V2 `2.0.0`; they are not V3 publishing workflows. V3 remains unpublished at `0.1.0`, and no V3 publish action was invoked.
+- At the time of this historical record, the root Python publisher targeted the former package and V3 remained unpublished at `0.1.0`. The current repository has since removed that root package and uses the protected V3 stable publisher.
 
 **Governance status:** improved but not fully closed. CodeQL must complete successfully and its findings must be triaged; alert inventories need an authorized read; the final promotion path must use protected `main`. These are explicit release-governance gates, not CPU/CUDA hardware requirements.
 
@@ -123,7 +123,7 @@ This closes the workflow-execution gate for CodeQL setup and exact-head CPU/pack
 The release-tree contract audit was strengthened to require:
 - a pull-request-capable Python CodeQL workflow with `security-events: write` and SHA-pinned init/analyze actions;
 - a dedicated Dependabot pip target for `packages/rid-v3-core/tools`;
-- an explicit check that the root RIDPy V2 PyPI publication workflow remains V2-only.
+- an explicit check that the former root Python publisher remains isolated from the V3 release path.
 
 All required workflows passed on this exact head:
 
