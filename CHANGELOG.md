@@ -1,8 +1,24 @@
 # Changelog
 
+## RID v3 Core 0.1.1 — experimental PyPI release (2026-12-28)
+
+- Published the isolated rid-v3-core==0.1.1 distribution (rid_v3 import namespace) through the protected manual GitHub Actions publisher and PyPI Trusted Publishing.
+- Exact-tag qualification passed on Python 3.10, 3.11, 3.12, 3.13, and 3.14. The release workflow verified all five qualification evidence bundles, artifact inventories, checksums, SBOM, license inventory, and signed build provenance before publication.
+- Published a CPython 3.14 manylinux wheel and a source distribution. Python 3.10–3.13 users install from the source distribution and build the optional native extension locally when a compiler is available; the pure-Python implementation remains the fallback.
+- The package includes RID-owned CPU tensor operations, reverse/forward autodiff and a bounded higher-order subset, native neural-network and transformer reference components, optimizers and training orchestration, model/checkpoint lifecycle tools, in-process serving, distributed execution foundations, candidate governance, and multimodal batching/fusion foundations.
+- This remains an experimental research package, not a complete or production-ready AI framework. CUDA kernels are not wired into general TensorEngine dispatch; serving has no network listener; distributed execution is not a production cluster; higher-order autodiff and multimodal functionality are explicitly bounded.
+
+Install:
+
+```bash
+python -m pip install "rid-v3-core==0.1.1"
+```
+
+RIDPy V2 remains separate. The ridpy==2.0.0 GitHub tag/release exists, but the V2 package is not published to PyPI.
+
 ## RIDPy 2.0.0 — release notes (unpublished; 2026-12-13)
 
-These notes describe the current RIDPy V2 software release candidate. Package, import, and citation metadata are aligned at 2.0.0, but no stable v2.0.0 tag, GitHub Release, or PyPI upload exists yet. RID remains an experimental research framework; software packaging does not imply scientific validation.
+These notes describe the current RIDPy V2 software release candidate. Package, import, and citation metadata are aligned at 2.0.0, A v2.0.0 Git tag and GitHub Release exist, but ridpy==2.0.0 has not been uploaded to PyPI. RID remains an experimental research framework; software packaging does not imply scientific validation.
 
 ### Included software
 
