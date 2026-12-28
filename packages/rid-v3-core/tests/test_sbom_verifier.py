@@ -8,7 +8,7 @@ import tarfile
 import zipfile
 from pathlib import Path
 
-ROOT_REF = "pkg:pypi/ridpy@0.1.1"
+ROOT_REF = "pkg:pypi/ridpy@3.0.0"
 TOOL = Path(__file__).parents[1] / "tools" / "verify_sbom.py"
 
 
@@ -16,7 +16,7 @@ def _digest(data: bytes) -> dict:
     return {"alg": "SHA-256", "content": hashlib.sha256(data).hexdigest()}
 
 
-def _fixture(tmp_path: Path, version: str = "0.1.1") -> tuple[Path, dict]:
+def _fixture(tmp_path: Path, version: str = "3.0.0") -> tuple[Path, dict]:
     dist = tmp_path / "dist"
     dist.mkdir()
     wheel = dist / f"ridpy-{version}-py3-none-any.whl"
@@ -107,7 +107,7 @@ def test_sbom_verifier_rejects_runtime_dependency_edges(tmp_path):
 
 def test_sbom_verifier_rejects_inconsistent_root_component_identity(tmp_path):
     dist, bom = _fixture(tmp_path)
-    bom["metadata"]["component"]["purl"] = "pkg:pypi/other@0.1.1"
+    bom["metadata"]["component"]["purl"] = "pkg:pypi/other@3.0.0"
     (dist / "ridpy.cdx.json").write_text(json.dumps(bom), encoding="utf-8")
     result = _run(dist)
     assert result.returncode != 0
@@ -130,7 +130,7 @@ def test_sbom_verifier_rejects_wheel_member_inventory_gap(tmp_path):
         if not any(
             isinstance(prop, dict)
             and prop.get("name") == "rid:artifact-member"
-            and prop.get("value") == "ridpy-0.1.1-py3-none-any.whl"
+            and prop.get("value") == "ridpy-3.0.0-py3-none-any.whl"
             for prop in item.get("properties", [])
         )
     ]
@@ -142,7 +142,7 @@ def test_sbom_verifier_rejects_wheel_member_inventory_gap(tmp_path):
 
 def test_sbom_verifier_rejects_artifact_byte_tampering(tmp_path):
     dist, bom = _fixture(tmp_path)
-    wheel = dist / "ridpy-0.1.1-py3-none-any.whl"
+    wheel = dist / "ridpy-3.0.0-py3-none-any.whl"
     wheel.write_bytes(wheel.read_bytes() + b"tampered")
     (dist / "ridpy.cdx.json").write_text(json.dumps(bom), encoding="utf-8")
     result = _run(dist)
@@ -189,11 +189,11 @@ def test_sbom_verifier_rejects_duplicate_wheel_zip_member_names(tmp_path):
     import io
 
     dist, bom = _fixture(tmp_path)
-    wheel = dist / "ridpy-0.1.1-py3-none-any.whl"
+    wheel = dist / "ridpy-3.0.0-py3-none-any.whl"
     with zipfile.ZipFile(wheel, "w") as archive:
         archive.writestr("rid_v3/__init__.py", b'"""test package"""\n')
         archive.writestr("rid_v3/__init__.py", b"tampered duplicate\n")
-        archive.writestr("ridpy-0.1.1.dist-info/METADATA", "Name: ridpy\nVersion: 0.1.1\n")
+        archive.writestr("ridpy-3.0.0.dist-info/METADATA", "Name: ridpy\nVersion: 3.0.0\n")
     wheel_component = next(
         item for item in bom["components"]
         if any(
@@ -217,7 +217,7 @@ def test_sbom_verifier_rejects_member_records_for_unknown_artifacts(tmp_path):
         "hashes": [_digest(b"untracked")],
         "properties": [{
             "name": "rid:artifact-member",
-            "value": "ridpy-0.1.1.tar.gz",
+            "value": "ridpy-3.0.0.tar.gz",
         }],
     })
     (dist / "ridpy.cdx.json").write_text(json.dumps(bom), encoding="utf-8")
@@ -253,6 +253,6 @@ def test_sbom_verifier_rejects_malformed_metadata_properties(tmp_path):
 
 
 def test_sbom_verifier_accepts_future_rid_v3_major_version(tmp_path):
-    dist, _ = _fixture(tmp_path, version="3.0.0")
+    dist, _ = _fixture(tmp_path, version="3.0.1")
     result = _run(dist)
     assert result.returncode == 0, result.stderr
