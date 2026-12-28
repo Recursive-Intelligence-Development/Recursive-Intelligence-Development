@@ -106,8 +106,8 @@ def _select(version: str) -> None:
 def use(version: str) -> None:
     """Select an exact installed RIDPy version before using its public API."""
     global _locked
-    if not isinstance(version, str) or not version.strip():
-        raise ValueError("version must be a non-empty exact version string")
+    if _stable_key(version) is None:
+        raise ValueError("version must be an exact stable numeric version such as 3.0.0")
     if _locked:
         raise VersionSelectionLockedError(
             "RIDPy version selection is locked after its API or a submodule has been used."
