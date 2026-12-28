@@ -46,7 +46,7 @@ jobs:
         run: python -m pytest -q tests/rid_v3 tests/test_rid_v3_batched_matmul_conformance.py
 
       - name: Run the complete retained V3 qualification suite
-        run: python -m pytest -q packages/rid-v3-core/tests tests/rid_v3 tests/test_rid_v3_*.py
+        run: PYTHONPATH=packages/rid-v3-core/src python -m pytest -q packages/rid-v3-core/tests tests/rid_v3 tests/test_rid_v3_*.py
 
       - name: Run reproducible storage comparison
         run: >-
