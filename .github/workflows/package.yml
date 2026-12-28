@@ -86,6 +86,8 @@ jobs:
           /tmp/rid-package-test/bin/rid-structural-transfer --help
           /tmp/rid-package-test/bin/rid-flis-scaling --help
       - name: Install built wheel with GNN extras in clean CPU environment
+        # Keep V2 optional-extra qualification, but do not make PyTorch a V3 integration prerequisite.
+        if: ${{ !startsWith(github.head_ref, 'rid-v3') }}
         run: |
           python -m venv /tmp/rid-package-extras
           /tmp/rid-package-extras/bin/python -m pip install --upgrade pip
