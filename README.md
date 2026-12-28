@@ -6,12 +6,12 @@ RID is a research and engineering programme for structural knowledge evolution, 
 
 ## RID V3 Core
 
-The sole supported Python implementation is **RID V3 Core**, distributed as `rid-v3-core` and imported as `rid_v3`. It is an independently engineered, RID-owned CPU tensor, autodiff, neural-network, transformer, training, inference, serialization, and distributed-execution research core.
+The sole supported Python implementation is **RID V3 Core**, distributed as `ridpy` and imported as `rid_v3`. It is an independently engineered, RID-owned CPU tensor, autodiff, neural-network, transformer, training, inference, serialization, and distributed-execution research core.
 
 The latest published package is experimental `0.1.1`:
 
 ```bash
-python -m pip install "rid-v3-core==0.1.1"
+python -m pip install "ridpy==3.0.0"
 ```
 
 ```python
