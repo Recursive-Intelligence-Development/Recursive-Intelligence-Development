@@ -6,19 +6,19 @@ RID is a research and engineering programme exploring structural knowledge evolu
 
 ## RID V3 Core
 
-**RID V3 Core is the sole supported Python implementation of RID.** Its distribution name is `ridpy`; its Python import namespace is `rid_v3`.
+**RID V3 Core is the sole supported Python implementation of RID.** Both its distribution name and public Python import namespace are `ridpy`.
 
 | Item | Status |
 |---|---|
 | Current implementation | RID V3 Core |
 | Distribution / install name | `ridpy` |
-| Python import | `rid_v3` |
+| Python import | `ridpy` |
 | Target stable release | `3.0.0` |
 | Release status | Qualification candidate; **not yet published** |
 | Supported Python qualification matrix | 3.10–3.14 |
 | Required numerical/autodiff runtime | None (standard-library core) |
 
-The historical `rid-v3-core==0.1.1` distribution was an experimental V3 package under an earlier distribution name. Historical `ridpy` 1.x releases belong to the retired implementation and do not provide the `rid_v3` namespace. These histories do not represent the current V3 release.
+The historical `rid-v3-core==0.1.1` distribution was an experimental V3 package under an earlier distribution name. Historical `ridpy` 1.x releases belong to the retired implementation; the 3.x line provides the RID V3 implementation under the `ridpy` namespace. These histories do not represent the current V3 release.
 
 ### Installation
 
@@ -45,16 +45,16 @@ python -m pip install ./packages/rid-v3-core
 Minimal example:
 
 ```python
-from rid_v3 import DType, TensorEngine, add, sum
+import ridpy
 
-engine = TensorEngine(memory_limit_bytes=1024 * 1024)
+engine = ridpy.TensorEngine(memory_limit_bytes=1024 * 1024)
 x = engine.tensor(
     [1.0, 2.0],
     (2,),
-    dtype=DType.FLOAT64,
+    dtype=ridpy.DType.FLOAT64,
     requires_grad=True,
 )
-sum(add(x, x)).backward()
+ridpy.sum(ridpy.add(x, x)).backward()
 print(x.grad.to_flat_list())
 ```
 
