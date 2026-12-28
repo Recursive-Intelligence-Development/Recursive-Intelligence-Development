@@ -41,4 +41,7 @@ jobs:
       - name: Analyze and upload security results
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
+          # GitHub CodeQL default setup is enabled for this repository and owns SARIF upload.
+          # Keep this pinned advanced workflow as an independent analysis gate without a conflicting upload.
+          upload: never
           category: "/language:python"
