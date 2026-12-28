@@ -24,7 +24,7 @@ jobs:
     # RID v3 qualification is backend-independent; keep this optional PyTorch GNN
     # smoke suite for V2/research PRs, but do not make it a V3 release prerequisite.
     # On push events github.head_ref is empty; explicitly skip main pushes so this optional research lab cannot fail release CI.
-    if: ${{ github.ref != 'refs/heads/main' && !startsWith(github.head_ref, 'rid-v3') }}
+    if: ${{ github.ref != 'refs/heads/main' && !contains(github.head_ref, 'rid-v3') }}
     runs-on: ubuntu-latest
     steps:
       - name: Configure Git SHA-256 object format
