@@ -21,7 +21,7 @@ classifiers = [
 ]
 
 [project.entry-points."ridpy.versions"]
-"3.0.0" = "rid_v3"
+"3.0.0" = "ridpy_v3_provider"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
