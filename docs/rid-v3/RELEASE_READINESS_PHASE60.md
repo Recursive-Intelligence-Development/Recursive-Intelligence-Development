@@ -8,7 +8,7 @@
 ## Scope and isolation
 
 - Target package: `packages/rid-v3-core`, import namespace `rid_v3`, experimental version `0.1.0`.
-- RIDPy v2.0.0 root packaging, manifests, required dependencies, and release workflow remain out of scope and must remain unchanged.
+- The historical root package and its publisher are not part of the current V3-only repository; this old qualification predates their removal.
 - No mandatory PyTorch, TensorFlow, NumPy, CuPy, JAX, or external autodiff runtime.
 - CPU TensorEngine remains the default execution path.
 - No merge, tag, publish, or release is authorized by this evidence document.
@@ -33,7 +33,7 @@
 6. Streaming recovery must reject source/shard/config drift and must require immutable source identity for durable distributed replay.
 7. Transformer and neural-network additions must pass numerical, shape, gradient and invalid-input tests across the supported Python matrix.
 8. CPU-only experimental prerelease qualification does not require CUDA hardware. The CUDA adapter must remain explicitly experimental/unqualified, must not be advertised as supported GPU acceleration, and must not be used as release evidence. Any future CUDA support claim requires actual compatible NVIDIA hardware tests, device lifecycle/race tests, numerical parity, and performance evidence.
-9. Confirm root RIDPy v2.0.0 packaging and mandatory dependency set are unchanged.
+9. Confirm the V3-only repository boundary audit passes and no legacy root package or publisher remains.
 10. Produce a final evidence bundle with commit SHAs, workflow run IDs, per-version outcomes, artifact hashes, dependency/SBOM reports, and known limitations.
 
 ## Explicit remaining limitations
@@ -72,7 +72,7 @@ The Phase 60 branch is the cumulative integration head. Its integrated workflows
 - Storage/integration workflow `51990581918`: completed successfully, all 58 workflow steps passed, including full repository tests, storage comparison, process and remote worker tests, streaming, serving, memory, training, model lifecycle, release-readiness and release-governance checks, and benchmark artifact uploads.
 - The new process-training failure-drain and bounded-timeout/replay regressions passed in the package matrix.
 - The audited build/test requirements had no known vulnerabilities. Package evidence artifacts were uploaded for Python 3.10–3.14.
-- PR #338 changes no root `pyproject.toml`, `MANIFEST.in`, or V2 publication workflow; the V2 package boundary remains intact.
+- PR #338 was qualified before the V3-only repository transition. Its CI evidence is historical and does not replace exact-head qualification after the cleanup.
 - CUDA hardware is not a blocker for this CPU-only experimental prerelease. CUDA remains unqualified and excluded from supported release claims until real hardware validation.
 
 ## Phase 62 exact-head requalification addendum
