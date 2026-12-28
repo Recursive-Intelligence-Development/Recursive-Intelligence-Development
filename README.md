@@ -111,14 +111,9 @@ The release qualification workflow targets Python 3.10–3.14 and checks package
 - [CUDA adapter limitations](docs/rid-v3/CUDA_BACKEND.md)
 - [Changelog](CHANGELOG.md)
 
-## Community and contributing
+## Security and governance
 
-Contributions are welcome. Please read the [contributing guidelines](CONTRIBUTING.md), follow the [Code of Conduct](CODE_OF_CONDUCT.md), and use the appropriate issue template.
-
-- [Support and questions](SUPPORT.md)
-- [Project governance](GOVERNANCE.md)
-- [Security policy](SECURITY.md)
-
+For vulnerability reporting and security boundaries, see the [security policy](SECURITY.md). Project governance is documented in [GOVERNANCE.md](GOVERNANCE.md).
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
