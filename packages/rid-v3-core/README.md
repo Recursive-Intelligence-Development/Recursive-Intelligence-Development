@@ -27,7 +27,7 @@ import ridpy
 
 engine = ridpy.TensorEngine(memory_limit_bytes=1024 * 1024)
 x = engine.tensor([1.0, 2.0], (2,), dtype=ridpy.DType.FLOAT64, requires_grad=True)
-loss = sum(add(x, x))
+loss = ridpy.sum(ridpy.add(x, x))
 loss.backward()
 print(x.grad.to_flat_list())
 ```
