@@ -202,6 +202,7 @@ def test_request_frame_has_one_total_read_deadline():
     try:
         # Drip bytes faster than the per-operation timeout. The total frame
         # deadline must still expire and release the only worker slot.
+        connection.sendall(b"\\x00\\x00\\x00\\x64")
         for _ in range(8):
             try:
                 connection.sendall(b"\\x00")
