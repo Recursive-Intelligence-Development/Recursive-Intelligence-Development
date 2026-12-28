@@ -1,0 +1,35 @@
+name: Feature request
+description: Propose an improvement to RID or RIDPy.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please describe the problem before proposing an implementation. Search existing issues and documentation first."
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What limitation or user need would this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Describe the expected behaviour without assuming a particular implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: textarea
+    id: scope
+    attributes:
+      label: Compatibility, dependencies, and limitations
+      description: Mention API compatibility, runtime dependencies, performance, or research implications.
+    validations:
+      required: false
