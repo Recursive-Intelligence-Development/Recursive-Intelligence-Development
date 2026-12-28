@@ -16,19 +16,19 @@ def _digest(data: bytes) -> dict:
     return {"alg": "SHA-256", "content": hashlib.sha256(data).hexdigest()}
 
 
-def _fixture(tmp_path: Path) -> tuple[Path, dict]:
+def _fixture(tmp_path: Path, version: str = "0.1.1") -> tuple[Path, dict]:
     dist = tmp_path / "dist"
     dist.mkdir()
-    wheel = dist / "rid_v3_core-0.1.1-py3-none-any.whl"
+    wheel = dist / f"rid_v3_core-{version}-py3-none-any.whl"
     member = b'"""test package"""\n'
     with zipfile.ZipFile(wheel, "w") as archive:
         archive.writestr("rid_v3/__init__.py", member)
-        archive.writestr("rid_v3_core-0.1.1.dist-info/METADATA", "Name: rid-v3-core\nVersion: 0.1.1\n")
-    sdist = dist / "rid_v3_core-0.1.1.tar.gz"
+        archive.writestr(f"rid_v3_core-{version}.dist-info/METADATA", f"Name: rid-v3-core\nVersion: {version}\n")
+    sdist = dist / f"rid_v3_core-{version}.tar.gz"
     with tarfile.open(sdist, "w:gz") as archive:
         import io
         data = b"sdist fixture"
-        info = tarfile.TarInfo("rid-v3-core-0.1.1/PKG-INFO")
+        info = tarfile.TarInfo(f"rid-v3-core-{version}/PKG-INFO")
         info.size = len(data)
         archive.addfile(info, io.BytesIO(data))
 
@@ -51,14 +51,14 @@ def _fixture(tmp_path: Path) -> tuple[Path, dict]:
         "specVersion": "1.5",
         "version": 1,
         "metadata": {
-            "component": {"type": "library", "name": "rid-v3-core", "version": "0.1.1", "purl": ROOT_REF, "bom-ref": ROOT_REF},
+            "component": {"type": "library", "name": "rid-v3-core", "version": version, "purl": f"pkg:pypi/rid-v3-core@{version}", "bom-ref": f"pkg:pypi/rid-v3-core@{version}"},
             "properties": [
                 {"name": "rid:runtime-dependencies", "value": "none"},
                 {"name": "rid:optional-dependencies", "value": "none"},
             ],
         },
         "components": artifacts,
-        "dependencies": [{"ref": ROOT_REF, "dependsOn": []}],
+        "dependencies": [{"ref": f"pkg:pypi/rid-v3-core@{version}", "dependsOn": []}],
     }
     (dist / "rid-v3-core.cdx.json").write_text(json.dumps(bom), encoding="utf-8")
     return dist, bom
@@ -250,3 +250,9 @@ def test_sbom_verifier_rejects_malformed_metadata_properties(tmp_path):
     result = _run(dist)
     assert result.returncode != 0
     assert "metadata properties must be well-formed objects" in result.stderr
+
+
+def test_sbom_verifier_accepts_future_rid_v3_major_version(tmp_path):
+    dist, _ = _fixture(tmp_path, version="3.0.0")
+    result = _run(dist)
+    assert result.returncode == 0, result.stderr
