@@ -2,7 +2,7 @@
 
 **Status:** proposed stable top-level API contract for `rid-v3-core==3.0.0`; import namespace: `rid_v3`. The already-published `0.1.1` package remains experimental and is not retroactively covered by this contract.
 
-The names in `rid_v3.__all__` are the complete stable top-level API for 3.0.0. Their call signatures and core semantics are snapshot-tested. Advanced training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental unless explicitly listed in the top-level facade. The prototype namespace remains source/reference material; the installable `rid-v3-core` distribution is the sole supported Python package.
+The names in `rid_v3.__all__` are the complete stable top-level API for 3.0.0. Their parameter names, order, defaults, keyword-only markers, and core semantics are snapshot-tested. Advanced training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental unless explicitly listed in the top-level facade. The prototype namespace remains source/reference material; the installable `rid-v3-core` distribution is the sole supported Python package.
 
 ## 1. Supported imports
 
