@@ -120,3 +120,27 @@ def test_model_architecture_is_rejected_before_large_linear_allocation():
         )
     after = engine.memory_snapshot()
     assert after["total"] == before["total"] == 0
+
+
+def test_model_artifact_hmac_prevents_recomputed_sha256_forgery():
+    key = b"rid-v3-model-integrity-key-32-bytes-minimum"
+    engine = TensorEngine(32 * 1024 * 1024)
+    metadata = ModelMetadata("authenticated", "1.0.0")
+    artifact = export_model(make_model(engine), metadata, integrity_key=key)
+    restored, restored_metadata = load_model(
+        artifact, TensorEngine(32 * 1024 * 1024), integrity_key=key,
+    )
+    assert restored_metadata == metadata
+    assert len(restored.parameters()) == 2
+    with pytest.raises(ModelFormatError, match="integrity key presence"):
+        load_model(artifact, TensorEngine(32 * 1024 * 1024))
+
+    envelope = json.loads(artifact)
+    envelope["payload"]["metadata"]["name"] = "forged"
+    envelope["sha256"] = hashlib.sha256(json.dumps(
+        envelope["payload"], sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False, allow_nan=False,
+    ).encode()).hexdigest()
+    forged = json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode()
+    with pytest.raises(ModelFormatError, match="HMAC authentication"):
+        load_model(forged, TensorEngine(32 * 1024 * 1024), integrity_key=key)
