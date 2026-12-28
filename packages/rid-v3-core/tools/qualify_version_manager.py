@@ -13,8 +13,6 @@ def main() -> None:
     run("""
 import ridpy
 assert ridpy.__version__ == "3.0.0", ridpy.__version__
-from ridpy import Tensor, TensorEngine
-assert Tensor is not None and TensorEngine is not None
 try:
     ridpy.use("9.9.9")
 except ridpy.VersionNotInstalledError:
@@ -22,6 +20,8 @@ except ridpy.VersionNotInstalledError:
 else:
     raise AssertionError("missing version did not fail")
 assert ridpy.__version__ == "3.0.0"
+from ridpy import Tensor, TensorEngine
+assert Tensor is not None and TensorEngine is not None
 """)
 
     run("""
