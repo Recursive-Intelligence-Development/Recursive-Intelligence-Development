@@ -63,6 +63,7 @@ Release qualification runs on Python 3.10–3.14 and verifies clean wheel/source
 - [Tensor semantics](docs/rid-v3/TENSOR_SEMANTICS.md)
 - [Tensor API contract](docs/rid-v3/TENSOR_API_CONTRACT.md)
 - [Stable 3.0.0 qualification contract](docs/rid-v3/STABLE_3_0_0_RELEASE_QUALIFICATION.md)
+- [V3 semantic versioning policy](docs/rid-v3/VERSIONING.md)
 - [Threat model](docs/rid-v3/THREAT_MODEL.md)
 - [CUDA adapter limitations](docs/rid-v3/CUDA_BACKEND.md)
 
