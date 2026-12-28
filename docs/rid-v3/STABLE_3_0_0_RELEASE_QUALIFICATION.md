@@ -12,7 +12,7 @@ This document defines objective, machine-verifiable conditions for declaring RID
 
 All conditions must pass on one immutable 64-character Git commit SHA that is reachable from protected `main` and is the target of the protected `v3.0.0` tag.
 
-- [ ] Package metadata is exactly `rid-v3-core==3.0.0`; import namespace is `rid_v3`.
+- [ ] Package metadata is exactly `ridpy==3.0.0`; import namespace is `rid_v3`.
 - [ ] No root `ridpy` distribution metadata, `rid` import package, V2 manifest, V2 console scripts, or V2 PyPI publisher remains in the active repository.
 - [ ] No active source, tests, workflows, package metadata, or user-facing release instructions depend on RIDPy V2. Historical research material must be explicitly classified and must not be presented as an installable implementation.
 - [ ] V3 has no mandatory third-party runtime dependencies and imports no legacy RID package, NumPy, PyTorch, TensorFlow, JAX, SciPy, or other external numerical/autodiff runtime.
