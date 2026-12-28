@@ -2,7 +2,7 @@
 
 ## Identity
 
-RID V3 is the third major generation of the RID architecture. Its sole supported Python distribution is `ridpy`, imported through the `rid_v3` namespace. The former root Python implementation and its package identity are retired from the active repository.
+RID V3 is the third major generation of the RID architecture. RIDPy exposes the public `ridpy` import namespace through a version dispatcher. The `ridpy` distribution supplies the V3 provider (implementation namespace `rid_v3`); the separately named `ridpy-v2` distribution supplies the preserved V2 provider. The former root Python implementation is maintained only through that isolated V2 compatibility package.
 
 ## Stable version line
 
@@ -17,7 +17,7 @@ The major component communicates the RID generation. The minor component communi
 
 ## Historical experimental releases
 
-The published `0.1.0` and `0.1.1` artifacts remain historical experimental releases. They are not aliases for `3.0.0`, and their version metadata must not be rewritten. The active repository, source package, and publisher now target the V3-only `3.x.y` release line.
+The published `0.1.0` and `0.1.1` artifacts remain historical experimental releases. They are not aliases for `3.0.0`, and their version metadata must not be rewritten. The active stable release target is the V3 `3.x.y` line. The V2 `2.0.0` compatibility provider remains separately installable and is not part of the V3 3.x release line.
 
 Historical PyPI artifacts are separate from repository cleanup. PyPI yanking is a non-destructive alternative and currently applies to whole releases; deletion is permanent, irreversible, and can break downstream pinned installs. GitHub repository changes do not delete, yank, or otherwise alter PyPI releases. No PyPI action is performed by this release-preparation PR. See the [PyPI yanking policy](https://docs.pypi.org/project-management/yanking/) and [PyPI deletion guidance](https://docs.pypi.org/project-management/troubleshooting/).
 
@@ -25,7 +25,7 @@ Historical PyPI artifacts are separate from repository cleanup. PyPI yanking is 
 
 The `3.0.0` release must be created only after the project has completed and verified the stable-release qualification contract. At minimum, release preparation must:
 
-1. Verify the active repository contains only the supported V3 Python implementation and its explicitly retained V3 source-reference material.
+1. Verify the V3 provider, public version dispatcher, and separately packaged V2 compatibility provider retain their documented package boundaries.
 2. Define and freeze the supported top-level public API and compatibility contract.
 3. Document advanced experimental APIs and all known implementation/security/performance exclusions.
 4. Pass the supported Python 3.10–3.14 qualification matrix and the full V3 prototype/storage integration tests.
@@ -43,4 +43,4 @@ The Git tag and GitHub Release for the first stable RID V3 Core release will be 
 python -m pip install "ridpy==3.0.0"
 ```
 
-The protected publisher accepts only stable `v3.x.y` tags. No tag, GitHub Release, or PyPI publication is created as part of release preparation without explicit authorization.
+The protected publisher accepts only stable `v3.x.y` tags. The version dispatcher selects the newest installed stable provider by default; users may select an exact installed provider with `ridpy.use("2.0.0")` before accessing the API. No tag, GitHub Release, or PyPI publication is created as part of release preparation without explicit authorization.
