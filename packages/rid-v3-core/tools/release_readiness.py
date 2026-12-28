@@ -38,7 +38,7 @@ def audit_release_tree(root: Path) -> dict:
 
     checks = {
         "v3_distribution_name": _field(package_project, "name") == "rid-v3-core",
-        "v3_version_policy": bool(re.fullmatch(r"(?:0\.1\.1|3\.\d+\.\d+)", _field(package_project, "version"))),
+        "v3_version_policy": bool(re.fullmatch(r"3\.\d+\.\d+", _field(package_project, "version"))),
         "v3_python_floor": _field(package_project, "requires-python") == ">=3.10",
         "v3_has_no_mandatory_runtime_dependencies": not re.search(r"(?m)^dependencies\s*=", package_project),
         "legacy_root_python_manifest_absent": not (root / "pyproject.toml").exists(),
@@ -57,7 +57,7 @@ def audit_release_tree(root: Path) -> dict:
             for path in (root / "tests").glob("test_*.py")
         ),
         "exact_python_module_inventory": False,
-        "package_release_documents_present": all((package / name).is_file() for name in ("README.md", "LICENSE", "pyproject.toml")),
+        "package_release_documents_present": all((package / name).is_file() for name in ("README.md", "LICENSE", "pyproject.toml")),\n        "stable_api_signature_tests_present": (package / "tests" / "test_stable_api_contract.py").is_file(),
     }
 
     source_root = package / "src"
