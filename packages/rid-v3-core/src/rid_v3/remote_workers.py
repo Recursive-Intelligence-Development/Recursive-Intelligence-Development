@@ -38,9 +38,14 @@ def _canonical(value: Any) -> bytes:
                       ensure_ascii=False, allow_nan=False).encode("utf-8")
 
 
-def _read_exact(stream, count: int) -> bytes:
+def _read_exact(stream, count: int, *, sock=None, deadline: float | None = None) -> bytes:
     chunks = bytearray()
     while len(chunks) < count:
+        if deadline is not None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("remote worker request read deadline exceeded")
+            sock.settimeout(remaining)
         part = stream.read(count - len(chunks))
         if not part:
             raise ConnectionError("remote worker closed an incomplete frame")
@@ -53,7 +58,7 @@ def _write_frame(stream, value: dict, max_frame_bytes: int, token: bytes) -> Non
                 "signature": hmac.new(token, _canonical(value), hashlib.sha256).hexdigest()}
     data = _canonical(envelope)
     if len(data) > max_frame_bytes:
-        value = {"ok": False, "id": value.get("id"),
+        value = {"ok": False, "id": value.get("id"), "nonce": value.get("nonce"),
                  "error": {"type": "ResponseTooLarge", "message": "response exceeds frame limit"}}
         envelope = {"payload": value,
                     "signature": hmac.new(token, _canonical(value), hashlib.sha256).hexdigest()}
@@ -116,28 +121,30 @@ class _RemoteServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
         with self.nonce_lock:
             while self.nonces:
                 oldest, timestamp = next(iter(self.nonces.items()))
-                if now - timestamp <= self.nonce_ttl_seconds:
+                if timestamp > now:
                     break
                 self.nonces.pop(oldest)
             if nonce in self.nonces:
                 raise PermissionError("request replay detected")
             if len(self.nonces) >= self.max_cached_nonces:
                 raise RemoteExecutionError("worker replay cache is full")
-            self.nonces[nonce] = now
+            # Retain the nonce through the request's entire acceptance window.
+            # Future-dated requests are valid within the skew window and must
+            # not be evicted before issued_at + TTL.
+            self.nonces[nonce] = float(issued_at) + self.nonce_ttl_seconds
 
-    def get_request(self):
-        request, address = super().get_request()
-        # Bound both the TLS handshake and request-frame reads. Without a socket
-        # deadline, unauthenticated slow clients can occupy every worker slot.
-        request.settimeout(self.request_timeout_s)
-        if self.ssl_context is not None:
-            try:
-                request = self.ssl_context.wrap_socket(request, server_side=True)
+    def process_request_thread(self, request, client_address):
+        # TLS negotiation belongs to a worker, never the accept loop.
+        try:
+            if self.ssl_context is not None:
                 request.settimeout(self.request_timeout_s)
-            except BaseException:
-                request.close()
-                raise
-        return request, address
+                request = self.ssl_context.wrap_socket(request, server_side=True)
+            super().process_request_thread(request, client_address)
+        except BaseException:
+            self.shutdown_request(request)
+            raise
+        finally:
+            self.slots.release()
 
     def process_request(self, request, client_address):
         if not self.slots.acquire(blocking=False):
@@ -156,21 +163,20 @@ class _RemoteServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
             self.slots.release()
             raise
 
-    def process_request_thread(self, request, client_address):
-        try:
-            super().process_request_thread(request, client_address)
-        finally:
-            self.slots.release()
-
-
 class _RequestHandler(socketserver.StreamRequestHandler):
     def handle(self) -> None:
         task_id = None
+        nonce = None
         try:
-            size = struct.unpack("!I", _read_exact(self.rfile, 4))[0]
+            deadline = time.monotonic() + self.server.request_timeout_s
+            size = struct.unpack("!I", _read_exact(
+                self.rfile, 4, sock=self.request, deadline=deadline
+            ))[0]
             if size <= 0 or size > self.server.max_frame_bytes:
                 raise ValueError("request frame size is invalid")
-            envelope = json.loads(_read_exact(self.rfile, size).decode("utf-8"),
+            envelope = json.loads(_read_exact(
+                self.rfile, size, sock=self.request, deadline=deadline
+            ).decode("utf-8"),
                                   parse_constant=lambda value: (_ for _ in ()).throw(
                                       ValueError(f"invalid JSON number: {value}")))
             if not isinstance(envelope, dict) or set(envelope) != {"payload", "signature"}:
@@ -182,8 +188,9 @@ class _RequestHandler(socketserver.StreamRequestHandler):
             if not hmac.compare_digest(expected, signature):
                 raise PermissionError("request authentication failed")
             task_id = payload.get("task_id")
+            nonce = payload.get("nonce")
             name, args, kwargs = payload.get("task"), payload.get("args"), payload.get("kwargs")
-            nonce, issued_at = payload.get("nonce"), payload.get("issued_at")
+            issued_at = payload.get("issued_at")
             if (set(payload) != {"task_id", "task", "args", "kwargs", "nonce", "issued_at"}
                     or not isinstance(task_id, str) or not task_id or len(task_id) > 256
                     or not isinstance(name, str) or not isinstance(args, list)
@@ -194,11 +201,11 @@ class _RequestHandler(socketserver.StreamRequestHandler):
             self.server.claim_nonce(nonce, float(issued_at))
             function = self.server.registry.resolve(name)
             result = function(*args, **kwargs)
-            response = {"id": task_id, "ok": True, "result": result}
+            response = {"id": task_id, "nonce": nonce, "ok": True, "result": result}
             _canonical(response)  # Reject non-JSON and non-finite task results.
         except BaseException as exc:
             response = {
-                "id": task_id, "ok": False,
+                "id": task_id, "nonce": nonce, "ok": False,
                 "error": {"type": type(exc).__name__, "message": str(exc)[:512]},
             }
         _write_frame(self.wfile, response, self.server.max_frame_bytes, self.server.token)
@@ -328,13 +335,15 @@ class RemoteWorkerClient:
                 raw.close()
         if not isinstance(response, dict) or type(response.get("ok")) is not bool:
             raise RemoteExecutionError("invalid remote response")
+        if response.get("id") != task_id:
+            raise RemoteExecutionError("remote response task ID mismatch")
+        if response.get("nonce") != payload["nonce"]:
+            raise RemoteExecutionError("remote response nonce mismatch")
         if not response["ok"]:
             error = response.get("error", {})
             raise RemoteExecutionError(
                 f"{error.get('type', 'RemoteError')}: {error.get('message', 'request failed')}"
             )
-        if response.get("id") != task_id:
-            raise RemoteExecutionError("remote response task ID mismatch")
         return response.get("result")
 
 
