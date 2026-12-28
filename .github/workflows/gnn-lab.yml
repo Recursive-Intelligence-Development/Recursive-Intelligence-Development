@@ -21,6 +21,9 @@ on:
 
 jobs:
   optional-gnn-smoke:
+    # RID v3 qualification is backend-independent; keep this optional PyTorch GNN
+    # smoke suite for V2/research PRs, but do not make it a V3 release prerequisite.
+    if: ${{ !startsWith(github.head_ref, 'rid-v3') }}
     runs-on: ubuntu-latest
     steps:
       - name: Configure Git SHA-256 object format
