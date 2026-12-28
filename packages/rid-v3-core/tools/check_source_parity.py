@@ -80,7 +80,7 @@ def main() -> None:
         raise SystemExit("source manifest root must be an object")
     expected_header = {
         "schema_version": 1,
-        "distribution": "rid-v3-core",
+        "distribution": "ridpy",
         "import_package": "rid_v3",
         "strategy": "reviewed-copy; internal namespace rewrite with additive, provenance-checked package extensions",
     }
