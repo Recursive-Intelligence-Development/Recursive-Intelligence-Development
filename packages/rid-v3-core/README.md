@@ -4,11 +4,13 @@ This project builds the sole supported Python distribution in this repository: r
 
 ## Install the published release
 
-RID v3 core 0.1.1 is published on PyPI as an experimental release. Install it with:
+RID V3 0.1.1 was published as the separate experimental distribution `rid-v3-core`. It is not the `ridpy` 3.0.0 candidate. To install that historical experiment:
 
 ```bash
-python -m pip install "ridpy==3.0.0"
+python -m pip install "rid-v3-core==0.1.1"
 ```
+
+The `ridpy==3.0.0` V3 release has not been published. Earlier `ridpy` 1.x releases are from the retired implementation and do not provide the `rid_v3` namespace.
 
 ## Install from a repository checkout
 
