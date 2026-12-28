@@ -62,6 +62,21 @@ def audit_release_tree(root: Path) -> dict:
         "stable_release_contract_present": (root / "docs" / "rid-v3" / "STABLE_3_0_0_RELEASE_QUALIFICATION.md").is_file(),
         "semantic_versioning_policy_present": (root / "docs" / "rid-v3" / "VERSIONING.md").is_file(),
         "v3_release_checklist_present": (root / "RELEASE_CHECKLIST.md").is_file(),
+        "v3_branch_protection_contract_current": (
+            all(
+                context in (root / ".github" / "scripts" / "verify_release_protection.sh").read_text(encoding="utf-8")
+                for context in (
+                    "Package qualification (Python 3.10)",
+                    "Package qualification (Python 3.11)",
+                    "Package qualification (Python 3.12)",
+                    "Package qualification (Python 3.13)",
+                    "Package qualification (Python 3.14)",
+                    "Standard-library storage comparison",
+                    "Analyze Python with CodeQL",
+                )
+            )
+            and "Core tests (Python 3.10)" not in (root / ".github" / "scripts" / "verify_release_protection.sh").read_text(encoding="utf-8")
+        ),
     }
 
     source_root = package / "src"
