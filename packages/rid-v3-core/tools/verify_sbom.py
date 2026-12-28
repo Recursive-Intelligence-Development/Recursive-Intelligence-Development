@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import hashlib
+from email.parser import Parser
 import json
 import sys
 import zipfile
 from pathlib import Path
 
-ROOT_REF = "pkg:pypi/rid-v3-core@0.1.1"
 
 
 def _sha256(component: dict, label: str) -> str:
@@ -35,11 +35,6 @@ def verify(dist: Path) -> None:
         raise SystemExit("SBOM must be CycloneDX 1.5")
     if bom.get("version") != 1:
         raise SystemExit("unexpected CycloneDX BOM version")
-
-    metadata = bom.get("metadata")
-    root = metadata.get("component") if isinstance(metadata, dict) else None
-    if not isinstance(root, dict) or root.get("bom-ref") != ROOT_REF or root.get("purl") != ROOT_REF:
-        raise SystemExit("CycloneDX root component reference is missing or inconsistent")
 
     components = bom.get("components")
     if not isinstance(components, list):
@@ -92,6 +87,23 @@ def verify(dist: Path) -> None:
     if len(wheels) != 1:
         raise SystemExit("expected exactly one wheel")
     wheel = wheels[0]
+    with zipfile.ZipFile(wheel) as archive:
+        metadata_files = [name for name in archive.namelist() if name.endswith(".dist-info/METADATA")]
+        if len(metadata_files) != 1:
+            raise SystemExit("wheel must contain exactly one dist-info/METADATA file")
+        package_metadata = Parser().parsestr(archive.read(metadata_files[0]).decode("utf-8"))
+    if package_metadata.get("Name", "").lower().replace("_", "-") != "rid-v3-core":
+        raise SystemExit("wheel metadata has an unexpected distribution name")
+    package_version = package_metadata.get("Version")
+    if not package_version:
+        raise SystemExit("wheel metadata is missing its package version")
+    root_ref = f"pkg:pypi/rid-v3-core@{package_version}"
+    metadata = bom.get("metadata")
+    root = metadata.get("component") if isinstance(metadata, dict) else None
+    if (not isinstance(root, dict) or root.get("name") != "rid-v3-core"
+            or root.get("version") != package_version
+            or root.get("bom-ref") != root_ref or root.get("purl") != root_ref):
+        raise SystemExit("CycloneDX root component reference is missing or inconsistent")
     if any(artifact_name != wheel.name for artifact_name, _ in member_map):
         raise SystemExit("wheel-member inventory mismatch")
     with zipfile.ZipFile(wheel) as archive:
@@ -110,7 +122,7 @@ def verify(dist: Path) -> None:
                 raise SystemExit(f"wheel member hash mismatch: {name}")
 
     dependencies = bom.get("dependencies")
-    if dependencies != [{"ref": ROOT_REF, "dependsOn": []}]:
+    if dependencies != [{"ref": root_ref, "dependsOn": []}]:
         raise SystemExit("unexpected runtime dependency graph")
     properties = metadata.get("properties", [])
     if not isinstance(properties, list) or any(
