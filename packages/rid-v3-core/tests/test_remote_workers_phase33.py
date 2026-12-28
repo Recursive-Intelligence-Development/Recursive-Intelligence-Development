@@ -178,3 +178,38 @@ def test_server_rejects_invalid_request_timeout():
     with pytest.raises(ValueError, match="request_timeout_s"):
         RemoteWorkerServer(registry, token="a-secret-token-that-is-long-enough",
                            request_timeout_s=0)
+
+
+def test_future_dated_nonce_is_retained_until_its_acceptance_window_expires(monkeypatch):
+    server, _ = make_server()
+    try:
+        now = 1_000.0
+        monkeypatch.setattr("rid_v3.remote_workers.time.time", lambda: now)
+        replay = server._server
+        replay.claim_nonce("d" * 32, now + 59.0)
+        # The request remains inside the timestamp window, but its nonce must
+        # not be evicted merely because it was issued slightly in the future.
+        monkeypatch.setattr("rid_v3.remote_workers.time.time", lambda: now + 61.0)
+        with pytest.raises(PermissionError, match="replay detected"):
+            replay.claim_nonce("d" * 32, now + 59.0)
+    finally:
+        server.close()
+
+
+def test_request_frame_has_one_total_read_deadline():
+    server, client = make_server(max_concurrent=1, request_timeout_s=0.25)
+    connection = socket.create_connection(server.address, timeout=1)
+    try:
+        # Drip bytes faster than the per-operation timeout. The total frame
+        # deadline must still expire and release the only worker slot.
+        for _ in range(8):
+            try:
+                connection.sendall(b"\\x00")
+            except OSError:
+                break
+            time.sleep(0.06)
+        time.sleep(0.1)
+        assert client.call("after-drip", "add", 20, 22) == 42
+    finally:
+        connection.close()
+        server.close()
