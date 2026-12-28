@@ -197,7 +197,11 @@ jobs:
                   if tag.interpreter in {"py3", interpreter}
                   and (
                       (tag.interpreter == "py3" and tag.abi == "none" and tag.platform == "any")
-                      or (tag.interpreter == interpreter and tag.abi in {interpreter, "abi3", "none"})
+                      or (
+                          tag.interpreter == interpreter
+                          and tag.abi in {interpreter, "abi3", "none"}
+                          and tag.platform.startswith("manylinux_")
+                      )
                   )
               ]
               if not compatible_tags:
