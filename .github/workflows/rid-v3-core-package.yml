@@ -134,7 +134,7 @@ jobs:
           from rid_v3 import DType, TensorEngine, add, batched_matmul, sum
           from rid_v3.backends import CudaBackend
           assert isinstance(CudaBackend.is_available(), bool)
-          assert __import__("re").fullmatch(r"3\.\d+\.\d+", importlib.metadata.version("rid-v3-core"))
+          assert __import__("re").fullmatch(r"3\.\d+\.\d+", importlib.metadata.version("ridpy"))
           assert not ({"rid", "numpy", "torch", "tensorflow", "jax", "scipy"} & set(sys.modules))
           engine = TensorEngine(4096)
           left = engine.tensor([1.0, 2.0, 3.0, 4.0], (2, 2), dtype=DType.FLOAT64)
@@ -217,7 +217,7 @@ jobs:
       - name: Upload package qualification evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: rid-v3-core-package-evidence-py${{ matrix.python-version }}
+          name: ridpy-package-evidence-py${{ matrix.python-version }}
           path: |
             packages/rid-v3-core/dist/*
             packages/rid-v3-core/build-dependencies.txt
@@ -243,7 +243,7 @@ jobs:
       - name: Download the Python 3.14 qualification artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: rid-v3-core-package-evidence-py3.14
+          name: ridpy-package-evidence-py3.14
           path: evidence
       - name: Re-audit the exact distributions and SBOM before attestation
         run: |
@@ -255,4 +255,4 @@ jobs:
           subject-path: |
             evidence/dist/*.whl
             evidence/dist/*.tar.gz
-            evidence/dist/rid-v3-core.cdx.json
+            evidence/dist/ridpy.cdx.json
