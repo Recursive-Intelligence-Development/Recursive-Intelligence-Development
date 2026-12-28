@@ -8,7 +8,7 @@ import tarfile
 import zipfile
 from pathlib import Path
 
-ROOT_REF = "pkg:pypi/rid-v3-core@0.1.0"
+ROOT_REF = "pkg:pypi/rid-v3-core@0.1.1"
 TOOL = Path(__file__).parents[1] / "tools" / "verify_sbom.py"
 
 
@@ -19,16 +19,16 @@ def _digest(data: bytes) -> dict:
 def _fixture(tmp_path: Path) -> tuple[Path, dict]:
     dist = tmp_path / "dist"
     dist.mkdir()
-    wheel = dist / "rid_v3_core-0.1.0-py3-none-any.whl"
+    wheel = dist / "rid_v3_core-0.1.1-py3-none-any.whl"
     member = b'"""test package"""\n'
     with zipfile.ZipFile(wheel, "w") as archive:
         archive.writestr("rid_v3/__init__.py", member)
-        archive.writestr("rid_v3_core-0.1.0.dist-info/METADATA", "Name: rid-v3-core\nVersion: 0.1.0\n")
-    sdist = dist / "rid_v3_core-0.1.0.tar.gz"
+        archive.writestr("rid_v3_core-0.1.1.dist-info/METADATA", "Name: rid-v3-core\nVersion: 0.1.1\n")
+    sdist = dist / "rid_v3_core-0.1.1.tar.gz"
     with tarfile.open(sdist, "w:gz") as archive:
         import io
         data = b"sdist fixture"
-        info = tarfile.TarInfo("rid-v3-core-0.1.0/PKG-INFO")
+        info = tarfile.TarInfo("rid-v3-core-0.1.1/PKG-INFO")
         info.size = len(data)
         archive.addfile(info, io.BytesIO(data))
 
@@ -51,7 +51,7 @@ def _fixture(tmp_path: Path) -> tuple[Path, dict]:
         "specVersion": "1.5",
         "version": 1,
         "metadata": {
-            "component": {"type": "library", "name": "rid-v3-core", "version": "0.1.0", "purl": ROOT_REF, "bom-ref": ROOT_REF},
+            "component": {"type": "library", "name": "rid-v3-core", "version": "0.1.1", "purl": ROOT_REF, "bom-ref": ROOT_REF},
             "properties": [
                 {"name": "rid:runtime-dependencies", "value": "none"},
                 {"name": "rid:optional-dependencies", "value": "none"},
@@ -107,7 +107,7 @@ def test_sbom_verifier_rejects_runtime_dependency_edges(tmp_path):
 
 def test_sbom_verifier_rejects_inconsistent_root_component_identity(tmp_path):
     dist, bom = _fixture(tmp_path)
-    bom["metadata"]["component"]["purl"] = "pkg:pypi/other@0.1.0"
+    bom["metadata"]["component"]["purl"] = "pkg:pypi/other@0.1.1"
     (dist / "rid-v3-core.cdx.json").write_text(json.dumps(bom), encoding="utf-8")
     result = _run(dist)
     assert result.returncode != 0
@@ -130,7 +130,7 @@ def test_sbom_verifier_rejects_wheel_member_inventory_gap(tmp_path):
         if not any(
             isinstance(prop, dict)
             and prop.get("name") == "rid:artifact-member"
-            and prop.get("value") == "rid_v3_core-0.1.0-py3-none-any.whl"
+            and prop.get("value") == "rid_v3_core-0.1.1-py3-none-any.whl"
             for prop in item.get("properties", [])
         )
     ]
@@ -142,7 +142,7 @@ def test_sbom_verifier_rejects_wheel_member_inventory_gap(tmp_path):
 
 def test_sbom_verifier_rejects_artifact_byte_tampering(tmp_path):
     dist, bom = _fixture(tmp_path)
-    wheel = dist / "rid_v3_core-0.1.0-py3-none-any.whl"
+    wheel = dist / "rid_v3_core-0.1.1-py3-none-any.whl"
     wheel.write_bytes(wheel.read_bytes() + b"tampered")
     (dist / "rid-v3-core.cdx.json").write_text(json.dumps(bom), encoding="utf-8")
     result = _run(dist)
@@ -189,11 +189,11 @@ def test_sbom_verifier_rejects_duplicate_wheel_zip_member_names(tmp_path):
     import io
 
     dist, bom = _fixture(tmp_path)
-    wheel = dist / "rid_v3_core-0.1.0-py3-none-any.whl"
+    wheel = dist / "rid_v3_core-0.1.1-py3-none-any.whl"
     with zipfile.ZipFile(wheel, "w") as archive:
         archive.writestr("rid_v3/__init__.py", b'"""test package"""\n')
         archive.writestr("rid_v3/__init__.py", b"tampered duplicate\n")
-        archive.writestr("rid_v3_core-0.1.0.dist-info/METADATA", "Name: rid-v3-core\nVersion: 0.1.0\n")
+        archive.writestr("rid_v3_core-0.1.1.dist-info/METADATA", "Name: rid-v3-core\nVersion: 0.1.1\n")
     wheel_component = next(
         item for item in bom["components"]
         if any(
@@ -217,7 +217,7 @@ def test_sbom_verifier_rejects_member_records_for_unknown_artifacts(tmp_path):
         "hashes": [_digest(b"untracked")],
         "properties": [{
             "name": "rid:artifact-member",
-            "value": "rid_v3_core-0.1.0.tar.gz",
+            "value": "rid_v3_core-0.1.1.tar.gz",
         }],
     })
     (dist / "rid-v3-core.cdx.json").write_text(json.dumps(bom), encoding="utf-8")
