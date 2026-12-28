@@ -2,7 +2,7 @@
 
 **Current candidate:** `ridpy==3.0.0`  
 **Import namespace:** `rid_v3`  
-**Current published experimental release:** `rid-v3-core==0.1.1`  
+**Historical experimental distribution:** `rid-v3-core==0.1.1` (registry availability is not a release prerequisite)  
 **Stable publication status:** not tagged or published
 
 This checklist is governed by the [stable 3.0.0 qualification contract](docs/rid-v3/STABLE_3_0_0_RELEASE_QUALIFICATION.md) and [versioning policy](docs/rid-v3/VERSIONING.md). It contains objective, machine-verifiable release conditions. There is no human-review gate.
