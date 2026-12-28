@@ -80,7 +80,7 @@ def _load(version: str, entry: Any) -> ModuleType:
 
 
 def _select(version: str) -> None:
-    global _provider, _selected_version, __path__, __all__
+    global _provider, _selected_version, __path__, __all__, __version__
     providers = _discover()
     entry = providers.get(version)
     if entry is None:
@@ -91,6 +91,7 @@ def _select(version: str) -> None:
     module = _load(version, entry)
     _provider = module
     _selected_version = version
+    __version__ = version
     __path__ = module.__path__
     __all__ = tuple(getattr(module, "__all__", ())) + (
         "use",
@@ -107,6 +108,7 @@ def use(version: str) -> None:
     global _locked
     if not isinstance(version, str) or not version.strip():
         raise ValueError("version must be a non-empty exact version string")
+    _lock_if_submodule_imported()
     if _locked:
         raise VersionSelectionLockedError(
             "RIDPy version selection is locked after its API or a submodule has been used."
