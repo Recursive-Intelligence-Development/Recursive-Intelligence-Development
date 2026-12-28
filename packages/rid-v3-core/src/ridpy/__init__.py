@@ -123,11 +123,12 @@ def __getattr__(name: str) -> Any:
         raise AttributeError(name)
     if _provider is None:
         raise NoInstalledVersionError("No RIDPy provider has been selected.")
-    _locked = True
     try:
-        return getattr(_provider, name)
+        value = getattr(_provider, name)
     except AttributeError:
         raise AttributeError(f"module 'ridpy' has no attribute {name!r}") from None
+    _locked = True
+    return value
 
 
 def __dir__() -> list[str]:
