@@ -1,6 +1,6 @@
 # RID V3 Core — stable 3.0.0 release checklist
 
-**Current candidate:** `rid-v3-core==3.0.0`  
+**Current candidate:** `ridpy==3.0.0`  
 **Import namespace:** `rid_v3`  
 **Current published experimental release:** `rid-v3-core==0.1.1`  
 **Stable publication status:** not tagged or published
@@ -10,7 +10,7 @@ This checklist is governed by the [stable 3.0.0 qualification contract](docs/rid
 ## Repository and package boundary
 
 - [ ] Exact-head release audit passes with no legacy root Python package, root packaging metadata, retired language packages, or legacy publishers.
-- [ ] Only the `rid-v3-core` distribution and `rid_v3` import namespace are used as the installable Python runtime.
+- [ ] Only the `ridpy` distribution and `rid_v3` import namespace are used as the installable Python runtime.
 - [ ] Prototype sources are retained only as reference/conformance material and are not included as a second runtime distribution.
 - [ ] Package module inventory and source-parity checks pass.
 - [ ] No mandatory third-party numerical or autodiff runtime is introduced.
