@@ -1,7 +1,7 @@
 # RID v3 — Master Architecture
 
 **Status:** Research and architecture proposal  
-**Target implementation:** RID V3 Core (`rid-v3-core`, import namespace `rid_v3`)  
+**Target implementation:** RID V3 Core (`ridpy`, import namespace `rid_v3`)  
 **Repository policy:** RID V3 Core is the sole supported Python implementation; the former root implementation has been retired  
 **Branch:** `research/rid-v3-native-ai-architecture`
 
@@ -236,7 +236,7 @@ Correctness, performance, scientific validity, and security are separate claims 
 
 ## 9. V3-only implementation boundary
 
-The former root Python implementation and its distribution metadata, source namespace, tests, and publishing workflows are retired. The supported installable implementation is `rid-v3-core`, imported as `rid_v3`. No compatibility guarantee is made for imports from the former root namespace.
+The former root Python implementation and its distribution metadata, source namespace, tests, and publishing workflows are retired. The supported installable implementation is `ridpy`, imported as `rid_v3`. No compatibility guarantee is made for imports from the former root namespace.
 
 The V3 package is independently built and qualified. Research prototypes remain as source-reference and conformance material; they are not a second installable runtime. Stable compatibility is governed by the [3.0.0 release qualification contract](STABLE_3_0_0_RELEASE_QUALIFICATION.md).
 
