@@ -93,6 +93,8 @@ class MultimodalBatch:
                 raise ValueError("modality tensors must have equal rank and trailing dimensions")
             if any(value.dtype != values[0].dtype for value in values):
                 raise ValueError("modality tensors must have equal dtypes")
+            if any(value.shape[0] <= 0 for value in values):
+                raise ValueError("modality sequence dimensions must be non-empty")
             if spec.dtype is not None and any(value.dtype != spec.dtype for value in values):
                 raise TypeError(f"modality {spec.name!r} does not match its declared dtype")
             max_length = max(value.shape[0] for value in values)
