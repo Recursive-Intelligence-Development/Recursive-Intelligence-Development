@@ -219,7 +219,7 @@ jobs:
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
           old = 'V3_SOURCE = Path(__file__).parents[2] / "prototypes" / "rid_v3"'
-          new = 'import ridpy\nV3_SOURCE = Path(rid_v3.__file__).parent'
+          new = 'import ridpy\nV3_SOURCE = Path(ridpy.__path__[0])'
           if old not in source:
               raise SystemExit("expected prototype source-path assertion was not found")
           path.write_text(source.replace(old, new), encoding="utf-8")
