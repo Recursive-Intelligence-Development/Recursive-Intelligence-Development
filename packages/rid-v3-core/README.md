@@ -366,12 +366,12 @@ Python code or a running kernel that does not reach a checkpoint.
 
 ### Integration and release governance (Phase 39)
 
-The `tools/release_readiness.py` audit checks the isolated V3 package identity,
-experimental version and Python floor, absence of mandatory runtime dependencies,
-exact Python module inventory, required package documents, phase qualification
-registration, and preservation of the released RIDPy 2.0.0 root distribution and
-manifest boundary. A passing result means the tree is ready for a release-candidate
-review, not that it is stable, merged, published, or production-ready.
+The `tools/release_readiness.py` audit checks the V3-only repository boundary,
+distribution identity and version policy, Python floor, absence of mandatory
+runtime dependencies, exact Python module inventory, stable publisher presence,
+and phase qualification registration. A passing result means the tree is ready
+for exact-head release-candidate qualification; it is not evidence that the
+package has been merged, tagged, published, or validated as a production platform.
 
 
 ### Local process-worker execution (Phase 33 follow-up)
