@@ -6,7 +6,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-ROOT_REF = "pkg:pypi/rid-v3-core@0.1.0"
+ROOT_REF = "pkg:pypi/rid-v3-core@0.1.1"
 
 
 def _sha256(component: dict, label: str) -> str:
