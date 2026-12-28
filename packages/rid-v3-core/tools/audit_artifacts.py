@@ -7,6 +7,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 PUBLIC_PACKAGE_FILES = {"ridpy/__init__.py"}
+PUBLIC_MODULE_FILES = {"ridpy_v3_provider.py"}
 
 PACKAGE_FILES = {
     "rid_v3/backends/__init__.py",
@@ -93,7 +94,7 @@ def audit_wheel(path: Path) -> None:
             for name in files
         ):
             raise ValueError("wheel missing Apache-2.0 license text")
-        allowed_roots = {"rid_v3", "ridpy", info}
+        allowed_roots = {"rid_v3", "ridpy", info, "ridpy_v3_provider.py"}
         if {name.split("/", 1)[0] for name in files} != allowed_roots:
             raise ValueError("wheel contains unexpected top-level files")
         if any("prototypes/" in name or name.startswith("rid/") for name in names):
@@ -126,6 +127,7 @@ def audit_sdist(path: Path) -> None:
             f"{root}/MANIFEST.in",
             f"{root}/setup.py",
             f"{root}/src/rid_v3/_native_cpu.c",
+            f"{root}/src/ridpy_v3_provider.py",
         }
         if not required <= files:
             raise ValueError(f"sdist missing required files: {sorted(required - files)}")
@@ -136,6 +138,10 @@ def audit_sdist(path: Path) -> None:
         actual_package = {name for name in files if name.startswith(prefix + "src/rid_v3/")}
         actual_public_package = {name for name in files if name.startswith(prefix + "src/ridpy/")}
         expected_public_package = {prefix + "src/" + item for item in PUBLIC_PACKAGE_FILES}
+        actual_public_modules = {name for name in files if name.startswith(prefix + "src/") and name[len(prefix + "src/"):] in PUBLIC_MODULE_FILES}
+        expected_public_modules = {prefix + "src/" + item for item in PUBLIC_MODULE_FILES}
+        if actual_public_modules != expected_public_modules:
+            raise ValueError("sdist V3 provider bridge inventory mismatch")
         if actual_public_package != expected_public_package:
             raise ValueError(
                 "sdist public import facade mismatch; "
