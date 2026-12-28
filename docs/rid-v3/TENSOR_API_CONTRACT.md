@@ -2,7 +2,7 @@
 
 **Status:** current research-stage package API; not a stable public API. Distribution: `rid-v3-core==0.1.1`; import namespace: `rid_v3`.
 
-This document records the behavior implemented by the RID v3 CPU tensor core and its curated `rid_v3` package facade. The separately buildable `rid-v3-core` distribution is research-stage and has no compatibility guarantee across released versions. The prototype namespace remains the source/reference implementation; the installable package is separate from RIDPy V2 (`ridpy`, import namespace `rid`).
+This document records the behavior implemented by the RID v3 CPU tensor core and its curated `rid_v3` package facade. The separately buildable `rid-v3-core` distribution is research-stage and has no compatibility guarantee across released versions. The prototype namespace remains the source/reference implementation; the installable `rid-v3-core` distribution is the sole supported Python package.
 
 ## 1. Supported imports
 
