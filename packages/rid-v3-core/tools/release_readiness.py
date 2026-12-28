@@ -1,4 +1,4 @@
-"""RID V3-only stable-release tree contract audit."""
+"""RID V3-only 3.0.0 stable-release tree contract audit."""
 from __future__ import annotations
 
 import json
