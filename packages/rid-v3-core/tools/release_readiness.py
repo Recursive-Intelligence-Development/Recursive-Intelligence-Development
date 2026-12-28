@@ -46,6 +46,14 @@ def audit_release_tree(root: Path) -> dict:
         "legacy_rid_namespace_absent": not (root / "src" / "rid").exists(),
         "legacy_pypi_publisher_absent": not (root / ".github" / "workflows" / "pypi-publish.yml").exists(),
         "legacy_v2_specs_absent": not (root / "spec" / "v2").exists(),
+        "legacy_rust_workspace_absent": not (root / "Cargo.toml").exists(),
+        "legacy_typescript_package_absent": not (root / "packages" / "rid-ts").exists(),
+        "legacy_multilang_workflow_absent": not (root / ".github" / "workflows" / "multilang-core.yml").exists(),
+        "legacy_multilang_benchmarks_absent": not (root / "benchmarks" / "multilang").exists(),
+        "legacy_root_tests_absent": not any(
+            path.name != "__init__.py" and not path.name.startswith("test_rid_v3_")
+            for path in (root / "tests").glob("test_*.py")
+        ),
         "exact_python_module_inventory": False,
         "package_release_documents_present": all((package / name).is_file() for name in ("README.md", "LICENSE", "pyproject.toml")),
     }
