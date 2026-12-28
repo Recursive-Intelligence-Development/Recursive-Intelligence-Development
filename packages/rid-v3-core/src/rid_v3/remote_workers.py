@@ -38,10 +38,16 @@ def _canonical(value: Any) -> bytes:
                       ensure_ascii=False, allow_nan=False).encode("utf-8")
 
 
-def _read_exact(stream, count: int) -> bytes:
+def _read_exact(stream, count: int, *, sock=None, deadline: float | None = None) -> bytes:
     chunks = bytearray()
     while len(chunks) < count:
-        part = stream.read(count - len(chunks))
+        if deadline is not None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("remote worker request read deadline exceeded")
+            sock.settimeout(remaining)
+        part = (sock.recv(count - len(chunks)) if sock is not None
+                else stream.read(count - len(chunks)))
         if not part:
             raise ConnectionError("remote worker closed an incomplete frame")
         chunks.extend(part)
@@ -53,7 +59,7 @@ def _write_frame(stream, value: dict, max_frame_bytes: int, token: bytes) -> Non
                 "signature": hmac.new(token, _canonical(value), hashlib.sha256).hexdigest()}
     data = _canonical(envelope)
     if len(data) > max_frame_bytes:
-        value = {"ok": False, "id": value.get("id"),
+        value = {"ok": False, "id": value.get("id"), "nonce": value.get("nonce"),
                  "error": {"type": "ResponseTooLarge", "message": "response exceeds frame limit"}}
         envelope = {"payload": value,
                     "signature": hmac.new(token, _canonical(value), hashlib.sha256).hexdigest()}
@@ -96,8 +102,10 @@ class _RemoteServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
     def __init__(self, address, handler, *, token: bytes, registry: RemoteTaskRegistry,
                  max_frame_bytes: int, max_concurrent: int, request_timeout_s: float,
-                 ssl_context: ssl.SSLContext | None):
+                 ssl_context: ssl.SSLContext | None, server_id: str, server_epoch: str):
         self.token = token
+        self.server_id = server_id
+        self.server_epoch = server_epoch
         self.registry = registry
         self.max_frame_bytes = max_frame_bytes
         self.request_timeout_s = float(request_timeout_s)
@@ -111,33 +119,33 @@ class _RemoteServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
     def claim_nonce(self, nonce: str, issued_at: float) -> None:
         now = time.time()
-        if abs(now - issued_at) > self.nonce_ttl_seconds:
+        if abs(now - issued_at) >= self.nonce_ttl_seconds:
             raise PermissionError("request timestamp is outside the replay window")
         with self.nonce_lock:
-            while self.nonces:
-                oldest, timestamp = next(iter(self.nonces.items()))
-                if now - timestamp <= self.nonce_ttl_seconds:
-                    break
-                self.nonces.pop(oldest)
+            for cached_nonce, expires_at in tuple(self.nonces.items()):
+                if expires_at <= now:
+                    del self.nonces[cached_nonce]
             if nonce in self.nonces:
                 raise PermissionError("request replay detected")
             if len(self.nonces) >= self.max_cached_nonces:
                 raise RemoteExecutionError("worker replay cache is full")
-            self.nonces[nonce] = now
+            # Retain the nonce through the request's entire acceptance window.
+            # Future-dated requests are valid within the skew window and must
+            # not be evicted before issued_at + TTL.
+            self.nonces[nonce] = float(issued_at) + self.nonce_ttl_seconds
 
-    def get_request(self):
-        request, address = super().get_request()
-        # Bound both the TLS handshake and request-frame reads. Without a socket
-        # deadline, unauthenticated slow clients can occupy every worker slot.
-        request.settimeout(self.request_timeout_s)
-        if self.ssl_context is not None:
-            try:
-                request = self.ssl_context.wrap_socket(request, server_side=True)
+    def process_request_thread(self, request, client_address):
+        # TLS negotiation belongs to a worker, never the accept loop.
+        try:
+            if self.ssl_context is not None:
                 request.settimeout(self.request_timeout_s)
-            except BaseException:
-                request.close()
-                raise
-        return request, address
+                request = self.ssl_context.wrap_socket(request, server_side=True)
+            super().process_request_thread(request, client_address)
+        except BaseException:
+            self.shutdown_request(request)
+            raise
+        finally:
+            self.slots.release()
 
     def process_request(self, request, client_address):
         if not self.slots.acquire(blocking=False):
@@ -156,21 +164,20 @@ class _RemoteServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
             self.slots.release()
             raise
 
-    def process_request_thread(self, request, client_address):
-        try:
-            super().process_request_thread(request, client_address)
-        finally:
-            self.slots.release()
-
-
 class _RequestHandler(socketserver.StreamRequestHandler):
     def handle(self) -> None:
         task_id = None
+        nonce = None
         try:
-            size = struct.unpack("!I", _read_exact(self.rfile, 4))[0]
+            deadline = time.monotonic() + self.server.request_timeout_s
+            size = struct.unpack("!I", _read_exact(
+                self.rfile, 4, sock=self.request, deadline=deadline
+            ))[0]
             if size <= 0 or size > self.server.max_frame_bytes:
                 raise ValueError("request frame size is invalid")
-            envelope = json.loads(_read_exact(self.rfile, size).decode("utf-8"),
+            envelope = json.loads(_read_exact(
+                self.rfile, size, sock=self.request, deadline=deadline
+            ).decode("utf-8"),
                                   parse_constant=lambda value: (_ for _ in ()).throw(
                                       ValueError(f"invalid JSON number: {value}")))
             if not isinstance(envelope, dict) or set(envelope) != {"payload", "signature"}:
@@ -178,40 +185,53 @@ class _RequestHandler(socketserver.StreamRequestHandler):
             payload, signature = envelope["payload"], envelope["signature"]
             if not isinstance(payload, dict) or not isinstance(signature, str):
                 raise ValueError("invalid request payload or signature")
+            # Echo correlation fields even on authentication failure; the
+            # response remains HMAC-authenticated and the client verifies both.
+            task_id = payload.get("task_id")
+            nonce = payload.get("nonce")
             expected = hmac.new(self.server.token, _canonical(payload), hashlib.sha256).hexdigest()
             if not hmac.compare_digest(expected, signature):
                 raise PermissionError("request authentication failed")
-            task_id = payload.get("task_id")
             name, args, kwargs = payload.get("task"), payload.get("args"), payload.get("kwargs")
-            nonce, issued_at = payload.get("nonce"), payload.get("issued_at")
-            if (set(payload) != {"task_id", "task", "args", "kwargs", "nonce", "issued_at"}
+            issued_at = payload.get("issued_at")
+            if (set(payload) != {"task_id", "task", "args", "kwargs", "nonce", "issued_at",
+                                 "server_id", "server_epoch"}
                     or not isinstance(task_id, str) or not task_id or len(task_id) > 256
                     or not isinstance(name, str) or not isinstance(args, list)
                     or not isinstance(kwargs, dict) or not isinstance(nonce, str)
                     or len(nonce) != 32 or any(ch not in "0123456789abcdef" for ch in nonce)
                     or type(issued_at) not in (int, float) or not math.isfinite(issued_at)):
                 raise ValueError("invalid task request fields")
+            if (payload["server_id"] != self.server.server_id
+                    or payload["server_epoch"] != self.server.server_epoch):
+                raise PermissionError("request targets a different worker server instance")
             self.server.claim_nonce(nonce, float(issued_at))
             function = self.server.registry.resolve(name)
             result = function(*args, **kwargs)
-            response = {"id": task_id, "ok": True, "result": result}
+            response = {"id": task_id, "nonce": nonce, "ok": True, "result": result}
             _canonical(response)  # Reject non-JSON and non-finite task results.
         except BaseException as exc:
             response = {
-                "id": task_id, "ok": False,
+                "id": task_id, "nonce": nonce, "ok": False,
                 "error": {"type": type(exc).__name__, "message": str(exc)[:512]},
             }
         _write_frame(self.wfile, response, self.server.max_frame_bytes, self.server.token)
 
 
 class RemoteWorkerServer:
-    """Lifecycle wrapper for a bounded authenticated JSON-RPC worker endpoint."""
+    """Lifecycle wrapper for a bounded authenticated JSON-RPC worker endpoint.
+
+    Pin the exposed identity tuple in every client. The server epoch rotates on
+    each process start, preventing captured requests from surviving restarts.
+    Persist server_id when the logical server identity must remain stable.
+    """
 
     def __init__(self, registry: RemoteTaskRegistry, *, token: str | bytes,
                  host: str = "127.0.0.1", port: int = 0,
                  max_frame_bytes: int = 1024 * 1024, max_concurrent: int = 4,
                  request_timeout_s: float = 10.0,
-                 ssl_context: ssl.SSLContext | None = None) -> None:
+                 ssl_context: ssl.SSLContext | None = None,
+                 server_id: str | None = None) -> None:
         if not isinstance(registry, RemoteTaskRegistry):
             raise TypeError("registry must be a RemoteTaskRegistry")
         if type(max_frame_bytes) is not int or max_frame_bytes < 1024:
@@ -223,14 +243,24 @@ class RemoteWorkerServer:
             raise ValueError("request_timeout_s must be positive and finite")
         if ssl_context is not None and not isinstance(ssl_context, ssl.SSLContext):
             raise TypeError("ssl_context must be an SSLContext or None")
+        if server_id is not None and (
+            not isinstance(server_id, str) or not server_id.strip() or len(server_id) > 128
+        ):
+            raise ValueError("server_id must be a non-empty string of at most 128 characters")
         self._server = _RemoteServer(
             (host, port), _RequestHandler, token=_token_bytes(token),
             registry=registry, max_frame_bytes=max_frame_bytes,
             max_concurrent=max_concurrent, request_timeout_s=request_timeout_s,
-            ssl_context=ssl_context,
+            ssl_context=ssl_context, server_id=server_id or secrets.token_hex(16),
+            server_epoch=secrets.token_hex(16),
         )
         self._thread: threading.Thread | None = None
         self._closed = False
+
+    @property
+    def identity(self) -> tuple[str, str]:
+        """Return the server ID and process epoch clients must pin out of band."""
+        return self._server.server_id, self._server.server_epoch
 
     @property
     def address(self) -> tuple[str, int]:
@@ -267,11 +297,12 @@ class RemoteWorkerServer:
 
 
 class RemoteWorkerClient:
-    """Synchronous JSON-RPC client with bounded frames, timeouts, and optional TLS."""
+    """Synchronous JSON-RPC client pinned to one server identity and process epoch."""
 
     def __init__(self, host: str, port: int, *, token: str | bytes,
                  timeout: float = 5.0, max_frame_bytes: int = 1024 * 1024,
-                 ssl_context: ssl.SSLContext | None = None) -> None:
+                 ssl_context: ssl.SSLContext | None = None,
+                 server_identity: tuple[str, str]) -> None:
         if not isinstance(host, str) or not host:
             raise ValueError("host must be a non-empty string")
         if type(port) is not int or not 0 < port < 65536:
@@ -283,6 +314,10 @@ class RemoteWorkerClient:
             raise TypeError("ssl_context must be an SSLContext or None")
         if type(max_frame_bytes) is not int or max_frame_bytes < 1024:
             raise ValueError("max_frame_bytes must be an integer >= 1024")
+        if (not isinstance(server_identity, tuple) or len(server_identity) != 2
+                or any(not isinstance(value, str) or not value for value in server_identity)):
+            raise ValueError("server_identity must be the (server_id, server_epoch) tuple from the server")
+        self.server_id, self.server_epoch = server_identity
         self.host, self.port = host, port
         self.token = _token_bytes(token)
         self.timeout, self.max_frame_bytes = float(timeout), max_frame_bytes
@@ -294,7 +329,8 @@ class RemoteWorkerClient:
         if not isinstance(task, str) or not task:
             raise ValueError("task must be a registered task name")
         payload = {"task_id": task_id, "task": task, "args": list(args), "kwargs": kwargs,
-                   "nonce": secrets.token_hex(16), "issued_at": time.time()}
+                   "nonce": secrets.token_hex(16), "issued_at": time.time(),
+                   "server_id": self.server_id, "server_epoch": self.server_epoch}
         signature = hmac.new(self.token, _canonical(payload), hashlib.sha256).hexdigest()
         request = _canonical({"payload": payload, "signature": signature})
         if len(request) > self.max_frame_bytes:
@@ -329,12 +365,22 @@ class RemoteWorkerClient:
         if not isinstance(response, dict) or type(response.get("ok")) is not bool:
             raise RemoteExecutionError("invalid remote response")
         if not response["ok"]:
+            # A server that rejects a connection before reading its request
+            # (for example, at the concurrency limit) cannot echo correlation
+            # fields. Accept absent fields only on authenticated error replies;
+            # when present, they must still match this request.
+            if response.get("id") not in (None, task_id):
+                raise RemoteExecutionError("remote response task ID mismatch")
+            if response.get("nonce") not in (None, payload["nonce"]):
+                raise RemoteExecutionError("remote response nonce mismatch")
             error = response.get("error", {})
             raise RemoteExecutionError(
                 f"{error.get('type', 'RemoteError')}: {error.get('message', 'request failed')}"
             )
         if response.get("id") != task_id:
             raise RemoteExecutionError("remote response task ID mismatch")
+        if response.get("nonce") != payload["nonce"]:
+            raise RemoteExecutionError("remote response nonce mismatch")
         return response.get("result")
 
 

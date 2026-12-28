@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
@@ -86,8 +87,13 @@ def save_distributed_checkpoint(
     epoch: int = 0,
     step: int = 0,
     sampler: BatchSampler | None = None,
+    integrity_key: bytes | None = None,
 ) -> str:
-    """Atomically persist training state and worker progress; return manifest SHA-256."""
+    """Atomically persist state; optionally HMAC-authenticate the manifest."""
+    if integrity_key is not None and (
+        not isinstance(integrity_key, bytes) or len(integrity_key) < 32
+    ):
+        raise ValueError("integrity_key must contain at least 32 bytes")
     destination = Path(path)
     if not isinstance(model, Module) or not isinstance(optimizer, Optimizer):
         raise TypeError("checkpoint requires a Module and Optimizer")
@@ -103,6 +109,10 @@ def save_distributed_checkpoint(
     }
     digest = hashlib.sha256(_canonical(manifest)).hexdigest()
     manifest["manifest_sha256"] = digest
+    if integrity_key is not None:
+        manifest["manifest_hmac_sha256"] = hmac.new(
+            integrity_key, _canonical(manifest), hashlib.sha256
+        ).hexdigest()
     encoded = _canonical(manifest)
     if len(encoded) > MAX_CHECKPOINT_BYTES:
         raise ValueError("distributed checkpoint exceeds the size limit")
@@ -149,8 +159,13 @@ def load_distributed_checkpoint(
     expected_worker_ids=None,
     require_consistent_worker_progress: bool = False,
     expected_worker_state: Mapping | None = None,
+    integrity_key: bytes | None = None,
 ) -> dict:
-    """Verify the complete manifest before restoring model and worker progress."""
+    """Verify the manifest and optional HMAC before restoring any live state."""
+    if integrity_key is not None and (
+        not isinstance(integrity_key, bytes) or len(integrity_key) < 32
+    ):
+        raise ValueError("integrity_key must contain at least 32 bytes")
     source = Path(path)
     try:
         size = source.stat().st_size
@@ -169,13 +184,29 @@ def load_distributed_checkpoint(
         raise ValueError("unable to read distributed checkpoint") from exc
     if not isinstance(manifest, dict) or manifest.get("format") != FORMAT:
         raise ValueError("unsupported distributed checkpoint format")
-    if set(manifest) != {"format", "training_payload", "training_payload_sha256", "workers", "manifest_sha256"}:
+    required_fields = {
+        "format", "training_payload", "training_payload_sha256", "workers", "manifest_sha256",
+    }
+    signed_fields = required_fields | {"manifest_hmac_sha256"}
+    if set(manifest) not in (required_fields, signed_fields):
         raise ValueError("distributed checkpoint manifest fields are invalid")
+    if ("manifest_hmac_sha256" in manifest) != (integrity_key is not None):
+        raise ValueError("distributed checkpoint integrity key presence mismatch")
     supplied_digest = manifest.get("manifest_sha256")
-    unsigned = {key: value for key, value in manifest.items() if key != "manifest_sha256"}
+    unsigned = {key: value for key, value in manifest.items()
+                if key not in ("manifest_sha256", "manifest_hmac_sha256")}
     actual_digest = hashlib.sha256(_canonical(unsigned)).hexdigest()
     if not isinstance(supplied_digest, str) or supplied_digest != actual_digest:
         raise ValueError("distributed checkpoint manifest integrity check failed")
+    if integrity_key is not None:
+        authenticated = {**unsigned, "manifest_sha256": supplied_digest}
+        expected_mac = hmac.new(
+            integrity_key, _canonical(authenticated), hashlib.sha256
+        ).hexdigest()
+        if not isinstance(manifest["manifest_hmac_sha256"], str) or not hmac.compare_digest(
+            expected_mac, manifest["manifest_hmac_sha256"]
+        ):
+            raise ValueError("distributed checkpoint HMAC authentication failed")
     try:
         payload = base64.b64decode(manifest["training_payload"], validate=True)
     except (KeyError, ValueError, TypeError) as exc:

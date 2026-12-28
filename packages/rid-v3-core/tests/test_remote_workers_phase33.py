@@ -27,7 +27,7 @@ def make_server(*, max_concurrent=2, max_frame_bytes=4096, request_timeout_s=10.
         request_timeout_s=request_timeout_s)
     server.start()
     client=RemoteWorkerClient(*server.address,token="a-secret-token-that-is-long-enough",
-        max_frame_bytes=max_frame_bytes)
+        max_frame_bytes=max_frame_bytes, server_identity=server.identity)
     return server,client
 
 
@@ -42,7 +42,8 @@ def test_authenticated_registered_task_executes_over_tcp():
 def test_authentication_and_task_allowlist_reject_untrusted_requests():
     server,client=make_server()
     try:
-        wrong=RemoteWorkerClient(*server.address,token="wrong-token-that-is-long-enough")
+        wrong=RemoteWorkerClient(*server.address,token="wrong-token-that-is-long-enough",
+                                 server_identity=server.identity)
         with pytest.raises(RemoteExecutionError,match="authentication"):
             wrong.call("bad-auth","add",1,2)
         with pytest.raises(RemoteExecutionError,match="unknown registered task"):
@@ -178,3 +179,64 @@ def test_server_rejects_invalid_request_timeout():
     with pytest.raises(ValueError, match="request_timeout_s"):
         RemoteWorkerServer(registry, token="a-secret-token-that-is-long-enough",
                            request_timeout_s=0)
+
+
+def test_future_dated_nonce_is_retained_until_its_acceptance_window_expires(monkeypatch):
+    server, _ = make_server()
+    try:
+        now = 1_000.0
+        monkeypatch.setattr("rid_v3.remote_workers.time.time", lambda: now)
+        replay = server._server
+        replay.claim_nonce("d" * 32, now + 59.0)
+        # The request remains inside the timestamp window, but its nonce must
+        # not be evicted merely because it was issued slightly in the future.
+        monkeypatch.setattr("rid_v3.remote_workers.time.time", lambda: now + 61.0)
+        with pytest.raises(PermissionError, match="replay detected"):
+            replay.claim_nonce("d" * 32, now + 59.0)
+    finally:
+        server.close()
+
+
+def test_request_frame_has_one_total_read_deadline():
+    server, client = make_server(max_concurrent=1, request_timeout_s=0.25)
+    connection = socket.create_connection(server.address, timeout=1)
+    try:
+        # Drip bytes faster than the per-operation timeout. The total frame
+        # deadline must still expire and release the only worker slot.
+        connection.sendall(b"\x00\x00\x00\x64")
+        for _ in range(8):
+            try:
+                connection.sendall(b"\x00")
+            except OSError:
+                break
+            time.sleep(0.06)
+        time.sleep(0.1)
+        assert client.call("after-drip", "add", 20, 22) == 42
+    finally:
+        connection.close()
+        server.close()
+
+
+def test_remote_worker_rejects_requests_bound_to_an_old_server_epoch():
+    server, _ = make_server()
+    try:
+        old_identity = (server.identity[0], "0" * 32)
+        stale_client = RemoteWorkerClient(
+            *server.address, token="a-secret-token-that-is-long-enough",
+            server_identity=old_identity,
+        )
+        with pytest.raises(RemoteExecutionError, match="different worker server instance"):
+            stale_client.call("stale-epoch", "add", 1, 2)
+    finally:
+        server.close()
+
+
+def test_replay_timestamp_at_exact_ttl_boundary_is_rejected(monkeypatch):
+    server, _ = make_server()
+    try:
+        now = 5_000.0
+        monkeypatch.setattr("rid_v3.remote_workers.time.time", lambda: now)
+        with pytest.raises(PermissionError, match="replay window"):
+            server._server.claim_nonce("e" * 32, now - server._server.nonce_ttl_seconds)
+    finally:
+        server.close()

@@ -128,6 +128,7 @@ def audit_sdist(path: Path) -> None:
             f"{root}/PKG-INFO",
             f"{root}/MANIFEST.in",
             f"{root}/setup.py",
+            f"{root}/tools/audit_artifacts.py",
             f"{root}/src/rid_v3/_native_cpu.c",
             f"{root}/src/ridpy_v3_provider.py",
         }
