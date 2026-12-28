@@ -27,6 +27,8 @@ jobs:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: ${{ matrix.python-version }}
@@ -45,3 +47,35 @@ jobs:
       - name: Qualify exact selection, default selection, and selection lock
         run: |
           "${{ runner.temp }}/ridpy-env/bin/python" packages/rid-v3-core/tools/qualify_version_manager.py
+
+  v2-historical-regression:
+    name: V2 historical regression (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install the preserved V2 provider and historical test dependencies
+        run: |
+          python -m pip install --disable-pip-version-check ".[dev]"
+      - name: Check all frozen V2 source files against their provenance commit
+        run: python packages/ridpy-v2/tools/check_source_parity.py
+      - name: Materialize the exact historical V2 test suite
+        env:
+          RID_V2_SOURCE_COMMIT: 68a7b70119a80dbec6dffe1025a9ff6376538f98ffc36a0557d165bd357b2cff
+        run: |
+          git worktree add --detach "${RUNNER_TEMP}/rid-v2-source" "$RID_V2_SOURCE_COMMIT"
+      - name: Run the complete historical V2 test suite against the packaged V2 source
+        working-directory: ${{ runner.temp }}/rid-v2-source
+        env:
+          PYTHONPATH: ${{ github.workspace }}/packages/ridpy-v2/src
+        run: python -m pytest -q tests
