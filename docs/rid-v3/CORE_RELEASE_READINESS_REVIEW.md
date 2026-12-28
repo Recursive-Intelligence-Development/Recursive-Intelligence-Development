@@ -13,6 +13,6 @@ Use these documents and machine checks for current release work:
 - `V3_PACKAGE_BOUNDARY.md` — current package and runtime boundary.
 - `packages/rid-v3-core/tools/release_readiness.py` — machine-verifiable repository/package boundary audit.
 - `.github/workflows/rid-v3-core-package.yml` — Python 3.10–3.14 package qualification.
-- `.github/workflows/rid-v3-experimental-publish.yml` — protected exact-tag publisher, restricted to stable 3.x.y tags.
+- `.github/workflows/rid-v3-stable-publish.yml` — protected exact-tag publisher, restricted to stable 3.x.y tags.
 
 No human-review gate is defined by the current stable-release contract. Historical narrative in this file must not be used to override the current machine-verifiable criteria.
