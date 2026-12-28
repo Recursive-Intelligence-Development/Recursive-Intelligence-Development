@@ -1,9 +1,9 @@
 # RID V3 Core 3.0.0 Stable Release Qualification Contract
 
 **Status:** qualification contract; not evidence of release readiness  
-**Applies to:** `packages/rid-v3-core` (distribution `rid-v3-core`, import namespace `rid_v3`)  
+**Applies to:** `packages/rid-v3-core` (distribution `ridpy`, import namespace `rid_v3`)  
 **Target:** first stable RID V3 Core release, `3.0.0`  
-**Current candidate:** `rid-v3-core==3.0.0` (not yet published). The already-published `0.1.1` remains historical experimental.  
+**Current candidate:** `ridpy==3.0.0` (not yet published). The already-published `0.1.1` remains historical experimental.  
 **Repository policy:** RID V3 is the sole supported Python implementation. RIDPy V2 must be absent from active source, packaging, CI, publishing workflows, and user-facing release documentation. Historical public registry records are handled separately and are not evidence of V3 readiness.
 
 This document defines objective, machine-verifiable conditions for declaring RID V3 Core 3.0.0 stable. It does not create a tag, publish an artifact, or authorize a release. Historical experimental evidence remains historical and must not be relabelled as 3.0.0 evidence.
