@@ -81,7 +81,7 @@ def main() -> None:
     expected_header = {
         "schema_version": 1,
         "distribution": "ridpy",
-        "import_package": "rid_v3",
+        "import_package": "ridpy",
         "strategy": "reviewed-copy; internal namespace rewrite with additive, provenance-checked package extensions",
     }
     # This records the historical source snapshot, not the current release version.
