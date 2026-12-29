@@ -6,11 +6,13 @@ This package builds the RIDPy V3 provider and the public `ridpy` version dispatc
 
 The earlier RID V3 0.1.1 pre-release used the separate distribution name `rid-v3-core`; it is historical and is not the current `ridpy` distribution. Earlier `ridpy` 1.x releases belong to the retired implementation.
 
-Install the published stable release from the package index:
+Install the latest stable RIDPy release from the package index:
 
 ```bash
-python -m pip install ridpy==3.0.0
+pip install ridpy
 ```
+
+This is the canonical installation command for all future RIDPy versions. Use an exact version pin only when you deliberately need a specific release for reproducibility or compatibility.
 
 For development against a repository checkout, install the local package from the repository root:
 
