@@ -1,7 +1,7 @@
 import pytest
 from itertools import count
 
-from rid_v3.tools import (
+from rid.tools import (
     ToolCall,
     ToolNotFoundError,
     ToolRegistry,
