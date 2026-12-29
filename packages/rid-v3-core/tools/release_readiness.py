@@ -1,4 +1,4 @@
-"""RID V3-only 3.0.0 stable-release tree and policy audit."""
+"""RIDPy 3.1.0 release tree and policy audit."""
 from __future__ import annotations
 
 import json
