@@ -1,8 +1,8 @@
 # RID V3 Core stable tensor API contract
 
-**Status:** proposed stable top-level API contract for `ridpy==3.0.0`; import namespace: `rid_v3`. The already-published `0.1.1` package remains experimental and is not retroactively covered by this contract.
+**Status:** proposed stable top-level API contract for `ridpy==3.1.0`; import namespace: `rid_v3`. The already-published `0.1.1` package remains experimental and is not retroactively covered by this contract.
 
-The names in `rid_v3.__all__` are the complete stable top-level API for 3.0.0. Their parameter names, order, defaults, keyword-only markers, and core semantics are snapshot-tested. Advanced training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental unless explicitly listed in the top-level facade. The prototype namespace remains source/reference material; the installable `ridpy` distribution is the sole supported Python package.
+The names in `rid_v3.__all__` are the complete stable top-level API for 3.1.0. Their parameter names, order, defaults, keyword-only markers, and core semantics are snapshot-tested. Advanced training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental unless explicitly listed in the top-level facade. The prototype namespace remains source/reference material; the installable `ridpy` distribution is the sole supported Python package.
 
 ## 1. Supported imports
 
@@ -41,7 +41,7 @@ management types. They are exported so that the existing
 property is read-only and always returns the engine's one shared budget; its
 configuration cannot be replaced or resized after engine construction.
 
-## 2. Construction and basic inspection
+## 1A. Function-tool execution\n\nRIDPy 3.1.0 adds the explicit function-tool execution API. Import `ToolSpec`, `ToolCall`, `ToolResult`, and `ToolRegistry` from `rid_v3`; full argument validation, dispatch, error, and security semantics are specified in [TOOL_EXECUTION_API.md](TOOL_EXECUTION_API.md). This API validates structured function calls and dispatches only explicitly registered application functions. It does not execute generated source code or provide a sandbox.\n\n## 2. Construction and basic inspection
 
 ### Owning tensor construction
 
