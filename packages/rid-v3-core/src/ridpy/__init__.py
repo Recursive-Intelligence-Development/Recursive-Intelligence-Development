@@ -12,10 +12,23 @@ from rid_v3.nn import (
     ReLU, Sequential, Sigmoid, Tanh, mse_loss,
 )
 from rid_v3.optim import Adagrad, Adam, AdamW, Optimizer, SGD
+from rid_v3.transformer import (
+    Dropout, Embedding, LayerNorm, LogSoftmax, MultiHeadCrossAttention,
+    MultiHeadSelfAttention, PositionalEncoding, Softmax, TransformerDecoder,
+    TransformerDecoderLayer, TransformerEncoder, TransformerEncoderLayer,
+)
+from rid_v3.language_model import (
+    ByteTokenizer, RIDGPT, language_model_loss, load_checkpoint, save_checkpoint,
+)
 
 __all__ = [
     *_core_exports,
     "Parameter", "Module", "Linear", "ReLU", "Tanh", "Sigmoid",
     "LeakyReLU", "GELU", "Flatten", "Sequential", "MSELoss", "mse_loss",
     "Optimizer", "SGD", "Adam", "AdamW", "Adagrad",
+    "Dropout", "Embedding", "LayerNorm", "LogSoftmax", "Softmax",
+    "PositionalEncoding", "MultiHeadSelfAttention", "MultiHeadCrossAttention",
+    "TransformerEncoderLayer", "TransformerEncoder", "TransformerDecoderLayer",
+    "TransformerDecoder", "ByteTokenizer", "RIDGPT", "language_model_loss",
+    "save_checkpoint", "load_checkpoint",
 ]
