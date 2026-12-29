@@ -19,9 +19,9 @@ from ridpy import (
     TensorEngine,
     language_model_loss,
     load_checkpoint,
+    no_grad,
     save_checkpoint,
 )
-from ridpy.autograd import no_grad
 
 
 def parse_args():
