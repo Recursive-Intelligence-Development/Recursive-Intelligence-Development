@@ -1,13 +1,11 @@
 """RID V3 Core package facade.
 
-The names in __all__ define the proposed stable top-level API for 3.0.0.
-The currently published 0.1.1 release remains experimental; compatibility
-guarantees begin only with the first qualified 3.0.0 stable release.
+The names in __all__ define the stable top-level API for RIDPy 3.1.0.
+RIDPy 3.0.0 remains supported; 3.1.0 adds validated function-tool execution.
 
 Advanced training, distributed execution, governance, serving, and multimodal
-APIs remain importable from their modules (and selected facade names remain
-available for experimentation), but are outside the stable top-level contract.
-See docs/rid-v3/TENSOR_API_CONTRACT.md.
+APIs remain importable from their modules unless explicitly exported. See
+docs/rid-v3/TENSOR_API_CONTRACT.md and docs/rid-v3/TOOL_EXECUTION_API.md.
 """
 
 
@@ -47,6 +45,7 @@ from .distributed_checkpoint import load_distributed_checkpoint, save_distribute
 from .governance import CandidatePromotionGate, GovernanceLedger, MetricComparison, PromotionPolicy
 from .candidate_lifecycle import CandidateTrainingLifecycle
 from rid_v3.autograd import jvp
+from .tools import ToolCall, ToolError, ToolNotFoundError, ToolRegistry, ToolResult, ToolSpec, ToolValidationError
 from .serialization import (
     SerializationError,
     UnsupportedFormatError,
