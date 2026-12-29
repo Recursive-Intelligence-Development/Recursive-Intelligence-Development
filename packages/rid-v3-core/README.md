@@ -1,6 +1,6 @@
 # RID V3 Core — isolated research distribution
 
-This subproject builds a separately installable experimental Python distribution named rid-v3-core, imported as rid_v3. It is deliberately separate from RIDPy V2 (distribution ridpy, import namespace rid). The root V2 manifest, namespace, optional PyTorch support, and publication workflow are not part of this package.
+This subproject builds a separately installable Python distribution named rid-v3-core. Its public application import namespace is ridpy; implementation modules remain isolated under rid_v3. This does not modify the released RIDPy V2 distribution, which continues to use the rid namespace.
 
 ## Install from a repository checkout
 
@@ -10,17 +10,30 @@ This research distribution is not published to PyPI. From the repository root, i
 python -m pip install ./packages/rid-v3-core
 ```
 
-Then import the isolated namespace:
+Application scripts use the requested public namespace:
 
 ```python
-from rid_v3 import DType, TensorEngine, add, sum
+from ridpy import DType, TensorEngine, Linear, ReLU, Sequential, MSELoss, Adam
 
-engine = TensorEngine(memory_limit_bytes=1024 * 1024)
-x = engine.tensor([1.0, 2.0], (2,), dtype=DType.FLOAT64, requires_grad=True)
-loss = sum(add(x, x))
-loss.backward()
-print(x.grad.to_flat_list())
+engine = TensorEngine(memory_limit_bytes=64 * 1024 * 1024)
+model = Sequential(
+    Linear(2, 8, engine=engine, seed=7),
+    ReLU(),
+    Linear(8, 1, engine=engine, seed=11),
+)
+inputs = engine.tensor([[0.0, 1.0], [1.0, 0.0]], (2, 2), dtype=DType.FLOAT64)
+targets = engine.tensor([[1.0], [0.0]], (2, 1), dtype=DType.FLOAT64)
+optimizer = Adam(model.parameters(), learning_rate=0.01)
+loss_fn = MSELoss()
+for _ in range(100):
+    optimizer.zero_grad()
+    loss = loss_fn(model(inputs), targets)
+    loss.backward()
+    optimizer.step()
+print("final loss:", loss.to_flat_list())
 ```
+
+The public facade re-exports the core tensor API, neural-network modules, and optimizers. New application code should import from ridpy rather than the internal rid_v3 namespace.
 
 The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) documents the current research API and its limitations. It is not a stability or compatibility promise.
 
