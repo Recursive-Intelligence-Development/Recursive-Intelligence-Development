@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 PUBLIC_PACKAGE_FILES = {"ridpy/__init__.py"}
-PUBLIC_RID_FILES = {"rid/__init__.py", "rid/tools.py"}
+PUBLIC_RID_FILES = {"rid/tools.py"}
 PUBLIC_MODULE_FILES = {"ridpy_v3_provider.py"}
 
 PACKAGE_FILES = {
@@ -62,7 +62,7 @@ def audit_wheel(path: Path) -> None:
         public_package = {name for name in files if name.startswith("ridpy/")}
         public_rid = {name for name in files if name.startswith("rid/")}
         if public_rid != PUBLIC_RID_FILES:
-            raise ValueError(f"wheel RID public namespace mismatch: {sorted(public_rid)}")
+            raise ValueError(f"wheel RID namespace boundary mismatch (V3 must not ship rid/__init__.py): {sorted(public_rid)}")
         if public_package != PUBLIC_PACKAGE_FILES:
             raise ValueError(f"wheel public import facade mismatch: {sorted(public_package)}")
         native_extensions = {
@@ -154,7 +154,7 @@ def audit_sdist(path: Path) -> None:
             raise ValueError("sdist V3 provider bridge inventory mismatch")
         if actual_public_rid != expected_public_rid:
             raise ValueError(
-                "sdist RID public namespace mismatch; "
+                "sdist RID namespace boundary mismatch (V3 must not ship rid/__init__.py); "
                 f"missing={sorted(expected_public_rid - actual_public_rid)}, "
                 f"unexpected={sorted(actual_public_rid - expected_public_rid)}"
             )
@@ -185,7 +185,7 @@ def main() -> None:
         audit_sdist(sdists[0])
     except (OSError, ValueError, KeyError, tarfile.TarError, zipfile.BadZipFile) as exc:
         raise SystemExit(f"artifact audit failed: {exc}") from exc
-    print("wheel/sdist audit passed: safe unique members, exact V3 module inventory, required metadata, no V2/prototype leakage")
+    print("wheel/sdist audit passed: safe unique members, exact V3 inventory, namespace-safe rid.tools, required metadata, no prototype leakage")
 
 
 if __name__ == "__main__":

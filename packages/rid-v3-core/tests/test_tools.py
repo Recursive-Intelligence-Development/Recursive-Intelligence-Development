@@ -105,8 +105,6 @@ def test_duplicate_registration_is_rejected():
 
 
 def test_public_namespace_and_v3_compatibility_reexport():
-    from rid import ToolRegistry as PublicRegistry
     from rid_v3.tools import ToolRegistry as CompatibilityRegistry
 
-    assert PublicRegistry is ToolRegistry
     assert CompatibilityRegistry is ToolRegistry

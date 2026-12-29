@@ -14,14 +14,14 @@ except ModuleNotFoundError:
 
 
 def _project_section(source: str) -> str:
-    match = re.search(r"(?ms)^\[project\]\s*(.*?)(?=^\[|\Z)", source)
+    match = re.search(r"(?ms)^\\[project\\]\\s*(.*?)(?=^\\[|\\Z)", source)
     if not match:
         raise ValueError("missing [project] metadata section")
     return match.group(1)
 
 
 def _field(section: str, name: str) -> str:
-    match = re.search(rf'(?m)^{re.escape(name)}\s*=\s*"([^"]+)"', section)
+    match = re.search(rf'(?m)^{re.escape(name)}\\s*=\\s*"([^"]+)"', section)
     if not match:
         raise ValueError(f"missing project field: {name}")
     return match.group(1)
@@ -38,12 +38,19 @@ def audit_release_tree(root: Path) -> dict:
 
     checks = {
         "v3_distribution_name": _field(package_project, "name") == "ridpy",
-        "v3_version_policy": bool(re.fullmatch(r"3\.\d+\.\d+", _field(package_project, "version"))),
+        "v3_version_policy": bool(re.fullmatch(r"3\\.\\d+\\.\\d+", _field(package_project, "version"))),
         "v3_python_floor": _field(package_project, "requires-python") == ">=3.10",
-        "v3_has_no_mandatory_runtime_dependencies": not re.search(r"(?m)^dependencies\s*=", package_project),
+        "v3_has_no_mandatory_runtime_dependencies": not re.search(r"(?m)^dependencies\\s*=", package_project),
         "legacy_root_python_manifest_absent": not (root / "pyproject.toml").exists(),
         "legacy_root_manifest_absent": not (root / "MANIFEST.in").exists(),
-        "public_rid_tools_namespace_present": all((package / "src" / name).is_file() for name in ("rid/__init__.py", "rid/tools.py")),
+        "public_rid_tools_namespace_present": (
+            (package / "src" / "rid" / "tools.py").is_file()
+            and not (package / "src" / "rid" / "__init__.py").exists()
+        ),
+        "namespace_package_discovery_enabled": bool(re.search(
+            r"(?ms)^\\[tool\\.setuptools\\.packages\\.find\\].*?^namespaces\\s*=\\s*true\\s*$",
+            package_text,
+        )),
         "legacy_pypi_publisher_absent": not (root / ".github" / "workflows" / "pypi-publish.yml").exists(),
         "stable_v3_publisher_present": (root / ".github" / "workflows" / "rid-v3-stable-publish.yml").is_file(),
         "experimental_v3_publisher_name_absent": not (root / ".github" / "workflows" / "rid-v3-experimental-publish.yml").exists(),
@@ -90,7 +97,7 @@ def audit_release_tree(root: Path) -> dict:
     }
     missing, unexpected = sorted(PACKAGE_FILES - actual), sorted(actual - PACKAGE_FILES)
     actual_rid = {path.relative_to(source_root / "rid").as_posix() for path in (source_root / "rid").rglob("*.py")}
-    checks["exact_python_module_inventory"] = not missing and not unexpected and actual_rid == {"__init__.py", "tools.py"}
+    checks["exact_python_module_inventory"] = not missing and not unexpected and actual_rid == {"tools.py"}
 
     codeql_path = root / ".github" / "workflows" / "rid-v3-codeql.yml"
     codeql_text = codeql_path.read_text(encoding="utf-8") if codeql_path.is_file() else ""

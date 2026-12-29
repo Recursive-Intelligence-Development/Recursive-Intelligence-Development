@@ -31,4 +31,4 @@ include-package-data = false
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["rid_v3", "rid_v3.*", "ridpy", "rid", "rid.*"]
-namespaces = false
+namespaces = true
