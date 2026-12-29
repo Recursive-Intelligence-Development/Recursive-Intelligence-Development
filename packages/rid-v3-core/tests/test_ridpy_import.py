@@ -10,8 +10,8 @@ def test_ridpy_exports_native_trainable_model_api():
         ReLU(),
         Linear(4, 1, engine=engine, seed=11),
     )
-    inputs = engine.tensor([[0.0, 1.0], [1.0, 0.0]], (2, 2), dtype=DType.FLOAT64)
-    targets = engine.tensor([[1.0], [0.0]], (2, 1), dtype=DType.FLOAT64)
+    inputs = engine.tensor([0.0, 1.0, 1.0, 0.0], (2, 2), dtype=DType.FLOAT64)
+    targets = engine.tensor([1.0, 0.0], (2, 1), dtype=DType.FLOAT64)
 
     prediction = model(inputs)
     loss = MSELoss()(prediction, targets)
