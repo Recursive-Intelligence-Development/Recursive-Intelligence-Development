@@ -234,9 +234,11 @@ class ToolRegistry:
         return ToolResult(call.call_id, call.name, output=output)
 
     def execute_many(self, calls) -> list[ToolResult]:
-        batch = list(calls)
-        if len(batch) > self.max_calls:
-            raise ToolValidationError(
-                f"tool batch exceeds max_calls={self.max_calls}"
-            )
+        batch = []
+        for call in calls:
+            if len(batch) >= self.max_calls:
+                raise ToolValidationError(
+                    f"tool batch exceeds max_calls={self.max_calls}"
+                )
+            batch.append(call)
         return [self.execute(call) for call in batch]
