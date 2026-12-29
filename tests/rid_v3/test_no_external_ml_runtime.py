@@ -19,6 +19,9 @@ FORBIDDEN_ROOTS = {
 
 
 def _is_forbidden_module(name: str) -> bool:
+    if name == "rid.tools":
+        # Canonical RIDPy tool API; this is not the legacy V2 runtime.
+        return False
     root = name.split(".", 1)[0]
     return root in FORBIDDEN_ROOTS
 
