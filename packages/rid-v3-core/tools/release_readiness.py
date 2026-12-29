@@ -122,7 +122,7 @@ def audit_release_tree(root: Path) -> dict:
         "failures": failures,
         "missing_modules": tuple(missing),
         "unexpected_modules": tuple(unexpected),
-        "scope": "RID V3-only 3.0.0 release candidate; no publication performed",
+        "scope": "RIDPy 3.1.0 release candidate; no publication performed",
     }
 
 
