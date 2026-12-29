@@ -10,9 +10,9 @@ def _run_import(tmp_path: Path, *, with_v2: bool) -> subprocess.CompletedProcess
     site_packages = tmp_path / "site-packages"
     rid = site_packages / "rid"
     rid.mkdir(parents=True)
-    (rid / "tools.py").write_text("V3_TOOL_API = 'available'\\n", encoding="utf-8")
+    (rid / "tools.py").write_text("V3_TOOL_API = 'available'\n", encoding="utf-8")
     if with_v2:
-        (rid / "__init__.py").write_text("__version__ = '2.0.0'\\n", encoding="utf-8")
+        (rid / "__init__.py").write_text("__version__ = '2.0.0'\n", encoding="utf-8")
     env = dict(os.environ)
     env["PYTHONPATH"] = str(site_packages)
     return subprocess.run(
