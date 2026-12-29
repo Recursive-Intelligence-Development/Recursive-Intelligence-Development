@@ -5,3 +5,4 @@ include src/rid_v3/_native_cpu.c
 include src/ridpy/__init__.py
 include src/ridpy_v3_provider.py
 include tools/audit_artifacts.py
+include src/rid/tools.py

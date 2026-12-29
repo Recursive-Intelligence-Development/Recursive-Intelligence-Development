@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "rid_v3"
-FORBIDDEN = {"rid", "numpy", "torch", "tensorflow", "jax", "scipy", "sklearn", "keras", "autograd", "torch_geometric"}
+FORBIDDEN = {"numpy", "torch", "tensorflow", "jax", "scipy", "sklearn", "keras", "autograd", "torch_geometric"}
 
 class ImportAudit(ast.NodeVisitor):
     def __init__(self, path: Path):
@@ -58,7 +58,7 @@ def main():
     for name in sorted(imports):
         if name in FORBIDDEN:
             violations.append(f"forbidden runtime import: {name}")
-        elif name not in sys.stdlib_module_names and name != "rid_v3":
+        elif name not in sys.stdlib_module_names and name not in {"rid", "rid_v3"}:
             violations.append(f"undeclared non-standard-library runtime import: {name}")
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     runtime = project.get("dependencies", [])

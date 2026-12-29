@@ -1,4 +1,4 @@
-"""RID V3-only 3.0.0 stable-release tree and policy audit."""
+"""RIDPy 3.1.0 release tree and policy audit."""
 from __future__ import annotations
 
 import json
@@ -43,7 +43,15 @@ def audit_release_tree(root: Path) -> dict:
         "v3_has_no_mandatory_runtime_dependencies": not re.search(r"(?m)^dependencies\s*=", package_project),
         "legacy_root_python_manifest_absent": not (root / "pyproject.toml").exists(),
         "legacy_root_manifest_absent": not (root / "MANIFEST.in").exists(),
-        "legacy_rid_namespace_absent": not (root / "src" / "rid").exists(),
+        "namespace_coexistence_regression_tests_present": (package / "tests" / "test_rid_namespace_coexistence.py").is_file(),
+        "public_rid_tools_namespace_present": (
+            (package / "src" / "rid" / "tools.py").is_file()
+            and not (package / "src" / "rid" / "__init__.py").exists()
+        ),
+        "namespace_package_discovery_enabled": bool(re.search(
+            r"(?ms)^\[tool\.setuptools\.packages\.find\].*?^namespaces\s*=\s*true\s*$",
+            package_text,
+        )),
         "legacy_pypi_publisher_absent": not (root / ".github" / "workflows" / "pypi-publish.yml").exists(),
         "stable_v3_publisher_present": (root / ".github" / "workflows" / "rid-v3-stable-publish.yml").is_file(),
         "experimental_v3_publisher_name_absent": not (root / ".github" / "workflows" / "rid-v3-experimental-publish.yml").exists(),
@@ -89,7 +97,8 @@ def audit_release_tree(root: Path) -> dict:
         for path in (source_root / "rid_v3").rglob("*.py")
     }
     missing, unexpected = sorted(PACKAGE_FILES - actual), sorted(actual - PACKAGE_FILES)
-    checks["exact_python_module_inventory"] = not missing and not unexpected
+    actual_rid = {path.relative_to(source_root / "rid").as_posix() for path in (source_root / "rid").rglob("*.py")}
+    checks["exact_python_module_inventory"] = not missing and not unexpected and actual_rid == {"tools.py"}
 
     codeql_path = root / ".github" / "workflows" / "rid-v3-codeql.yml"
     codeql_text = codeql_path.read_text(encoding="utf-8") if codeql_path.is_file() else ""
@@ -121,7 +130,7 @@ def audit_release_tree(root: Path) -> dict:
         "failures": failures,
         "missing_modules": tuple(missing),
         "unexpected_modules": tuple(unexpected),
-        "scope": "RID V3-only 3.0.0 release candidate; no publication performed",
+        "scope": "RIDPy 3.1.0 release candidate; no publication performed",
     }
 
 

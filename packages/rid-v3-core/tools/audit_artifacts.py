@@ -7,6 +7,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 PUBLIC_PACKAGE_FILES = {"ridpy/__init__.py"}
+PUBLIC_RID_FILES = {"rid/tools.py"}
 PUBLIC_MODULE_FILES = {"ridpy_v3_provider.py"}
 
 PACKAGE_FILES = {
@@ -15,7 +16,7 @@ PACKAGE_FILES = {
     *(f"rid_v3/{name}" for name in (
         "__init__.py", "autograd.py", "candidate_lifecycle.py", "data.py", "distributed.py", "distributed_checkpoint.py", "governance.py", "process_training.py", "process_workers.py", "remote_workers.py", "dtype.py", "evaluation.py", "multimodal.py", "runtime_governance.py", "kernels.py", "linalg.py",
         "memory.py", "ops.py", "serialization.py", "storage_comparison.py",
-        "tensor.py", "custom.py", "nn.py", "optim.py", "training.py", "training_system.py", "training_orchestration.py", "model_lifecycle.py", "serving.py", "serving_reliability.py", "serving_slo.py", "transformer.py",
+        "tensor.py", "custom.py", "nn.py", "optim.py", "tools.py", "training.py", "training_system.py", "training_orchestration.py", "model_lifecycle.py", "serving.py", "serving_reliability.py", "serving_slo.py", "transformer.py",
     )),
 }
 
@@ -59,6 +60,9 @@ def audit_wheel(path: Path) -> None:
 
         package = {name for name in files if name.startswith("rid_v3/")}
         public_package = {name for name in files if name.startswith("ridpy/")}
+        public_rid = {name for name in files if name.startswith("rid/")}
+        if public_rid != PUBLIC_RID_FILES:
+            raise ValueError(f"wheel RID namespace boundary mismatch (V3 must not ship rid/__init__.py): {sorted(public_rid)}")
         if public_package != PUBLIC_PACKAGE_FILES:
             raise ValueError(f"wheel public import facade mismatch: {sorted(public_package)}")
         native_extensions = {
@@ -94,13 +98,13 @@ def audit_wheel(path: Path) -> None:
             for name in files
         ):
             raise ValueError("wheel missing Apache-2.0 license text")
-        allowed_roots = {"rid_v3", "ridpy", info, "ridpy_v3_provider.py"}
+        allowed_roots = {"rid_v3", "ridpy", "rid", info, "ridpy_v3_provider.py"}
         if not PUBLIC_MODULE_FILES <= files:
             raise ValueError("wheel missing the RIDPy V3 provider bridge")
         if {name.split("/", 1)[0] for name in files} != allowed_roots:
             raise ValueError("wheel contains unexpected top-level files")
-        if any("prototypes/" in name or name.startswith("rid/") for name in names):
-            raise ValueError("prototype or V2 files leaked into wheel")
+        if any("prototypes/" in name for name in names):
+            raise ValueError("prototype files leaked into wheel")
 
 
 def audit_sdist(path: Path) -> None:
@@ -131,6 +135,7 @@ def audit_sdist(path: Path) -> None:
             f"{root}/tools/audit_artifacts.py",
             f"{root}/src/rid_v3/_native_cpu.c",
             f"{root}/src/ridpy_v3_provider.py",
+            *(f"{root}/src/{item}" for item in PUBLIC_RID_FILES),
         }
         if not required <= files:
             raise ValueError(f"sdist missing required files: {sorted(required - files)}")
@@ -141,10 +146,18 @@ def audit_sdist(path: Path) -> None:
         actual_package = {name for name in files if name.startswith(prefix + "src/rid_v3/")}
         actual_public_package = {name for name in files if name.startswith(prefix + "src/ridpy/")}
         expected_public_package = {prefix + "src/" + item for item in PUBLIC_PACKAGE_FILES}
+        actual_public_rid = {name for name in files if name.startswith(prefix + "src/rid/")}
+        expected_public_rid = {prefix + "src/" + item for item in PUBLIC_RID_FILES}
         actual_public_modules = {name for name in files if name.startswith(prefix + "src/") and name[len(prefix + "src/"):] in PUBLIC_MODULE_FILES}
         expected_public_modules = {prefix + "src/" + item for item in PUBLIC_MODULE_FILES}
         if actual_public_modules != expected_public_modules:
             raise ValueError("sdist V3 provider bridge inventory mismatch")
+        if actual_public_rid != expected_public_rid:
+            raise ValueError(
+                "sdist RID namespace boundary mismatch (V3 must not ship rid/__init__.py); "
+                f"missing={sorted(expected_public_rid - actual_public_rid)}, "
+                f"unexpected={sorted(actual_public_rid - expected_public_rid)}"
+            )
         if actual_public_package != expected_public_package:
             raise ValueError(
                 "sdist public import facade mismatch; "
@@ -157,8 +170,8 @@ def audit_sdist(path: Path) -> None:
                 f"missing={sorted(expected_package - actual_package)}, "
                 f"unexpected={sorted(actual_package - expected_package)}"
             )
-        if any("/prototypes/" in name or "/src/rid/" in name for name in files):
-            raise ValueError("prototype or V2 files leaked into sdist")
+        if any("/prototypes/" in name for name in files):
+            raise ValueError("prototype files leaked into sdist")
 
 
 def main() -> None:
@@ -172,7 +185,7 @@ def main() -> None:
         audit_sdist(sdists[0])
     except (OSError, ValueError, KeyError, tarfile.TarError, zipfile.BadZipFile) as exc:
         raise SystemExit(f"artifact audit failed: {exc}") from exc
-    print("wheel/sdist audit passed: safe unique members, exact V3 module inventory, required metadata, no V2/prototype leakage")
+    print("wheel/sdist audit passed: safe unique members, exact V3 inventory, namespace-safe rid.tools, required metadata, no prototype leakage")
 
 
 if __name__ == "__main__":
