@@ -1,6 +1,6 @@
 # RIDPy 3.0.0 — Native AI development and training
 
-This package builds the RIDPy V3 provider and the public `ridpy` version dispatcher. **RIDPy 3.0.0 is published.** The separately packaged `ridpy-v2==2.0.0` provider preserves V2 compatibility. Both providers register through the `ridpy.versions` entry-point group and can coexist in one environment.
+This package builds the RIDPy V3 provider and the public `ridpy` version dispatcher. **RIDPy 3.0.0 is the current published release; this branch stages the next 3.1.0 release and does not publish it.** The separately packaged `ridpy-v2==2.0.0` provider preserves V2 compatibility. Both providers register through the `ridpy.versions` entry-point group and can coexist in one environment.
 
 ## Installation
 
@@ -48,7 +48,7 @@ The default selects the newest installed stable provider:
 ```python
 import ridpy
 
-print(ridpy.__version__)  # 3.0.0 when V3 and V2 are installed
+print(ridpy.__version__)  # 3.1.0 after the next release is installed
 ```
 
 Select V2 explicitly before accessing any RIDPy API or submodule:
@@ -74,6 +74,8 @@ A missing exact version raises `VersionNotInstalledError`; malformed or prerelea
 - Model export/import, architecture fingerprints, integrity-checked inference bundles, and bounded in-process inference serving with model-version snapshots, batching, deadlines, and reliability/SLO metrics.\n- Explicit, JSON-Schema-validated function-tool registration and execution through `rid_v3.tools.ToolRegistry`, with bounded dispatch and structured results.
 - Distributed execution foundations: worker scheduling, local process workers, process-backed synchronous training, authenticated JSON-RPC worker transport, and checkpoint-based recovery.
 - Candidate promotion/governance ledgers and multimodal tensor batching with masks and mean-fusion foundations (not modality encoders).
+
+The function-tool API is available from `rid_v3.tools` (or `ridpy.tools` after selecting the V3 provider). It is an application-level allowlist/validation/dispatch facility, not an internet search engine. RID-GPT supplies the web-search adapter and manages its provider key, timeout, and rate limits. See [function-tool execution](../../docs/rid-v3/TOOL_EXECUTION_API.md).
 
 RIDPy provides the building blocks to create and train AI models: native tensors, automatic differentiation, trainable modules, neural-network layers, transformer components, loss functions, optimizers, data loading, training loops, evaluation, checkpoints, model export, and inference. You can define your own model architectures and train them with RIDPy's native CPU stack without installing PyTorch, TensorFlow, or NumPy. The stable 3.0.0 guarantee covers the documented top-level tensor API in `ridpy.__all__`; additional capabilities are exposed through their documented submodules, and APIs still under development are identified below.
 
