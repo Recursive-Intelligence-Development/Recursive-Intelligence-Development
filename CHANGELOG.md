@@ -1,25 +1,25 @@
 # Changelog
 
-## RID V3 Core 3.0.0 — stable release candidate (not published)
+## RIDPy 3.1.0 — upcoming release
 
-- Sets the package version to 3.0.0 and defines the stable top-level tensor API in `rid_v3.__all__`.
-- Adds an exact public export and call-signature compatibility snapshot.
-- Retains advanced training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs as experimental and outside the 3.x top-level compatibility guarantee.
-- Removes the legacy root implementation and non-V3 language/package integrations from the active repository.
-- Restricts the protected publisher to stable `v3.x.y` tags. No tag or PyPI publication has been performed.
+- Adds an explicit function-tool registry with provider-neutral JSON Schema declarations, validated argument dispatch, bounded batches, and structured results.
+- Documents the security boundary: registered functions are trusted application code; the registry is not a sandbox and does not execute generated Python.
+- Adds the package artifact inventory and cross-version qualification coverage for the new tool module.
+- Stages the 3.1.0 provider metadata. This release is not published until the full qualification matrix and artifact checks pass.
 
-## RID V3 Core 0.1.1 — experimental release
+## RIDPy 3.0.0 — stable release
 
-- Published the isolated `rid-v3-core==0.1.1` distribution with the `rid_v3` import namespace.
+- Publishes the stable `ridpy==3.0.0` distribution and the `rid_v3` implementation namespace.
+- Defines the stable top-level tensor API and its compatibility contract.
+- Provides native CPU tensor operations, autodiff, neural-network and transformer primitives, optimizers, training orchestration, model lifecycle, inference serving, and distributed execution foundations.
+- Preserves the separately packaged RIDPy V2 compatibility provider.
+
+## RID V3 Core 0.1.1 — historical pre-release
+
+- Published the isolated `rid-v3-core==0.1.1` distribution with the `rid_v3` import namespace before the stable `ridpy` distribution.
 - Qualified wheel and source-distribution builds on Python 3.10–3.14.
-- Added and qualified native CPU tensor operations, autodiff, neural-network and transformer reference components, optimizers, training orchestration, model lifecycle, in-process serving, distributed execution foundations, candidate governance, and multimodal batching/fusion foundations.
+- Added native CPU tensor operations, autodiff, neural-network and transformer components, optimizers, training orchestration, model lifecycle, in-process serving, distributed execution foundations, candidate governance, and multimodal batching/fusion foundations.
 - Added artifact-boundary auditing, dependency/import auditing, CycloneDX SBOM generation and verification, license inventory, and exact-source build provenance.
 - Preserved explicit limitations: CPU reference semantics, no general GPU acceleration, no network-facing serving listener, no production cluster scheduler, and bounded higher-order autodiff/multimodal support.
 
-Install:
-
-```bash
-python -m pip install "rid-v3-core==0.1.1"
-```
-
-This is an experimental research release, not a stable API or production-readiness claim. The first stable release target is 3.0.0 and remains subject to the objective qualification contract.
+The 0.1.1 distribution is historical and is not the current `ridpy` package.
