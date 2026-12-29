@@ -140,7 +140,7 @@ class RIDGPT(Module):
                 scaled = [float(value) / float(temperature) for value in row]
                 maximum = max(scaled)
                 weights = [__import__("math").exp(value - maximum) for value in scaled]
-                threshold = rng.random() * sum(weights)
+                threshold = rng.random() * __import__("math").fsum(weights)
                 cumulative = 0.0
                 selected = len(weights) - 1
                 for index, weight in enumerate(weights):
