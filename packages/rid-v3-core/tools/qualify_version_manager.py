@@ -26,7 +26,7 @@ except ValueError:
     pass
 else:
     raise AssertionError("prerelease selection was accepted")
-from ridpy import Tensor, TensorEngine\nfrom ridpy.tools import ToolRegistry, ToolSpec\nregistry = ToolRegistry()\nregistry.register(ToolSpec("ping", lambda: "pong"))\nassert registry.execute({"function": {"name": "ping", "arguments": "{}"}}).output == "pong"
+from ridpy import Tensor, TensorEngine\nfrom rid.tools import ToolRegistry, ToolSpec\nregistry = ToolRegistry()\nregistry.register(ToolSpec("ping", lambda: "pong"))\nassert registry.execute({"function": {"name": "ping", "arguments": "{}"}}).output == "pong"
 assert Tensor is not None and TensorEngine is not None
 """)
 
