@@ -14,7 +14,6 @@ from typing import Any, Callable, Mapping
 
 
 _NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]{0,63}$")
-_MISSING = object()
 
 
 class ToolError(ValueError):
@@ -135,7 +134,7 @@ def _matches_type(value: Any, expected: str) -> bool:
     if expected == "integer":
         return type(value) is int
     if expected == "number":
-        return type(value) in (int, float) and (type(value) is int or value == value)
+        return type(value) is int or (type(value) is float and math.isfinite(value))
     if expected == "boolean":
         return type(value) is bool
     if expected == "object":
