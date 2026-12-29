@@ -1,6 +1,6 @@
 # RID V3 Core — isolated research distribution
 
-This subproject builds a separately installable experimental Python distribution named rid-v3-core, imported as rid_v3. It is deliberately separate from RIDPy V2 (distribution ridpy, import namespace rid). The root V2 manifest, namespace, optional PyTorch support, and publication workflow are not part of this package.
+This subproject builds a separately installable Python distribution named rid-v3-core. Its public application import namespace is ridpy; implementation modules remain isolated under rid_v3. This does not modify the released RIDPy V2 distribution, which continues to use the rid namespace.
 
 ## Install from a repository checkout
 
@@ -10,17 +10,30 @@ This research distribution is not published to PyPI. From the repository root, i
 python -m pip install ./packages/rid-v3-core
 ```
 
-Then import the isolated namespace:
+Application scripts use the requested public namespace:
 
 ```python
-from rid_v3 import DType, TensorEngine, add, sum
+from ridpy import DType, TensorEngine, Linear, ReLU, Sequential, MSELoss, Adam
 
-engine = TensorEngine(memory_limit_bytes=1024 * 1024)
-x = engine.tensor([1.0, 2.0], (2,), dtype=DType.FLOAT64, requires_grad=True)
-loss = sum(add(x, x))
-loss.backward()
-print(x.grad.to_flat_list())
+engine = TensorEngine(memory_limit_bytes=64 * 1024 * 1024)
+model = Sequential(
+    Linear(2, 8, engine=engine, seed=7),
+    ReLU(),
+    Linear(8, 1, engine=engine, seed=11),
+)
+inputs = engine.tensor([[0.0, 1.0], [1.0, 0.0]], (2, 2), dtype=DType.FLOAT64)
+targets = engine.tensor([[1.0], [0.0]], (2, 1), dtype=DType.FLOAT64)
+optimizer = Adam(model.parameters(), learning_rate=0.01)
+loss_fn = MSELoss()
+for _ in range(100):
+    optimizer.zero_grad()
+    loss = loss_fn(model(inputs), targets)
+    loss.backward()
+    optimizer.step()
+print("final loss:", loss.to_flat_list())
 ```
+
+The public facade re-exports the core tensor API, neural-network modules, and optimizers. New application code should import from ridpy rather than the internal rid_v3 namespace.
 
 The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) documents the current research API and its limitations. It is not a stability or compatibility promise.
 
@@ -428,3 +441,45 @@ release gate.
 RID v3 remains experimental at version `0.1.0`; it is not stable or production-ready. CPU-only experimental prerelease qualification passed on exact code head `6f7b6d21d38bda345af664b3b41293a4562caba47ee50b7281f0d2b4d5e8de56` (requalified 2026-12-26/27): Python compatibility workflow `51990993347` passed 5/5, package qualification workflow `51990993358` passed 5/5, and storage/integration workflow `51990993348` passed all 58 steps. Package qualification includes clean wheel and source-distribution installs, installed-wheel tests, source parity, dependency-boundary checks, artifact audits, license inventory, CycloneDX SBOM verification, static correctness lint, and `pip-audit`. Process training drains sibling tasks after failure, bounds draining when a task timeout is configured, and refuses replay until the worker pool is idle; both behaviors have regression coverage. The optional CUDA adapter remains unqualified and is excluded from the supported release surface; no GPU acceleration or hardware pass is claimed. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md).
 
 CI qualification uses a 45-second per-test timeout for package and worker regression tests. Process-worker context-manager teardown is non-blocking when the body raises, so failures are reported without waiting indefinitely for a broken worker.
+
+
+### RID-GPT language model
+
+The package includes a decoder-only, GPT-style language model built from RID's native Transformer primitives. The implementation uses RID Tensor operations and RID reverse-mode autodiff for training; it does not load pretrained weights or import PyTorch, TensorFlow, NumPy, or another numerical runtime.
+
+Install the isolated package from the repository root:
+
+```bash
+python -m pip install ./packages/rid-v3-core
+```
+
+Prepare a UTF-8 plain-text corpus (for example, `data/train.txt`) and train from scratch:
+
+```bash
+python examples/train_rid_gpt.py --data data/train.txt --steps 2000
+```
+
+The CLI writes a JSON model checkpoint to `checkpoints/rid-gpt.json`. Continue from saved model weights with:
+
+```bash
+python examples/train_rid_gpt.py --data data/train.txt --resume --steps 2000
+```
+
+The default architecture is six causal Transformer encoder blocks used as a decoder-only stack, eight attention heads, width 256, and context length 128 for the training CLI. The model API supports configurable vocabulary, width, heads, layers, context length, feed-forward width, and dropout. The model predicts the next token at every sequence position; training uses next-token negative log likelihood and AdamW.
+
+Application imports stay on the public facade:
+
+```python
+from ridpy import (
+    ByteTokenizer, DType, RIDGPT, TensorEngine,
+    language_model_loss, no_grad, save_checkpoint, load_checkpoint,
+)
+
+engine = TensorEngine(memory_limit_bytes=4 * 1024**3)
+model = RIDGPT(engine=engine, width=256, heads=8, layers=6, context_length=128)
+tokenizer = ByteTokenizer()
+```
+
+The initial tokenizer is deterministic UTF-8 byte-level encoding with BOS/EOS/PAD reserved IDs; it is not a BPE or SentencePiece tokenizer. The current attention implementation is a native CPU reference path without fused kernels or KV caching. It prioritizes RID-owned execution and inspectable correctness over training throughput. The default model is a meaningful Transformer architecture, but useful language capability depends on corpus quality, token count, compute budget, optimization, and measured validation results. No benchmark, convergence result, or production readiness is claimed until the model is actually trained and qualified.
+
+Checkpoint files store architecture metadata and model weights as JSON. The current training CLI resumes model weights but starts a fresh optimizer state; exact optimizer-state continuation is not yet provided by this example.

@@ -12,7 +12,7 @@ PACKAGE_FILES = {
     *(f"rid_v3/{name}" for name in (
         "__init__.py", "autograd.py", "candidate_lifecycle.py", "data.py", "distributed.py", "distributed_checkpoint.py", "governance.py", "process_training.py", "process_workers.py", "remote_workers.py", "dtype.py", "evaluation.py", "multimodal.py", "runtime_governance.py", "kernels.py", "linalg.py",
         "memory.py", "ops.py", "serialization.py", "storage_comparison.py",
-        "tensor.py", "custom.py", "nn.py", "optim.py", "training.py", "training_system.py", "training_orchestration.py", "model_lifecycle.py", "serving.py", "serving_reliability.py", "serving_slo.py", "transformer.py",
+        "tensor.py", "custom.py", "nn.py", "optim.py", "training.py", "training_system.py", "training_orchestration.py", "model_lifecycle.py", "serving.py", "serving_reliability.py", "serving_slo.py", "transformer.py", "language_model.py",
     )),
 }
 
@@ -54,13 +54,13 @@ def audit_wheel(path: Path) -> None:
                     raise ValueError(f"wheel contains non-regular file: {name}")
                 files.add(name)
 
-        package = {name for name in files if name.startswith("rid_v3/")}
+        package = {name for name in files if name.startswith(("rid_v3/", "ridpy/"))}
         native_extensions = {
             name for name in package
             if name.startswith("rid_v3/_native_cpu.")
             and name.endswith((".so", ".pyd", ".dylib"))
         }
-        if len(native_extensions) > 1 or package - native_extensions != PACKAGE_FILES:
+        if len(native_extensions) > 1 or package - native_extensions != (PACKAGE_FILES | {"ridpy/__init__.py"}):
             raise ValueError(f"wheel package boundary mismatch: {sorted(package)}")
         info_dirs = {
             name.split("/", 1)[0]
@@ -83,7 +83,7 @@ def audit_wheel(path: Path) -> None:
             for name in files
         ):
             raise ValueError("wheel missing Apache-2.0 license text")
-        allowed_roots = {"rid_v3", info}
+        allowed_roots = {"rid_v3", "ridpy", info}
         if {name.split("/", 1)[0] for name in files} != allowed_roots:
             raise ValueError("wheel contains unexpected top-level files")
         if any("prototypes/" in name or name.startswith("rid/") for name in names):
@@ -122,8 +122,9 @@ def audit_sdist(path: Path) -> None:
         expected_package = {
             *(prefix + "src/" + item for item in PACKAGE_FILES),
             prefix + "src/rid_v3/_native_cpu.c",
+            prefix + "src/ridpy/__init__.py",
         }
-        actual_package = {name for name in files if name.startswith(prefix + "src/rid_v3/")}
+        actual_package = {name for name in files if name.startswith((prefix + "src/rid_v3/", prefix + "src/ridpy/"))}
         if actual_package != expected_package:
             raise ValueError(
                 "sdist package inventory mismatch; "
