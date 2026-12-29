@@ -1,4 +1,5 @@
 import pytest
+from itertools import count
 
 from rid_v3.tools import (
     ToolCall,
@@ -93,6 +94,8 @@ def test_batch_is_bounded_and_ordered():
     assert [item.output["query"] for item in results] == ["first", "second"]
     with pytest.raises(ToolValidationError):
         tools.execute_many([ToolCall("search", {"query": str(i)}) for i in range(3)])
+    with pytest.raises(ToolValidationError):
+        tools.execute_many(ToolCall("search", {"query": str(i)}) for i in count())
 
 
 def test_duplicate_registration_is_rejected():
