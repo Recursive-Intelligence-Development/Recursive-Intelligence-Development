@@ -43,7 +43,7 @@ def audit_release_tree(root: Path) -> dict:
         "v3_has_no_mandatory_runtime_dependencies": not re.search(r"(?m)^dependencies\s*=", package_project),
         "legacy_root_python_manifest_absent": not (root / "pyproject.toml").exists(),
         "legacy_root_manifest_absent": not (root / "MANIFEST.in").exists(),
-        "public_rid_tools_namespace_present": all((source_root / name).is_file() for name in ("rid/__init__.py", "rid/tools.py")) if "source_root" in locals() else all((package / "src" / name).is_file() for name in ("rid/__init__.py", "rid/tools.py")),
+        "public_rid_tools_namespace_present": all((package / "src" / name).is_file() for name in ("rid/__init__.py", "rid/tools.py")),
         "legacy_pypi_publisher_absent": not (root / ".github" / "workflows" / "pypi-publish.yml").exists(),
         "stable_v3_publisher_present": (root / ".github" / "workflows" / "rid-v3-stable-publish.yml").is_file(),
         "experimental_v3_publisher_name_absent": not (root / ".github" / "workflows" / "rid-v3-experimental-publish.yml").exists(),
