@@ -9,7 +9,7 @@ generated Python source.
 ## Define and execute a tool
 
 ```python
-from rid_v3.tools import ToolRegistry, ToolSpec
+from rid.tools import ToolRegistry, ToolSpec
 
 registry = ToolRegistry(max_calls=4)
 registry.register(ToolSpec(
@@ -58,6 +58,6 @@ else:
   timeout. Applications must implement their own timeouts, credentials,
   rate limits, and side-effect authorization.
 
-The web-search implementation is an application integration, not an intrinsic
+The public import path is `rid.tools`; `rid_v3.tools` remains a compatibility re-export for existing V3 users. The web-search implementation is an application integration, not an intrinsic
 network capability of the tensor/autodiff runtime. RID-GPT will register a
 search adapter as a tool and keep provider credentials outside source control.
