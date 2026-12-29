@@ -68,17 +68,11 @@ The stable 3.0.0 compatibility guarantee covers the documented top-level API. Ad
 - Process workers are not an OS security sandbox.
 - Large foundation-model training and production-scale distributed training are not turnkey capabilities.
 
-## Independent projects built with RIDPy
+## RID AI
 
-Projects and AI models created to demonstrate, exercise, or prove the capabilities of RIDPy are **independent projects**. They are not components of the RID repository, are not included in the RIDPy distribution, and must not be treated as part of RID Architecture or the RIDPy framework itself.
+RID AI is being developed on top of RIDPy, starting with a native causal language model. The language-model implementation is a separate development track and is not part of the published RIDPy 3.0.0 package.
 
-Their source code, datasets, model weights, training runs, releases, issues, and project documentation belong in their own repositories or project locations. This repository remains focused on RID Architecture documentation and the RIDPy framework implementation, tests, and official documentation. A demonstration project may depend on RIDPy and provide practical evidence of its capabilities, but that does not make the demonstration project part of RID.
-
-## RID AI demonstration
-
-RID AI is an independent model-development project built using RIDPy to demonstrate that the framework can be used to construct and train a real language model. It is developed separately from this repository. Its model implementation, training code, datasets, checkpoints, and evaluation results belong with the RID AI project, not inside the RID repository.
-
-The purpose is to provide practical evidence of RIDPy's model-building and training capabilities. Results must be reported from actual runs, including training configuration, corpus details, validation metrics, and generation examples. Passing RIDPy's software tests alone does not prove language-model quality, convergence, or foundation-model-scale capability.
+The first model milestones are a verified causal model, deterministic tokenization, text-corpus and next-token data preparation, an end-to-end RIDPy training loop, evaluation, and autoregressive generation. These milestones will be reported as implemented and tested; no language-quality or foundation-model-scale capability is claimed before training and evaluation evidence exists.
 
 ## RID architecture
 
