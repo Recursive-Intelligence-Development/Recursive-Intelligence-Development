@@ -7,6 +7,7 @@ subproject; it does not change the released RIDPy V2 distribution.
 
 from rid_v3 import *  # noqa: F401,F403
 from rid_v3 import __all__ as _core_exports
+from rid_v3.autograd import no_grad
 from rid_v3.nn import (
     Flatten, GELU, LeakyReLU, Linear, MSELoss, Module, Parameter,
     ReLU, Sequential, Sigmoid, Tanh, mse_loss,
@@ -30,5 +31,5 @@ __all__ = [
     "PositionalEncoding", "MultiHeadSelfAttention", "MultiHeadCrossAttention",
     "TransformerEncoderLayer", "TransformerEncoder", "TransformerDecoderLayer",
     "TransformerDecoder", "ByteTokenizer", "RIDGPT", "language_model_loss",
-    "save_checkpoint", "load_checkpoint",
+    "save_checkpoint", "load_checkpoint", "no_grad",
 ]
