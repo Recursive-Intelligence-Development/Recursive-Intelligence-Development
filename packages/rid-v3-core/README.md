@@ -525,3 +525,18 @@ RIDPy `3.0.0` is published on PyPI as the `ridpy` distribution and is tagged `v3
 
 The optional CUDA adapter remains outside the supported release surface: it is not integrated into general TensorEngine dispatch, and no GPU acceleration or hardware qualification is claimed. The post-publication packaging and security follow-up is tracked separately in [PR #368](https://github.com/abeezfaulad/Recursive-Intelligence-Development/pull/368); its branch checks must not be confused with the already-published `3.0.0` release evidence. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md).
 CI qualification uses a 45-second per-test timeout for package and worker regression tests. Process-worker context-manager teardown is non-blocking when the body raises, so failures are reported without waiting indefinitely for a broken worker.
+
+
+## First trainable language model
+
+RID AI now has a native byte-level autoregressive language-model foundation in `rid_v3.language_model`. `CausalLanguageModel` combines RID token embeddings, positional encoding, causally masked transformer blocks, and a vocabulary projection head. `causal_cross_entropy` trains it with next-token prediction using RID tensor operations and autodiff.
+
+The standard-library `ByteTokenizer` maps UTF-8 bytes to a fixed 256-token vocabulary, and `make_next_token_dataset` builds shifted training windows. No pretrained weights, external tokenizer, PyTorch, TensorFlow, NumPy, or Ollama are needed.
+
+Train from a UTF-8 text corpus in a checkout with the RIDPy V3 package installed:
+
+```bash
+python examples/rid_ai/train_bytes.py path/to/corpus.txt --epochs 3
+```
+
+The example starts from seeded random weights, trains on the supplied corpus, prints epoch loss, and writes a RID training checkpoint. This is a small CPU-first language-model baseline; useful conversational quality requires substantially more data, compute, evaluation, and subsequent model improvements.
