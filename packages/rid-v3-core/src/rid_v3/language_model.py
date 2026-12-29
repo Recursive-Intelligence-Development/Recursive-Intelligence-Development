@@ -1,7 +1,9 @@
 """RID-native decoder-only Transformer language model and byte tokenizer."""
 from __future__ import annotations
 
+import builtins
 import json
+import math
 import random
 from pathlib import Path
 
@@ -73,6 +75,7 @@ class RIDGPT(Module):
         self.layer_count = layers
         self.context_length = context_length
         self.dropout_probability = float(dropout)
+        self.feedforward_dim = feedforward_dim
         self.seed = seed
         self.embedding = Embedding(
             vocabulary_size, width, engine=engine, seed=seed,
@@ -105,7 +108,7 @@ class RIDGPT(Module):
         return self.lm_head(self.final_norm(hidden))
 
     def parameter_count(self) -> int:
-        return sum(parameter.tensor.numel for parameter in self.parameters())
+        return builtins.sum(parameter.tensor.numel for parameter in self.parameters())
 
     def generate(
         self,
@@ -130,28 +133,35 @@ class RIDGPT(Module):
         batch, initial_length = prompt.shape
         if batch != 1:
             raise ValueError("generate currently supports one prompt at a time")
+        if initial_length <= 0 or initial_length > self.context_length:
+            raise ValueError("prompt length must be within the configured context")
         length = initial_length
-        with no_grad():
-            for _ in range(max_new_tokens):
-                context = generated[-min(length, self.context_length):]
-                context_tensor = self.engine.tensor(context, (1, len(context)), dtype=DType.INT64)
-                logits = self(context_tensor)
-                row = logits.to_flat_list()[-self.vocabulary_size:]
-                scaled = [float(value) / float(temperature) for value in row]
-                maximum = max(scaled)
-                weights = [__import__("math").exp(value - maximum) for value in scaled]
-                threshold = rng.random() * __import__("math").fsum(weights)
-                cumulative = 0.0
-                selected = len(weights) - 1
-                for index, weight in enumerate(weights):
-                    cumulative += weight
-                    if cumulative >= threshold:
-                        selected = index
+        was_training = self.training
+        self.eval()
+        try:
+            with no_grad():
+                for _ in range(max_new_tokens):
+                    context = generated[-min(length, self.context_length):]
+                    context_tensor = self.engine.tensor(context, (1, len(context)), dtype=DType.INT64)
+                    logits = self(context_tensor)
+                    row = logits.to_flat_list()[-self.vocabulary_size:]
+                    scaled = [float(value) / float(temperature) for value in row]
+                    maximum = max(scaled)
+                    weights = [math.exp(value - maximum) for value in scaled]
+                    threshold = rng.random() * math.fsum(weights)
+                    cumulative = 0.0
+                    selected = len(weights) - 1
+                    for index, weight in enumerate(weights):
+                        cumulative += weight
+                        if cumulative >= threshold:
+                            selected = index
+                            break
+                    generated.append(selected)
+                    length += 1
+                    if selected == ByteTokenizer.EOS:
                         break
-                generated.append(selected)
-                length += 1
-                if selected == ByteTokenizer.EOS:
-                    break
+        finally:
+            self.train(was_training)
         return self.engine.tensor(generated, (1, len(generated)), dtype=DType.INT64)
 
 
@@ -195,6 +205,7 @@ def save_checkpoint(path: str | Path, model: RIDGPT, *, step: int = 0) -> None:
             "heads": model.heads,
             "layers": model.layer_count,
             "context_length": model.context_length,
+            "feedforward_dim": model.feedforward_dim,
             "dropout": model.dropout_probability,
             "seed": model.seed,
         },
