@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import json
+import math
 import re
 from typing import Any, Callable, Mapping
 
@@ -53,6 +54,11 @@ class ToolSpec:
             raise ValueError("tool parameters schema must have type='object'")
         if not isinstance(schema.get("properties", {}), Mapping):
             raise TypeError("tool schema properties must be a mapping")
+        if any(not isinstance(key, str) or not isinstance(value, Mapping)
+               for key, value in schema.get("properties", {}).items()):
+            raise TypeError("tool schema property names and schemas must be strings and mappings")
+        if type(schema.get("additionalProperties", False)) is not bool:
+            raise TypeError("tool schema additionalProperties must be a boolean")
         required = schema.get("required", [])
         if not isinstance(required, list) or any(not isinstance(item, str) for item in required):
             raise TypeError("tool schema required must be a list of strings")
@@ -60,7 +66,11 @@ class ToolSpec:
         unknown = set(required) - set(properties)
         if unknown:
             raise ValueError(f"required tool properties are undefined: {sorted(unknown)}")
-        object.__setattr__(self, "parameters", json.loads(json.dumps(schema)))
+        try:
+            frozen_schema = json.loads(json.dumps(schema, allow_nan=False))
+        except (TypeError, ValueError) as exc:
+            raise TypeError("tool schema must contain only JSON-compatible values") from exc
+        object.__setattr__(self, "parameters", frozen_schema)
 
     def to_dict(self) -> dict[str, Any]:
         """Return a provider-neutral function-tool declaration."""
@@ -215,6 +225,8 @@ class ToolRegistry:
                 raise ToolValidationError(f"tool arguments are not valid JSON: {exc.msg}") from exc
         if not isinstance(arguments, Mapping):
             raise ToolValidationError("tool arguments must decode to a JSON object")
+        if any(not isinstance(key, str) for key in arguments):
+            raise ToolValidationError("tool argument names must be strings")
         _validate_value(arguments, spec.parameters, "arguments")
         try:
             output = spec.function(**dict(arguments))
