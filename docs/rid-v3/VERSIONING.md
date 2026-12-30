@@ -22,9 +22,9 @@ The published `0.1.0` and `0.1.1` artifacts remain historical experimental relea
 
 Historical PyPI artifacts are separate from repository cleanup. PyPI yanking is a non-destructive alternative and currently applies to whole releases; deletion is permanent, irreversible, and can break downstream pinned installs. GitHub repository changes do not delete, yank, or otherwise alter PyPI releases. No PyPI action is performed by this release-preparation PR. See the [PyPI yanking policy](https://docs.pypi.org/project-management/yanking/) and [PyPI deletion guidance](https://docs.pypi.org/project-management/troubleshooting/).
 
-## Conditions for 3.0.0
+## Stable release qualification contract
 
-The `3.0.0` release must be created only after the project has completed and verified the stable-release qualification contract. At minimum, release preparation must:
+Every stable `3.x.y` release must complete and verify the stable-release qualification contract before publication. At minimum, release preparation must:
 
 1. Verify the V3 provider, public version dispatcher, and separately packaged V2 compatibility provider retain their documented package boundaries.
 2. Define and freeze the supported top-level public API and compatibility contract.
@@ -32,7 +32,7 @@ The `3.0.0` release must be created only after the project has completed and ver
 4. Pass the supported Python 3.10–3.14 qualification matrix and the full V3 prototype/storage integration tests.
 5. Verify clean installation and operation from built wheel and source distribution.
 6. Complete dependency, artifact, provenance, license inventory, and SBOM checks.
-7. Verify release notes, package metadata, tag, and protected publisher workflow all agree on `3.0.0`.
+7. Verify release notes, package metadata, tag, and protected publisher workflow all agree on the exact `3.x.y` release version.
 
 Until those conditions are met, the package must remain an experimental release. A generation label alone is not evidence of stable readiness.
 
