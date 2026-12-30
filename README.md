@@ -4,9 +4,9 @@
 
 RID is a research and engineering programme focused on how learning systems can represent, retain, transfer, and improve knowledge in a controlled and measurable way.
 
-## RIDPy 3.0.0
+## RIDPy V3
 
-**RIDPy is RID's native Python framework for building, training, evaluating, and running AI models.** Version 3.0.0 is the stable V3 release.
+**RIDPy is RID's native Python framework for building, training, evaluating, and running AI models.** RIDPy V3 follows the stable `3.x.y` release line; install the latest qualified stable release with the command below.
 
 | Item | Status |
 |---|---|
@@ -101,7 +101,7 @@ The release qualification workflow targets Python 3.10–3.14 and checks package
 - [Master architecture](docs/rid-v3/MASTER_ARCHITECTURE.md)
 - [Tensor semantics](docs/rid-v3/TENSOR_SEMANTICS.md)
 - [Tensor API contract](docs/rid-v3/TENSOR_API_CONTRACT.md)
-- [Stable 3.0.0 release qualification](docs/rid-v3/STABLE_3_0_0_RELEASE_QUALIFICATION.md)
+- [Stable release qualification](docs/rid-v3/STABLE_3_0_0_RELEASE_QUALIFICATION.md)
 - [Versioning policy](docs/rid-v3/VERSIONING.md)
 - [Threat model](docs/rid-v3/THREAT_MODEL.md)
 - [CUDA adapter limitations](docs/rid-v3/CUDA_BACKEND.md)
