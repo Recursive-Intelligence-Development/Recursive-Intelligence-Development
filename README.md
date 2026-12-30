@@ -2,11 +2,11 @@
 
 **Learn. Improve. Evolve.**
 
-RID is a research and engineering programme focused on how learning systems can represent, retain, transfer, and improve knowledge in a controlled and measurable way.
+RID is an AI model-development framework for creating, training, evaluating, and improving learning systems through controlled, measurable engineering.
 
-## RIDPy 3.0.0
+## RIDPy V3
 
-**RIDPy is RID's native Python framework for building, training, evaluating, and running AI models.** Version 3.0.0 is the stable V3 release.
+**RIDPy is RID's native Python framework for building, training, evaluating, and running AI models.** RIDPy V3 follows the stable `3.x.y` release line; install the latest qualified stable release with the command below.
 
 | Item | Status |
 |---|---|
@@ -52,7 +52,7 @@ RIDPy provides a native development path for real neural-network and AI model wo
 
 A practical workflow is to define a model, prepare tensor datasets, train with a RIDPy optimizer and differentiable loss, evaluate validation metrics, checkpoint the model, and export supported architectures for inference.
 
-The stable 3.0.0 compatibility guarantee covers the documented top-level API. Advanced neural-network, transformer, training, distributed, governance, serving, and multimodal modules have their own documented scope and qualification boundaries.
+The stable compatibility guarantee covers the documented top-level API. Advanced neural-network, transformer, training, distributed, governance, serving, and multimodal modules have their own documented scope and qualification boundaries.
 
 ### Important boundaries
 
@@ -66,7 +66,7 @@ The stable 3.0.0 compatibility guarantee covers the documented top-level API. Ad
 
 ## RID AI
 
-RID AI is being developed on top of RIDPy, starting with a native causal language model. The language-model implementation is a separate development track and is not part of the published RIDPy 3.0.0 package.
+RID-GPT is developed as a separate project on top of RIDPy. Its chatbot implementation, training workflows, and application tools remain outside the RIDPy distribution.
 
 The first model milestones are a verified causal model, deterministic tokenization, text-corpus and next-token data preparation, an end-to-end RIDPy training loop, evaluation, and autoregressive generation. These milestones will be reported as implemented and tested; no language-quality or foundation-model-scale capability is claimed before training and evaluation evidence exists.
 
@@ -101,7 +101,7 @@ The release qualification workflow targets Python 3.10–3.14 and checks package
 - [Master architecture](docs/rid-v3/MASTER_ARCHITECTURE.md)
 - [Tensor semantics](docs/rid-v3/TENSOR_SEMANTICS.md)
 - [Tensor API contract](docs/rid-v3/TENSOR_API_CONTRACT.md)
-- [Stable 3.0.0 release qualification](docs/rid-v3/STABLE_3_0_0_RELEASE_QUALIFICATION.md)
+- [Stable release qualification](docs/rid-v3/STABLE_3_0_0_RELEASE_QUALIFICATION.md)
 - [Versioning policy](docs/rid-v3/VERSIONING.md)
 - [Threat model](docs/rid-v3/THREAT_MODEL.md)
 - [CUDA adapter limitations](docs/rid-v3/CUDA_BACKEND.md)
