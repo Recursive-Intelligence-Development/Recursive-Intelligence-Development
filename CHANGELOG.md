@@ -1,11 +1,15 @@
 # Changelog
 
-## RIDPy 3.1.0 — upcoming release
+## RIDPy 3.1.0 — release candidate
+
+This release adds the validated `rid.tools` function-tool API and public `rid.tools` package surface, with V2/V3 coexistence preserved. Publication remains gated on exact-tag qualification and provenance.
 
 - Adds an explicit function-tool registry with provider-neutral JSON Schema declarations, validated argument dispatch, bounded batches, and structured results.
 - Documents the security boundary: registered functions are trusted application code; the registry is not a sandbox and does not execute generated Python.
 - Adds the package artifact inventory and cross-version qualification coverage for the new tool module.
-- Stages the 3.1.0 provider metadata. This release is not published until the full qualification matrix and artifact checks pass.
+- Adds the application-facing function-tool registration, validation, dispatch, and structured result API under `rid.tools`.
+- Preserves the V2 compatibility provider and the version manager's provider-selection boundary.
+- Keeps the canonical installation command `pip install ridpy`.
 
 ## RIDPy 3.0.0 — stable release
 
