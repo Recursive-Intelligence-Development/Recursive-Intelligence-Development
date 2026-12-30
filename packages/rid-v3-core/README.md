@@ -50,7 +50,7 @@ The default selects the newest installed stable provider:
 ```python
 import ridpy
 
-print(ridpy.__version__)  # 3.1.0 after the next release is installed
+print(ridpy.__version__)  # installed provider version
 ```
 
 Select V2 explicitly before accessing any RIDPy API or submodule:
@@ -93,7 +93,9 @@ Creating and training an AI model is an achievable use of the current code—not
 
 This gives you an end-to-end path from model definition to a trained, saved model using RIDPy's own CPU stack. It is suitable for learning, prototypes, and workloads that fit the current implementation and available hardware. Model size and training speed depend on the architecture, dataset, memory budget, and machine.
 
-RIDPy 3.1.0 adds an application-facing function-tool execution API. It does not itself provide a web-search service: applications register a trusted search adapter and manage provider credentials, network timeouts, and rate limits outside the core tensor/autodiff runtime. See [function-tool execution](../../docs/rid-v3/TOOL_EXECUTION_API.md).\n\nThe longer-term goal is to make RIDPy increasingly capable of building, training, evaluating, improving, and deploying advanced AI systems with its own computational stack. Larger-scale training, general GPU acceleration, and production-grade distributed training are concrete engineering goals that still require implementation and qualification; they are not presented as completed features.
+RIDPy 3.1.0 adds an application-facing function-tool execution API. It does not itself provide a web-search service: applications register a trusted search adapter and manage provider credentials, network timeouts, and rate limits outside the core tensor/autodiff runtime. See [function-tool execution](../../docs/rid-v3/TOOL_EXECUTION_API.md).
+
+The longer-term goal is to make RIDPy increasingly capable of building, training, evaluating, improving, and deploying advanced AI systems with its own computational stack. Larger-scale training, general GPU acceleration, and production-grade distributed training are concrete engineering goals that still require implementation and qualification; they are not presented as completed features.
  Transformer blocks are native CPU implementations with boolean attention masks, causal and key-padding masking, sinusoidal positions, and seeded dropout. They do not yet include fused kernels or accelerator support. Higher-order autodiff, some optimizer paths, and inference features have bounded supported behavior rather than a blanket production guarantee. Custom operations may provide Tensor-composed differentiable VJP and JVP rules. `jvp(..., create_graph=True)` builds a forward-derivative graph when every traversed operation supplies an explicit differentiable JVP rule; unsupported nodes fail closed.
 
 **Practical scope:** RIDPy is suitable for building and training custom neural networks and experimenting with transformer-based architectures on CPU. It is not currently a turnkey platform for training frontier-scale foundation models; large-scale accelerator training and production distributed deployment require additional backend and infrastructure work.
@@ -525,7 +527,7 @@ release gate.
 
 ### Release status
 
-RIDPy `3.0.0` is published on PyPI as the `ridpy` distribution and is tagged `v3.0.0`. The protected publish workflow `52323068238` completed successfully; the published sdist and CPython 3.14 manylinux wheel SHA-256 values were checked against the PyPI release metadata. The release qualification included clean wheel/source installation checks, installed-package tensor/autodiff tests, and a neural-network training/checkpoint-resume smoke test. The earlier `rid-v3-core==0.1.1` package was a historical pre-release distribution and is not the current release.
+RIDPy `3.0.0` was the first stable PyPI release of the `ridpy` distribution and was tagged `v3.0.0`. The protected publish workflow `52323068238` completed successfully; the published sdist and CPython 3.14 manylinux wheel SHA-256 values were checked against the PyPI release metadata. The release qualification included clean wheel/source installation checks, installed-package tensor/autodiff tests, and a neural-network training/checkpoint-resume smoke test. The earlier `rid-v3-core==0.1.1` package was a historical pre-release distribution and is not the current release.
 
 The optional CUDA adapter remains outside the supported release surface: it is not integrated into general TensorEngine dispatch, and no GPU acceleration or hardware qualification is claimed. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md) for the corresponding evidence and limitations.
 CI qualification uses a 45-second per-test timeout for package and worker regression tests. Process-worker context-manager teardown is non-blocking when the body raises, so failures are reported without waiting indefinitely for a broken worker.
