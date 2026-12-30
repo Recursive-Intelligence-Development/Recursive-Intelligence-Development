@@ -10,7 +10,8 @@ Stable RID V3 Core releases use semantic versions in the `3.x.y` line:
 
 - `3.0.0`: first stable RID V3 Core release.
 - `3.0.y`: backward-compatible fixes to the 3.0 feature line.
-- `3.x.0`: backward-compatible feature releases.
+- `3.1.0`: compatible feature release adding the validated application-facing `rid.tools` function-tool API and the public `rid.tools` package surface.
+- `3.x.0`: subsequent backward-compatible feature releases.
 - `4.0.0`: a future major release with an intentional compatibility break.
 
 The major component communicates the RID generation. The minor component communicates compatible feature evolution. The patch component communicates compatible fixes.
@@ -37,12 +38,12 @@ Until those conditions are met, the package must remain an experimental release.
 
 ## Release naming
 
-The Git tag and GitHub Release for the first stable RID V3 Core release will be `v3.0.0`. The PyPI distribution version will be `3.0.0`. The canonical user installation command is version-agnostic and always targets the latest stable release:
+The first stable RID V3 Core release used the Git tag `v3.0.0` and PyPI version `3.0.0`. Every subsequent stable feature or patch release uses a matching `v3.x.y` tag and PyPI version. The canonical user installation command is version-agnostic and always targets the latest stable release:
 
 ```bash
 pip install ridpy
 ```
 
-Use `pip install "ridpy==3.0.0"` only when an exact historical version is intentionally required for reproducibility or compatibility. Future release documentation must keep `pip install ridpy` as the default command.
+Use an exact pin such as `pip install "ridpy==3.0.0"` only when a specific historical version is intentionally required for reproducibility or compatibility. Future release documentation must keep `pip install ridpy` as the default command.
 
 The protected publisher accepts only stable `v3.x.y` tags. The version dispatcher selects the newest installed stable provider by default; users may select an exact installed provider with `ridpy.use("2.0.0")` before accessing the API. No tag, GitHub Release, or PyPI publication is created as part of release preparation without explicit authorization.
