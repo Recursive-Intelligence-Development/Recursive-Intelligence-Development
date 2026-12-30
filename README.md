@@ -2,7 +2,7 @@
 
 **Learn. Improve. Evolve.**
 
-RID is a research and engineering programme focused on how learning systems can represent, retain, transfer, and improve knowledge in a controlled and measurable way.
+RID is an AI model-development framework for creating, training, evaluating, and improving learning systems through controlled, measurable engineering.
 
 ## RIDPy V3
 
@@ -52,7 +52,7 @@ RIDPy provides a native development path for real neural-network and AI model wo
 
 A practical workflow is to define a model, prepare tensor datasets, train with a RIDPy optimizer and differentiable loss, evaluate validation metrics, checkpoint the model, and export supported architectures for inference.
 
-The stable 3.0.0 compatibility guarantee covers the documented top-level API. Advanced neural-network, transformer, training, distributed, governance, serving, and multimodal modules have their own documented scope and qualification boundaries.
+The stable compatibility guarantee covers the documented top-level API. Advanced neural-network, transformer, training, distributed, governance, serving, and multimodal modules have their own documented scope and qualification boundaries.
 
 ### Important boundaries
 
@@ -66,7 +66,7 @@ The stable 3.0.0 compatibility guarantee covers the documented top-level API. Ad
 
 ## RID AI
 
-RID AI is being developed on top of RIDPy, starting with a native causal language model. The language-model implementation is a separate development track and is not part of the published RIDPy 3.0.0 package.
+RID-GPT is developed as a separate project on top of RIDPy. Its chatbot implementation, training workflows, and application tools remain outside the RIDPy distribution.
 
 The first model milestones are a verified causal model, deterministic tokenization, text-corpus and next-token data preparation, an end-to-end RIDPy training loop, evaluation, and autoregressive generation. These milestones will be reported as implemented and tested; no language-quality or foundation-model-scale capability is claimed before training and evaluation evidence exists.
 
