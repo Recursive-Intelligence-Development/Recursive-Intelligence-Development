@@ -37,10 +37,12 @@ Until those conditions are met, the package must remain an experimental release.
 
 ## Release naming
 
-The Git tag and GitHub Release for the first stable RID V3 Core release will be `v3.0.0`. The PyPI distribution version will be `3.0.0`, installed as:
+The Git tag and GitHub Release for the first stable RID V3 Core release will be `v3.0.0`. The PyPI distribution version will be `3.0.0`. The canonical user installation command is version-agnostic and always targets the latest stable release:
 
 ```bash
-python -m pip install "ridpy==3.0.0"
+pip install ridpy
 ```
+
+Use `pip install "ridpy==3.0.0"` only when an exact historical version is intentionally required for reproducibility or compatibility. Future release documentation must keep `pip install ridpy` as the default command.
 
 The protected publisher accepts only stable `v3.x.y` tags. The version dispatcher selects the newest installed stable provider by default; users may select an exact installed provider with `ridpy.use("2.0.0")` before accessing the API. No tag, GitHub Release, or PyPI publication is created as part of release preparation without explicit authorization.

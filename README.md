@@ -11,7 +11,7 @@ RID is a research and engineering programme focused on how learning systems can 
 | Item | Status |
 |---|---|
 | Current provider | RIDPy V3 Core |
-| Stable distribution | `ridpy==3.0.0` |
+| Stable distribution | `ridpy` (latest stable release) |
 | Compatibility provider | `ridpy-v2==2.0.0`, installed separately |
 | Python import | `ridpy` |
 | Qualified Python versions | 3.10–3.14 |
@@ -21,14 +21,10 @@ RID is a research and engineering programme focused on how learning systems can 
 ### Install
 
 ```bash
-python -m pip install ridpy==3.0.0
+pip install ridpy
 ```
 
-To install the latest stable version instead:
-
-```bash
-python -m pip install ridpy
-```
+This command always installs the latest stable RIDPy release. Use an exact version pin only when you deliberately need a specific release for reproducibility or compatibility.
 
 The earlier `rid-v3-core==0.1.1` distribution used a separate historical package name. It is not the current V3 distribution. The separately named `ridpy-v2` package preserves V2 compatibility and can coexist with V3.
 
