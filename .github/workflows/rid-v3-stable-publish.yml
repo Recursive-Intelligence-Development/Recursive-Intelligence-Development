@@ -7,7 +7,7 @@ on:
         description: Existing protected RID v3 tag (must match the package version)
         required: true
         type: string
-        default: v3.0.0
+        default: v3.1.0
 
 permissions: {}
 
