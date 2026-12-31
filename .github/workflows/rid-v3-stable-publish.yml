@@ -255,8 +255,17 @@ jobs:
                   raise SystemExit("wheel/sdist metadata does not identify the exact ridpy version")
           with zipfile.ZipFile(wheels[0]) as archive:
               roots = {n.split("/", 1)[0] for n in archive.namelist() if not n.endswith("/")}
-              if "rid_v3" not in roots or any(root == "rid" for root in roots):
-                  raise SystemExit("wheel contains an unexpected package root")
+              dist_info_roots = {root for root in roots if root.endswith(".dist-info")}
+              expected_roots = {"rid_v3", "ridpy", "rid", "ridpy_v3_provider.py"}
+              if len(dist_info_roots) != 1:
+                  raise SystemExit(f"wheel must contain exactly one dist-info root: {sorted(dist_info_roots)}")
+              expected_roots.update(dist_info_roots)
+              if roots != expected_roots:
+                  raise SystemExit(
+                      "wheel package roots do not match the approved RIDPy V3 layout; "
+                      f"missing={sorted(expected_roots - roots)}, "
+                      f"unexpected={sorted(roots - expected_roots)}"
+                  )
           print(f"Verified only ridpy {version} wheel/sdist and its SBOM.")
           PY
 
