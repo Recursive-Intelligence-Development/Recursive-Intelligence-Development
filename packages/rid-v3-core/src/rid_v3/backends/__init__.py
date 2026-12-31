@@ -1,23 +1,25 @@
-"""Optional hardware backends for RID v3.
+"""Optional hardware and portable execution backends for RID v3.
 
 Backend implementations are loaded lazily and never imported by the CPU tensor
-path. Importing a backend class does not initialize or require its hardware.
+path. Importing a backend class does not initialize or require its runtime.
 """
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-__all__ = ("CudaBackend", "CudaUnavailableError")
+__all__ = (
+    "CudaBackend", "CudaUnavailableError",
+    "WasmBackend", "WasmUnavailableError",
+)
 
 
 def __getattr__(name: str) -> Any:
-    if name in __all__:
+    if name in {"CudaBackend", "CudaUnavailableError"}:
         from .cuda import CudaBackend, CudaUnavailableError
-
-        return {
-            "CudaBackend": CudaBackend,
-            "CudaUnavailableError": CudaUnavailableError,
-        }[name]
+        return {"CudaBackend": CudaBackend, "CudaUnavailableError": CudaUnavailableError}[name]
+    if name in {"WasmBackend", "WasmUnavailableError"}:
+        from .wasm import WasmBackend, WasmUnavailableError
+        return {"WasmBackend": WasmBackend, "WasmUnavailableError": WasmUnavailableError}[name]
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
