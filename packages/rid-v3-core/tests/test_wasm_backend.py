@@ -69,23 +69,32 @@ def test_wasm_backend_rejects_dimensions_outside_wasm32_range():
 def test_cpu_and_wasm_match_transformer_logits_and_greedy_generation():
     from rid_v3.autograd import no_grad
     from rid_v3.kernels import enable_wasm_backend, select_backend
-    from rid_v3.model import GPTLanguageModel
-    from rid_v3.config import GPTConfig
+    from rid_v3.nn import Linear
+    from rid_v3.transformer import Embedding, TransformerDecoder
 
-    model = GPTLanguageModel(GPTConfig(
-        context_length=8, model_dim=8, heads=2, layers=1,
-        feedforward_dim=16, memory_limit_bytes=64 * 1024 * 1024, seed=47,
-    ))
+    engine = TensorEngine(64 * 1024 * 1024)
+    embedding = Embedding(16, 8, engine=engine, seed=47)
+    decoder = TransformerDecoder(
+        1, 8, 2, engine=engine, seed=53, feedforward_dim=16,
+    )
+    projection = Linear(8, 16, engine=engine, seed=59)
+    memory_ids = engine.tensor([1, 2, 3], (1, 3), dtype=DType.INT64)
+    memory = embedding(memory_ids)
     tokens = [1, 2, 3, 4, 5]
-    input_tensor = model.engine.tensor(tokens, (1, len(tokens)), dtype=DType.INT64)
+
+    def forward(token_ids):
+        ids = engine.tensor(token_ids, (1, len(token_ids)), dtype=DType.INT64)
+        hidden = decoder(embedding(ids), memory)
+        return projection(hidden).to_flat_list()
+
     previous = select_backend("reference")
     try:
         with no_grad():
-            cpu_logits = model(input_tensor).to_flat_list()
+            cpu_logits = forward(tokens)
         enable_wasm_backend(select=False)
         select_backend("wasm")
         with no_grad():
-            wasm_logits = model(input_tensor).to_flat_list()
+            wasm_logits = forward(tokens)
         assert wasm_logits == pytest.approx(cpu_logits, rel=1e-8, abs=1e-8)
 
         def greedy_generate(backend_name):
@@ -93,10 +102,9 @@ def test_cpu_and_wasm_match_transformer_logits_and_greedy_generation():
             result = list(tokens)
             with no_grad():
                 for _ in range(5):
-                    context = result[-model.config.context_length:]
-                    current = model.engine.tensor(context, (1, len(context)), dtype=DType.INT64)
-                    logits = model(current).to_flat_list()[-model.config.vocab_size:]
-                    result.append(max(range(len(logits)), key=logits.__getitem__))
+                    logits = forward(result[-8:])
+                    last = logits[-16:]
+                    result.append(max(range(len(last)), key=last.__getitem__))
             return result
 
         assert greedy_generate("wasm") == greedy_generate("reference")
