@@ -100,9 +100,10 @@ class WasmBackend(ReferenceCPUBackend):
                 "install RIDPy with the optional 'wasm' extra to use WebAssembly kernels"
             ) from exc
         self._wasmtime = wasmtime
-        self._store = wasmtime.Store(wasmtime.Engine())
+        self._engine = wasmtime.Engine()
+        self._store = wasmtime.Store(self._engine)
         try:
-            module = wasmtime.Module(self._store.engine, _WAT)
+            module = wasmtime.Module(self._engine, _WAT)
             instance = wasmtime.Instance(self._store, module, [])
             exports = instance.exports(self._store)
             self._memory = exports["memory"]
