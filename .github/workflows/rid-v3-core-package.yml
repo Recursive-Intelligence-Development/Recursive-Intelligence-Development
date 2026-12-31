@@ -104,6 +104,10 @@ jobs:
         if: needs.detect-changes.outputs.package_changed == 'true'
         working-directory: packages/rid-v3-core
         run: PYTHONPATH=src python -m pytest -vv -o faulthandler_timeout=180 --timeout=45 --timeout-method=thread tests
+      - name: Run CPU-reference versus WASM benchmark smoke
+        if: needs.detect-changes.outputs.package_changed == 'true'
+        working-directory: packages/rid-v3-core
+        run: PYTHONPATH=src python ../../benchmarks/rid_v3/benchmark_wasm_kernels.py --sizes 8 16 --iterations 2 --output /tmp/rid-v3-wasm-benchmark.json
       - name: Build source distribution
         if: needs.detect-changes.outputs.package_changed == 'true'
         working-directory: packages/rid-v3-core
