@@ -55,3 +55,11 @@ def test_wasm_registry_selects_real_wasm_backend():
         assert get_backend().name == "wasm"
     finally:
         select_backend(previous)
+
+
+def test_wasm_backend_rejects_dimensions_outside_wasm32_range():
+    engine = TensorEngine(1024)
+    huge = engine.tensor([], (2**31, 0), dtype=DType.FLOAT64)
+    empty = engine.tensor([], (0, 0), dtype=DType.FLOAT64)
+    with pytest.raises(ValueError, match="i32 index range"):
+        list(WasmBackend().matmul(huge, empty, 2**31, 0, 0))
