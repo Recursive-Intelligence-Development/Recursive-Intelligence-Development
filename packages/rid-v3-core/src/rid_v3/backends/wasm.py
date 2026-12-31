@@ -168,6 +168,9 @@ class WasmBackend(ReferenceCPUBackend):
             raise ValueError("matmul kernel requires rank-two tensors")
         if left.shape != (rows, inner) or right.shape != (inner, columns):
             raise ValueError("matmul kernel dimensions do not match operand shapes")
+        if any(type(value) is not int or value < 0 or value > 0x7FFFFFFF
+               for value in (rows, inner, columns)):
+            raise ValueError("WASM matmul dimensions exceed the i32 index range")
         if left.dtype not in (DType.FLOAT32, DType.FLOAT64) or right.dtype not in (
             DType.FLOAT32, DType.FLOAT64
         ):
