@@ -70,7 +70,7 @@ _WAT = r"""
                       )
                       (f64.load (i32.add (local.get $b) (local.get $bi)))))))
                 (local.set $k (i32.add (local.get $k) (i32.const 1)))
-                (br $inner_loop)))
+                (br 0)))
             (local.set $oi
               (i32.mul
                 (i32.add (i32.mul (local.get $i) (local.get $cols)) (local.get $j))
