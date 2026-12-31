@@ -286,6 +286,22 @@ def enable_native_backend(*, select: bool = True) -> str:
         return select_backend("native")
     return _ACTIVE_CPU_BACKEND.get()
 
+def enable_wasm_backend(*, select: bool = True) -> str:
+    """Register the optional Wasmtime-backed contraction kernels."""
+    from .backends.wasm import WasmBackend, WasmUnavailableError
+    try:
+        backend = WasmBackend()
+    except WasmUnavailableError as exc:
+        raise RuntimeError(str(exc)) from exc
+    with _BACKEND_LOCK:
+        if "wasm" not in _BACKENDS:
+            register_backend("wasm", backend)
+        else:
+            backend = _BACKENDS["wasm"]
+    if select:
+        return select_backend("wasm")
+    return _ACTIVE_CPU_BACKEND.get()
+
 
 _REFERENCE_CPU = ReferenceCPUBackend()
 _BACKENDS: dict[str, KernelBackend] = {"reference": _REFERENCE_CPU}
