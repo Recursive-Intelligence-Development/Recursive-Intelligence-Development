@@ -63,3 +63,42 @@ def test_wasm_backend_rejects_dimensions_outside_wasm32_range():
     empty = engine.tensor([], (0, 0), dtype=DType.FLOAT64)
     with pytest.raises(ValueError, match="i32 index range"):
         list(WasmBackend().matmul(huge, empty, 2**31, 0, 0))
+
+
+
+def test_cpu_and_wasm_match_transformer_logits_and_greedy_generation():
+    from rid_v3.autograd import no_grad
+    from rid_v3.kernels import enable_wasm_backend, select_backend
+    from rid_v3.model import GPTLanguageModel
+    from rid_v3.config import GPTConfig
+
+    model = GPTLanguageModel(GPTConfig(
+        context_length=8, model_dim=8, heads=2, layers=1,
+        feedforward_dim=16, memory_limit_bytes=64 * 1024 * 1024, seed=47,
+    ))
+    tokens = [1, 2, 3, 4, 5]
+    input_tensor = model.engine.tensor(tokens, (1, len(tokens)), dtype=DType.INT64)
+    previous = select_backend("reference")
+    try:
+        with no_grad():
+            cpu_logits = model(input_tensor).to_flat_list()
+        enable_wasm_backend(select=False)
+        select_backend("wasm")
+        with no_grad():
+            wasm_logits = model(input_tensor).to_flat_list()
+        assert wasm_logits == pytest.approx(cpu_logits, rel=1e-8, abs=1e-8)
+
+        def greedy_generate(backend_name):
+            select_backend(backend_name)
+            result = list(tokens)
+            with no_grad():
+                for _ in range(5):
+                    context = result[-model.config.context_length:]
+                    current = model.engine.tensor(context, (1, len(context)), dtype=DType.INT64)
+                    logits = model(current).to_flat_list()[-model.config.vocab_size:]
+                    result.append(max(range(len(logits)), key=logits.__getitem__))
+            return result
+
+        assert greedy_generate("wasm") == greedy_generate("reference")
+    finally:
+        select_backend(previous)
