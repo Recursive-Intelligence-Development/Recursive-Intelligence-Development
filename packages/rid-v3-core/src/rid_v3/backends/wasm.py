@@ -80,7 +80,6 @@ _WAT = r"""
             (br $cols_loop)))
         (local.set $i (i32.add (local.get $i) (i32.const 1)))
         (br $rows_loop)))
-    )
 )"""
 
 
