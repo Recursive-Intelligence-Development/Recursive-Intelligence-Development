@@ -27,14 +27,14 @@ _WAT = r"""
     (local.set $acc (f64.const 0))
     (block $done
       (loop $again
-        (br_if $done (i32.ge_u (local.get $i) (local.get $n)))
+        (br_if 1 (i32.ge_u (local.get $i) (local.get $n)))
         (local.set $acc
           (f64.add (local.get $acc)
             (f64.mul
               (f64.load (i32.add (local.get $a) (i32.mul (local.get $i) (i32.const 8))))
               (f64.load (i32.add (local.get $b) (i32.mul (local.get $i) (i32.const 8)))))))
         (local.set $i (i32.add (local.get $i) (i32.const 1)))
-        (br $again)))
+        (br 0)))
     (local.get $acc))
   (func (export "matmul")
     (param $a i32) (param $b i32) (param $out i32)
@@ -44,16 +44,16 @@ _WAT = r"""
     (local.set $i (i32.const 0))
     (block $rows_done
       (loop $rows_loop
-        (br_if $rows_done (i32.ge_u (local.get $i) (local.get $rows)))
+        (br_if 1 (i32.ge_u (local.get $i) (local.get $rows)))
         (local.set $j (i32.const 0))
         (block $cols_done
           (loop $cols_loop
-            (br_if $cols_done (i32.ge_u (local.get $j) (local.get $cols)))
+            (br_if 1 (i32.ge_u (local.get $j) (local.get $cols)))
             (local.set $k (i32.const 0))
             (local.set $acc (f64.const 0))
             (block $inner_done
               (loop $inner_loop
-                (br_if $inner_done (i32.ge_u (local.get $k) (local.get $inner)))
+                (br_if 1 (i32.ge_u (local.get $k) (local.get $inner)))
                 (local.set $ai
                   (i32.mul
                     (i32.add (i32.mul (local.get $i) (local.get $inner)) (local.get $k))
@@ -76,9 +76,9 @@ _WAT = r"""
                 (i32.const 8)))
             (f64.store (i32.add (local.get $out) (local.get $oi)) (local.get $acc))
             (local.set $j (i32.add (local.get $j) (i32.const 1)))
-            (br $cols_loop)))
+            (br 0)))
         (local.set $i (i32.add (local.get $i) (i32.const 1)))
-        (br $rows_loop)))
+        (br 0)))
 )"""
 
 
