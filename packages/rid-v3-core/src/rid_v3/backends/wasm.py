@@ -6,7 +6,6 @@ delegate to the deterministic RID CPU reference implementation.
 """
 from __future__ import annotations
 
-import math
 import struct
 import threading
 
@@ -128,8 +127,6 @@ class WasmBackend(ReferenceCPUBackend):
     @staticmethod
     def _float_values(tensor: Tensor) -> list[float]:
         values = [float(tensor._read_flat(index)) for index in range(tensor.numel)]
-        if any(not math.isfinite(value) for value in values):
-            raise ValueError("WASM floating-point kernels require finite tensor values")
         return values
 
     def _ensure_memory(self, required: int) -> None:
