@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "rid_v3"
 FORBIDDEN = {"numpy", "torch", "tensorflow", "jax", "scipy", "sklearn", "keras", "autograd", "torch_geometric"}
+OPTIONAL_IMPORTS = {"wasmtime": "wasm"}
+ALLOWED_OPTIONAL_DEPENDENCIES = {"wasm": ["wasmtime>=30.0.0"]}
 
 class ImportAudit(ast.NodeVisitor):
     def __init__(self, path: Path):
@@ -55,16 +57,23 @@ def main():
         visitor.visit(ast.parse(path.read_text(encoding="utf-8"), filename=str(path)))
         imports.update(visitor.imports)
         violations.extend(visitor.violations)
-    for name in sorted(imports):
-        if name in FORBIDDEN:
-            violations.append(f"forbidden runtime import: {name}")
-        elif name not in sys.stdlib_module_names and name not in {"rid", "rid_v3"}:
-            violations.append(f"undeclared non-standard-library runtime import: {name}")
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     runtime = project.get("dependencies", [])
     optional = project.get("optional-dependencies", {})
-    if runtime or optional:
-        violations.append("runtime dependencies and optional extras must remain empty")
+    for name in sorted(imports):
+        if name in FORBIDDEN:
+            violations.append(f"forbidden runtime import: {name}")
+        elif name in OPTIONAL_IMPORTS:
+            extra = OPTIONAL_IMPORTS[name]
+            requirements = optional.get(extra, [])
+            if not any(requirement.split("[", 1)[0].startswith(name) for requirement in requirements):
+                violations.append(f"optional runtime import {name!r} is not declared in extra {extra!r}")
+        elif name not in sys.stdlib_module_names and name not in {"rid", "rid_v3"}:
+            violations.append(f"undeclared non-standard-library runtime import: {name}")
+    if runtime:
+        violations.append("mandatory runtime dependencies must remain empty")
+    if optional != ALLOWED_OPTIONAL_DEPENDENCIES:
+        violations.append("optional dependencies must match the reviewed Wasmtime-only extra")
     report = {"imports": sorted(imports), "runtime_dependencies": runtime, "optional_dependencies": optional, "forbidden_imports": sorted(FORBIDDEN), "violations": violations}
     print(json.dumps(report, indent=2, sort_keys=True))
     if violations:
