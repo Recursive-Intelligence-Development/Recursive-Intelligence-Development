@@ -4,6 +4,7 @@ import pytest
 wasmtime = pytest.importorskip("wasmtime")
 
 from rid_v3 import DType, TensorEngine
+from rid_v3.ops import slice_view
 from rid_v3.backends.wasm import WasmBackend
 from rid_v3.kernels import ReferenceCPUBackend
 
@@ -26,7 +27,7 @@ def test_wasm_dot_and_matmul_match_cpu_reference():
 def test_wasm_backend_handles_strided_views_and_empty_contractions():
     engine = TensorEngine(8_000_000)
     base = engine.tensor([1.0, 90.0, 2.0, 90.0, 3.0, 90.0], (6,), dtype=DType.FLOAT64)
-    view = base[::2]
+    view = slice_view(base, slice(None, None, 2))
     other = engine.tensor([4.0, 5.0, 6.0], (3,), dtype=DType.FLOAT64)
     wasm = WasmBackend()
     cpu = ReferenceCPUBackend()
