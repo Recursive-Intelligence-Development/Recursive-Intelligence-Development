@@ -121,9 +121,26 @@ def verify(dist: Path) -> None:
             if expected != hashlib.sha256(archive.read(name)).hexdigest():
                 raise SystemExit(f"wheel member hash mismatch: {name}")
 
+    optional_requirements = package_metadata.get_all("Requires-Dist") or []
+    optional_extras = package_metadata.get_all("Provides-Extra") or []
+    if optional_requirements != ['wasmtime>=30.0.0; extra == "wasm"'] or optional_extras != ["wasm"]:
+        raise SystemExit("wheel optional dependency metadata is inconsistent")
+    optional_components = [
+        component for component in components
+        if component.get("scope") == "optional"
+    ]
+    if len(optional_components) != 1:
+        raise SystemExit("SBOM must contain exactly one optional runtime component")
+    optional = optional_components[0]
+    optional_ref = optional.get("purl")
+    if (optional.get("name") != "wasmtime" or not optional.get("version")
+            or optional.get("bom-ref") != optional_ref
+            or not isinstance(optional_ref, str)
+            or optional.get("properties") is None):
+        raise SystemExit("SBOM optional Wasmtime component is malformed")
     dependencies = bom.get("dependencies")
-    if dependencies != [{"ref": root_ref, "dependsOn": []}]:
-        raise SystemExit("unexpected runtime dependency graph")
+    if dependencies != [{"ref": root_ref, "dependsOn": [optional_ref]}]:
+        raise SystemExit("unexpected optional dependency graph")
     properties = metadata.get("properties", [])
     if not isinstance(properties, list) or any(
         not isinstance(prop, dict)
@@ -136,9 +153,10 @@ def verify(dist: Path) -> None:
     if len(property_names) != len(set(property_names)):
         raise SystemExit("SBOM metadata contains duplicate property names")
     property_map = {p["name"]: p["value"] for p in properties}
-    if property_map.get("rid:runtime-dependencies") != "none" or property_map.get("rid:optional-dependencies") != "none":
-        raise SystemExit("SBOM runtime dependency declaration is inconsistent")
-    print("CycloneDX SBOM structure, artifact/member hashes and empty runtime dependency graph verified")
+    if (property_map.get("rid:runtime-dependencies") != "none"
+            or property_map.get("rid:optional-dependencies") != "wasm:wasmtime>=30.0.0"):
+        raise SystemExit("SBOM runtime/optional dependency declaration is inconsistent")
+    print("CycloneDX SBOM structure, artifact/member hashes and optional Wasmtime dependency graph verified")
 
 
 def main() -> None:
