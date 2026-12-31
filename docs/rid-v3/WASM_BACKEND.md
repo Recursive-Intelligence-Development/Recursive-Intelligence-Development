@@ -55,6 +55,21 @@ The host-to-WASM copy is intentional in this first version. It is a portable
 correctness milestone, not a claim of lower latency than the CPU reference.
 Benchmarks must include marshalling and invocation overhead.
 
+## CPU reference benchmark
+
+Run the parity-first benchmark after installing the optional extra:
+
+```bash
+python benchmarks/rid_v3/benchmark_wasm_kernels.py \
+  --sizes 16 32 64 128 \
+  --iterations 5 \
+  --output wasm-kernel-benchmark.json
+```
+
+The report records CPU-reference median time, WASM median time including
+host-to-WASM marshalling, speedup, maximum absolute error, and parity status.
+Do not omit marshalling from performance claims.
+
 ## Qualification status
 
 The package qualification workflow installs Wasmtime and runs the actual
