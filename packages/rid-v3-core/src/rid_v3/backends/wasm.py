@@ -68,7 +68,7 @@ _WAT = r"""
                     (f64.mul
                       (f64.load (i32.add (local.get $a) (local.get $ai))
                       )
-                      (f64.load (i32.add (local.get $b) (local.get $bi))))))
+                      (f64.load (i32.add (local.get $b) (local.get $bi)))))))
                 (local.set $k (i32.add (local.get $k) (i32.const 1)))
                 (br $inner_loop)))
             (local.set $oi
@@ -79,8 +79,9 @@ _WAT = r"""
             (local.set $j (i32.add (local.get $j) (i32.const 1)))
             (br $cols_loop)))
         (local.set $i (i32.add (local.get $i) (i32.const 1)))
-        (br $rows_loop))))
-"""
+        (br $rows_loop)))
+    )
+)"""
 
 
 class WasmBackend(ReferenceCPUBackend):
