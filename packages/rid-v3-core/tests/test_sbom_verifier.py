@@ -23,7 +23,7 @@ def _fixture(tmp_path: Path, version: str = "3.0.0") -> tuple[Path, dict]:
     member = b'"""test package"""\n'
     with zipfile.ZipFile(wheel, "w") as archive:
         archive.writestr("rid_v3/__init__.py", member)
-        archive.writestr(f"ridpy-{version}.dist-info/METADATA", f"Name: ridpy\nVersion: {version}\n")
+        archive.writestr(f"ridpy-{version}.dist-info/METADATA", f'Name: ridpy\nVersion: {version}\nRequires-Dist: wasmtime>=30.0.0; extra == "wasm"\nProvides-Extra: wasm\n')
     sdist = dist / f"ridpy-{version}.tar.gz"
     with tarfile.open(sdist, "w:gz") as archive:
         import io
@@ -46,6 +46,16 @@ def _fixture(tmp_path: Path, version: str = "3.0.0") -> tuple[Path, dict]:
         "hashes": [_digest(member)],
         "properties": [{"name": "rid:artifact-member", "value": wheel.name}],
     })
+    optional_ref = "pkg:pypi/wasmtime@30.0.0"
+    artifacts.append({
+        "type": "library", "name": "wasmtime", "version": "30.0.0",
+        "purl": optional_ref, "bom-ref": optional_ref, "scope": "optional",
+        "properties": [
+            {"name": "rid:dependency-scope", "value": "optional"},
+            {"name": "rid:extra", "value": "wasm"},
+            {"name": "rid:declared-requirement", "value": "wasmtime>=30.0.0"},
+        ],
+    })
     bom = {
         "bomFormat": "CycloneDX",
         "specVersion": "1.5",
@@ -54,11 +64,11 @@ def _fixture(tmp_path: Path, version: str = "3.0.0") -> tuple[Path, dict]:
             "component": {"type": "library", "name": "ridpy", "version": version, "purl": f"pkg:pypi/ridpy@{version}", "bom-ref": f"pkg:pypi/ridpy@{version}"},
             "properties": [
                 {"name": "rid:runtime-dependencies", "value": "none"},
-                {"name": "rid:optional-dependencies", "value": "none"},
+                {"name": "rid:optional-dependencies", "value": "wasm:wasmtime>=30.0.0"},
             ],
         },
         "components": artifacts,
-        "dependencies": [{"ref": f"pkg:pypi/ridpy@{version}", "dependsOn": []}],
+        "dependencies": [{"ref": f"pkg:pypi/ridpy@{version}", "dependsOn": [optional_ref]}],
     }
     (dist / "ridpy.cdx.json").write_text(json.dumps(bom), encoding="utf-8")
     return dist, bom
@@ -103,7 +113,7 @@ def test_sbom_verifier_rejects_runtime_dependency_edges(tmp_path):
     (dist / "ridpy.cdx.json").write_text(json.dumps(bom), encoding="utf-8")
     result = _run(dist)
     assert result.returncode != 0
-    assert "unexpected runtime dependency graph" in result.stderr
+    assert "unexpected optional dependency graph" in result.stderr
 
 def test_sbom_verifier_rejects_inconsistent_root_component_identity(tmp_path):
     dist, bom = _fixture(tmp_path)
@@ -193,7 +203,7 @@ def test_sbom_verifier_rejects_duplicate_wheel_zip_member_names(tmp_path):
     with zipfile.ZipFile(wheel, "w") as archive:
         archive.writestr("rid_v3/__init__.py", b'"""test package"""\n')
         archive.writestr("rid_v3/__init__.py", b"tampered duplicate\n")
-        archive.writestr("ridpy-3.0.0.dist-info/METADATA", "Name: ridpy\nVersion: 3.0.0\n")
+        archive.writestr("ridpy-3.0.0.dist-info/METADATA", 'Name: ridpy\nVersion: 3.0.0\nRequires-Dist: wasmtime>=30.0.0; extra == "wasm"\nProvides-Extra: wasm\n')
     wheel_component = next(
         item for item in bom["components"]
         if any(
