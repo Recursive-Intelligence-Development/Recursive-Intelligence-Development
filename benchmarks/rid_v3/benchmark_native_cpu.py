@@ -6,7 +6,8 @@ import json
 import math
 import time
 
-from rid import TensorEngine, matmul
+from rid.tensor import TensorEngine
+from rid.linalg import matmul
 from rid.kernels import enable_native_backend, use_backend
 
 
