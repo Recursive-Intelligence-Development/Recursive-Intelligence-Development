@@ -24,7 +24,7 @@ def test_built_wheel_installs_public_rid_namespace(tmp_path):
     _run(
         [
             sys.executable, "-m", "pip", "wheel", "--no-deps",
-            "--no-build-isolation", "--wheel-dir", str(wheelhouse), ".",
+            "--wheel-dir", str(wheelhouse), ".",
         ],
         cwd=package_root,
     )
