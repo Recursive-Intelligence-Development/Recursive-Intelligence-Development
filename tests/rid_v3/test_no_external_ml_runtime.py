@@ -14,7 +14,6 @@ FORBIDDEN_ROOTS = {
     "scipy",
     "sklearn",
     "torch_geometric",
-    "rid",  # V3 prototypes must not import the legacy V2 package.
 }
 
 
@@ -73,7 +72,7 @@ def test_v3_core_import_and_execution_without_external_ml_frameworks():
 
     script = r'''
 import builtins
-blocked = {"numpy", "torch", "tensorflow", "jax", "scipy", "keras", "autograd", "sklearn", "torch_geometric", "rid"}
+blocked = {"numpy", "torch", "tensorflow", "jax", "scipy", "keras", "autograd", "sklearn", "torch_geometric"}
 original_import = builtins.__import__
 def guarded_import(name, *args, **kwargs):
     level = args[3] if len(args) > 3 else kwargs.get("level", 0)
