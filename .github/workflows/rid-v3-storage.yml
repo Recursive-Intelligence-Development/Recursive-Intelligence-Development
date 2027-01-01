@@ -203,6 +203,10 @@ jobs:
         if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python -m pytest -q packages/rid-v3-core/tests/test_runtime_governance_phase38.py
 
+      - name: Run Phase B memory, knowledge, integration and policy tests
+        if: needs.detect-changes.outputs.storage_changed == 'true'
+        run: python -m pytest -q packages/rid-v3-core/tests/test_cognitive_phase_b.py
+
       - name: Run Phase 39 release-readiness audit
         if: needs.detect-changes.outputs.storage_changed == 'true'
         run: python packages/rid-v3-core/tools/release_readiness.py .

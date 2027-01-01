@@ -100,6 +100,7 @@ The release qualification workflow targets Python 3.10–3.14 and checks package
 - [RIDPy package guide](packages/rid-v3-core/README.md)
 - [Master architecture](docs/rid-v3/MASTER_ARCHITECTURE.md)
 - [RID Cognitive Architecture — Unified Modular Cognitive System](docs/rid-v3/RID_COGNITIVE_ARCHITECTURE.md)
+- [RID Cognitive Architecture — Phase B Implementation](docs/rid-v3/RID_COGNITIVE_PHASE_B.md)
 - [Tensor semantics](docs/rid-v3/TENSOR_SEMANTICS.md)
 - [Tensor API contract](docs/rid-v3/TENSOR_API_CONTRACT.md)
 - [Stable release qualification](docs/rid-v3/STABLE_3_0_0_RELEASE_QUALIFICATION.md)
