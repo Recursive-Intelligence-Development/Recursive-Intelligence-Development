@@ -6,10 +6,10 @@ import random
 import statistics
 import time
 
-from rid_v3 import TensorEngine
-from rid_v3.nn import Linear, MSELoss
-from rid_v3.optim import Adam
-from rid_v3.training_system import (
+from rid.tensor import TensorEngine
+from rid.nn import Linear, MSELoss
+from rid.optim import Adam
+from rid.training_system import (
     DataLoader, ExponentialLR, NativeTrainer, TensorDataset, save_checkpoint,
 )
 
