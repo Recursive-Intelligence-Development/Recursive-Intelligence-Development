@@ -3,9 +3,9 @@ import json
 import statistics
 import time
 
-from rid_v3 import TensorEngine
-from rid_v3.model_lifecycle import ModelMetadata, export_model, load_model, predict_batches
-from rid_v3.nn import Linear, ReLU, Sequential
+from rid.tensor import TensorEngine
+from rid.model_lifecycle import ModelMetadata, export_model, load_model, predict_batches
+from rid.nn import Linear, ReLU, Sequential
 
 
 def main():
