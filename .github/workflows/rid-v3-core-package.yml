@@ -216,7 +216,7 @@ jobs:
           cp -R tests/rid_v3 "$test_root/tests/qualification_tests"
           cp tests/test_rid_v3_*.py "$test_root/tests/"
           mkdir -p "$test_root/benchmarks"
-          sed 's/prototypes\.rid_v3/rid/g' benchmarks/rid_v3_memory_budget.py > "$test_root/benchmarks/rid_v3_memory_budget.py"
+          cp benchmarks/rid_v3_memory_budget.py "$test_root/benchmarks/rid_v3_memory_budget.py"
           touch "$test_root/benchmarks/__init__.py"
           find "$test_root/tests" -type f -name '*.py' -exec sed -i 's/prototypes\.rid_v3/rid_v3/g' {} +
           python - "$test_root/tests/qualification_tests/test_no_external_ml_runtime.py" <<'PY'
