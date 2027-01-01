@@ -18,6 +18,10 @@ PACKAGE_FILES = {
         "memory.py", "ops.py", "serialization.py", "storage_comparison.py",
         "tensor.py", "custom.py", "nn.py", "optim.py", "tools.py", "training.py", "training_system.py", "training_orchestration.py", "model_lifecycle.py", "serving.py", "serving_reliability.py", "serving_slo.py", "transformer.py",
     )),
+    *(f"rid_v3/cognition/{name}" for name in (
+        "__init__.py", "_validation.py", "context.py", "contracts.py",
+        "lifecycle.py", "provenance.py",
+    )),
 }
 
 
