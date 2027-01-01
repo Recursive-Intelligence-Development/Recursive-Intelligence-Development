@@ -16,8 +16,8 @@ from pathlib import Path
 from time import perf_counter_ns
 from typing import Callable
 
-from prototypes.rid_v3.ops import add, multiply, sum
-from prototypes.rid_v3.tensor import TensorEngine
+from rid.ops import add, multiply, sum
+from rid.tensor import TensorEngine
 
 
 def _storage_trial(elements: int, limit_bytes: int) -> dict[str, int]:
