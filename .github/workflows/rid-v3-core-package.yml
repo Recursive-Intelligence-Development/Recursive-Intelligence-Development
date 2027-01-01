@@ -175,7 +175,8 @@ jobs:
           from ridpy.backends import CudaBackend
           assert isinstance(CudaBackend.is_available(), bool)
           assert __import__("re").fullmatch(r"3\.\d+\.\d+", importlib.metadata.version("ridpy"))
-          assert "rid" in sys.modules\nassert not ({"numpy", "torch", "tensorflow", "jax", "scipy"} & set(sys.modules))
+          assert "rid" in sys.modules
+          assert not ({"numpy", "torch", "tensorflow", "jax", "scipy"} & set(sys.modules))
           engine = TensorEngine(4096)
           left = engine.tensor([1.0, 2.0, 3.0, 4.0], (2, 2), dtype=DType.FLOAT64)
           right = engine.tensor([5.0, 6.0, 7.0, 8.0], (2, 2), dtype=DType.FLOAT64)
