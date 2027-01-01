@@ -171,8 +171,11 @@ jobs:
           sys.meta_path.insert(0, Guard())
 
           import ridpy
-          from ridpy import DType, TensorEngine, add, batched_matmul, sum
-          from ridpy.backends import CudaBackend
+          from rid.dtype import DType
+          from rid.tensor import TensorEngine
+          from rid.ops import add, sum
+          from rid.linalg import matmul
+          from rid.backends import CudaBackend
           assert isinstance(CudaBackend.is_available(), bool)
           assert __import__("re").fullmatch(r"3\.\d+\.\d+", importlib.metadata.version("ridpy"))
           assert "rid" in sys.modules
@@ -180,7 +183,7 @@ jobs:
           engine = TensorEngine(4096)
           left = engine.tensor([1.0, 2.0, 3.0, 4.0], (2, 2), dtype=DType.FLOAT64)
           right = engine.tensor([5.0, 6.0, 7.0, 8.0], (2, 2), dtype=DType.FLOAT64)
-          assert batched_matmul(left, right).to_flat_list() == [19.0, 22.0, 43.0, 50.0]
+          assert matmul(left, right).to_flat_list() == [19.0, 22.0, 43.0, 50.0]
           variable = engine.tensor([2.0], (), requires_grad=True)
           sum(add(variable, variable)).backward()
           assert variable.grad.item() == 2.0
@@ -197,8 +200,10 @@ jobs:
           .sdist-venv/bin/python -I - <<'PY'
           import importlib.metadata
           import ridpy
-          from ridpy import DType, TensorEngine, add, sum
-          from ridpy.backends import CudaBackend
+          from rid.dtype import DType
+          from rid.tensor import TensorEngine
+          from rid.ops import add, sum
+          from rid.backends import CudaBackend
           assert isinstance(CudaBackend.is_available(), bool)
           assert __import__("re").fullmatch(r"3\.\d+\.\d+", importlib.metadata.version("ridpy"))
           engine = TensorEngine(4096)
