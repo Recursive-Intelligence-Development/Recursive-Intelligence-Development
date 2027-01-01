@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 PUBLIC_PACKAGE_FILES = {"ridpy/__init__.py"}
-PUBLIC_RID_FILES = {"rid/tools.py"}
+PUBLIC_RID_FILES = {"rid/tools.py", "rid/cognition.py"}
 PUBLIC_MODULE_FILES = {"ridpy_v3_provider.py"}
 
 PACKAGE_FILES = {
@@ -20,7 +20,8 @@ PACKAGE_FILES = {
     )),
     *(f"rid_v3/cognition/{name}" for name in (
         "__init__.py", "_validation.py", "context.py", "contracts.py",
-        "lifecycle.py", "provenance.py",
+        "lifecycle.py", "provenance.py", "storage.py", "memory.py",
+        "knowledge.py", "interfaces.py", "safety.py",
     )),
 }
 

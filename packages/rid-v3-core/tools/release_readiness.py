@@ -7,10 +7,10 @@ import sys
 from pathlib import Path
 
 try:
-    from audit_artifacts import PACKAGE_FILES
+    from audit_artifacts import PACKAGE_FILES, PUBLIC_RID_FILES
 except ModuleNotFoundError:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from audit_artifacts import PACKAGE_FILES
+    from audit_artifacts import PACKAGE_FILES, PUBLIC_RID_FILES
 
 
 def _project_section(source: str) -> str:
@@ -98,7 +98,7 @@ def audit_release_tree(root: Path) -> dict:
     }
     missing, unexpected = sorted(PACKAGE_FILES - actual), sorted(actual - PACKAGE_FILES)
     actual_rid = {path.relative_to(source_root / "rid").as_posix() for path in (source_root / "rid").rglob("*.py")}
-    checks["exact_python_module_inventory"] = not missing and not unexpected and actual_rid == {"tools.py"}
+    checks["exact_python_module_inventory"] = not missing and not unexpected and actual_rid == {name.split("/", 1)[1] for name in PUBLIC_RID_FILES}
 
     codeql_path = root / ".github" / "workflows" / "rid-v3-codeql.yml"
     codeql_text = codeql_path.read_text(encoding="utf-8") if codeql_path.is_file() else ""

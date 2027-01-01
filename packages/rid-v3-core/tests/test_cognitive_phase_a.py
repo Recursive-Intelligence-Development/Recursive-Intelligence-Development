@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from rid_v3.cognition import (
+from rid.cognition import (
     ActionProposal, CognitiveContext, LifecycleState, LifecycleStateMachine,
     ModuleId, Observation, PolicyDecision, ProvenanceRecord, TrustLevel,
 )
