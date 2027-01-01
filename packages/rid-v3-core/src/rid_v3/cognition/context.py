@@ -41,7 +41,7 @@ class CognitiveContext:
     @property
     def events(self) -> tuple[ContextEvent, ...]:
         with self._lock:
-            return tuple(self._events)
+            return tuple(self._copy_event(event) for event in self._events)
 
     def append(self, module: ModuleId, event_type: str,
                payload: dict[str, Any]) -> ContextEvent:
@@ -64,7 +64,17 @@ class CognitiveContext:
             event = ContextEvent(sequence, event_id, module, event_type, snapshot,
                                  created_at, previous_hash, digest)
             self._events.append(event)
-            return event
+            return self._copy_event(event)
+
+    @staticmethod
+    def _copy_event(event: ContextEvent) -> ContextEvent:
+        # Frozen dataclasses do not freeze nested dictionaries; never expose the
+        # internally hash-verified payload object to callers.
+        return ContextEvent(
+            event.sequence, event.event_id, event.module, event.event_type,
+            json_snapshot(event.payload, "payload"), event.created_at,
+            event.previous_hash, event.event_hash,
+        )
 
     def verify_chain(self) -> bool:
         with self._lock:
