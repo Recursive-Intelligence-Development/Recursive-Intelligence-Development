@@ -46,7 +46,8 @@ def audit_release_tree(root: Path) -> dict:
         "namespace_coexistence_regression_tests_present": (package / "tests" / "test_rid_namespace_coexistence.py").is_file(),
         "public_rid_tools_namespace_present": (
             (package / "src" / "rid" / "tools.py").is_file()
-            and (package / "src" / "rid" / "cognition" / "__init__.py").is_file()\n            and not (package / "src" / "rid" / "__init__.py").exists()
+            and (package / "src" / "rid" / "cognition" / "__init__.py").is_file()
+            and not (package / "src" / "rid" / "__init__.py").exists()
         ),
         "namespace_package_discovery_enabled": bool(re.search(
             r"(?ms)^\[tool\.setuptools\.packages\.find\].*?^namespaces\s*=\s*true\s*$",
