@@ -1,6 +1,6 @@
 # RID Cognitive Architecture — Phase B Implementation
 
-**Status:** Implemented on a draft, stacked pull request; not merged or released.  
+**Status:** Implemented in RID; RIDPy publication is a separate approval and has not occurred.  
 **Package surface:** `rid.cognition` in RIDPy.  
 **Repository boundary:** reusable cognitive infrastructure is in RID; RID-GPT remains a separate consumer.
 
