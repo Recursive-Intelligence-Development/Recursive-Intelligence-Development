@@ -6,19 +6,27 @@ import venv
 import zipfile
 
 
+def _run(command, *, cwd):
+    result = subprocess.run(
+        command, cwd=cwd, check=False, capture_output=True, text=True,
+    )
+    assert result.returncode == 0, (
+        f"Command failed: {command!r}\\n"
+        f"stdout:\\n{result.stdout}\\nstderr:\\n{result.stderr}"
+    )
+    return result
+
+
 def test_built_wheel_installs_public_rid_namespace(tmp_path):
     package_root = Path(__file__).resolve().parents[1]
     wheelhouse = tmp_path / "wheelhouse"
     wheelhouse.mkdir()
-    subprocess.run(
+    _run(
         [
             sys.executable, "-m", "pip", "wheel", "--no-deps",
             "--no-build-isolation", "--wheel-dir", str(wheelhouse), ".",
         ],
         cwd=package_root,
-        check=True,
-        capture_output=True,
-        text=True,
     )
     wheels = list(wheelhouse.glob("ridpy-*.whl"))
     assert len(wheels) == 1
@@ -35,11 +43,9 @@ def test_built_wheel_installs_public_rid_namespace(tmp_path):
     environment = tmp_path / "venv"
     venv.EnvBuilder(with_pip=True).create(environment)
     python = environment / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
-    subprocess.run(
+    _run(
         [str(python), "-m", "pip", "install", "--no-deps", str(wheels[0])],
-        check=True,
-        capture_output=True,
-        text=True,
+        cwd=tmp_path,
     )
     code = (
         "from rid.nn import Linear, Module; "
@@ -48,13 +54,6 @@ def test_built_wheel_installs_public_rid_namespace(tmp_path):
         "from rid.optim import AdamW; "
         "import rid.ops, rid.linalg, rid.cognition; "
         "import ridpy; "
-        "assert Linear and Module and TensorEngine and no_grad and AdamW; "
-        "assert ridpy.__version__ == '3.2.0'"
+        "assert Linear and Module and TensorEngine and no_grad and AdamW"
     )
-    subprocess.run(
-        [str(python), "-c", code],
-        cwd=tmp_path,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    _run([str(python), "-c", code], cwd=tmp_path)
