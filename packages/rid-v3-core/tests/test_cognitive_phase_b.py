@@ -6,7 +6,7 @@ import sqlite3
 import pytest
 
 from rid.cognition import (
-    ActionProposal, CognitiveContext, GuardedExecutor, KnowledgeClaim, KnowledgeIntegrityError,
+    ActionProposal, CognitiveContext, GuardedExecutor, HumanApproval, KnowledgeClaim, KnowledgeIntegrityError,
     MemoryClassification, MemoryIntegrityError, MemoryRecord, ModuleId, Observation,
     PerceptionLearningPipeline, PermissionGrant, PolicyEnforcementError,
     ProvenanceRecord, SQLiteCognitiveDatabase, SQLiteKnowledgeStore,
@@ -192,12 +192,51 @@ def test_safety_policy_defaults_to_deny_and_binds_scope_target_and_operation():
     assert SafetyPolicyEngine().authorize(proposal(), owner_scope="user:one").outcome == "deny"
 
 
-def test_safety_policy_requires_human_approval_for_confirmed_actions():
-    engine = SafetyPolicyEngine((grant(approved_by=None, require=True),))
-    decision = engine.authorize(proposal(), owner_scope="user:one")
+def test_safety_policy_requires_proposal_bound_human_approval():
+    engine = SafetyPolicyEngine((grant(approved_by="grant-issuer", require=True),))
+    action = proposal(confirmation=True)
+    decision = engine.authorize(action, owner_scope="user:one")
     assert decision.outcome == "require_confirmation"
-    approved = SafetyPolicyEngine((grant(approved_by="human-reviewer", require=True),))
-    assert approved.authorize(proposal(), owner_scope="user:one").outcome == "allow"
+
+    receipt = HumanApproval(
+        "approval-1", action.proposal_id, "user:one", "human-reviewer",
+        (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat(),
+    )
+    assert engine.authorize(
+        action, owner_scope="user:one", approval=receipt,
+    ).outcome == "allow"
+
+    different_action = ActionProposal(
+        "different-action", "notes.read", "notes", "read",
+        requires_confirmation=True,
+    )
+    assert engine.authorize(
+        different_action, owner_scope="user:one", approval=receipt,
+    ).outcome == "require_confirmation"
+
+
+def test_guarded_executor_consumes_action_approval_once():
+    calls = []
+    action = proposal(confirmation=True)
+    receipt = HumanApproval(
+        "approval-once", action.proposal_id, "user:one", "human-reviewer",
+        (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat(),
+    )
+    executor = GuardedExecutor(
+        SafetyPolicyEngine((grant(approved_by="grant-issuer", require=False),)),
+        owner_scope="user:one",
+        handlers={"notes.read": lambda proposal: calls.append(proposal.proposal_id)},
+    )
+    executor.execute(action, approval=receipt)
+    with pytest.raises(PolicyEnforcementError, match="already been used"):
+        executor.execute(action, approval=receipt)
+    assert calls == ["action-1"]
+
+
+def test_approved_capability_grant_is_not_per_action_consent():
+    action = proposal(confirmation=True)
+    engine = SafetyPolicyEngine((grant(approved_by="grant-issuer", require=False),))
+    assert engine.authorize(action, owner_scope="user:one").outcome == "require_confirmation"
 
 
 def test_safety_policy_hard_denies_protected_operations_even_with_grant():
@@ -232,7 +271,7 @@ def test_guarded_executor_never_calls_handler_when_policy_blocks(tmp_path):
 def test_guarded_executor_runs_only_after_host_approved_capability():
     calls = []
     executor = GuardedExecutor(
-        SafetyPolicyEngine((grant(approved_by="operator", require=True),)),
+        SafetyPolicyEngine((grant(approved_by=None, require=False),)),
         owner_scope="user:one",
         handlers={"notes.read": lambda action, marker: calls.append((action.proposal_id, marker))},
     )

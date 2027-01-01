@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from threading import Lock
 from types import MappingProxyType
 from typing import Callable, Mapping, Any
 
@@ -48,6 +49,34 @@ class PermissionGrant:
             raise TypeError("require_confirmation must be a boolean")
 
 
+@dataclass(frozen=True, slots=True)
+class HumanApproval:
+    """One action-specific approval issued by trusted host-side interaction code.
+
+    This receipt is bound to exactly one proposal and owner scope. The host must
+    create it only after authenticating the human and obtaining explicit consent.
+    """
+
+    approval_id: str
+    proposal_id: str
+    owner_scope: str
+    approved_by: str
+    expires_at: str
+
+    def __post_init__(self):
+        for name in ("approval_id", "proposal_id", "owner_scope", "approved_by", "expires_at"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be non-empty text")
+            object.__setattr__(self, name, value.strip())
+        try:
+            expiry = datetime.fromisoformat(self.expires_at.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("expires_at must be an ISO-8601 timestamp") from exc
+        if expiry.tzinfo is None:
+            raise ValueError("expires_at must include a timezone")
+
+
 class SafetyPolicyEngine:
     """Fail-closed policy evaluator; policy and grants are host-supplied.
 
@@ -85,6 +114,7 @@ class SafetyPolicyEngine:
         proposal: ActionProposal,
         *,
         owner_scope: str,
+        approval: HumanApproval | None = None,
         now: datetime | None = None,
     ) -> PolicyDecision:
         if not isinstance(proposal, ActionProposal):
@@ -124,29 +154,43 @@ class SafetyPolicyEngine:
                 proposal.proposal_id, "deny", ("expired-grant",),
                 "All exact host-issued capabilities for this operation have expired.",
             )
-        # Combine duplicate matching grants conservatively: any grant that
-        # requires confirmation keeps the gate closed until at least one
-        # matching host-issued grant carries an approval. Use the earliest
-        # expiry so a duplicate cannot extend a shorter-lived capability.
+        # A grant's approved_by field records who approved the capability;
+        # it is not consent for every future action using that capability.
+        # Confirmation is a separate, action-specific host-issued receipt.
         confirmation = (
             proposal.requires_confirmation
             or any(grant.require_confirmation for grant in active)
             or operation in self.ALWAYS_CONFIRM_OPERATIONS
         )
-        approved = any(grant.approved_by is not None for grant in active)
         expires_at = min(active, key=lambda item: datetime.fromisoformat(
             item.expires_at.replace("Z", "+00:00")
         )).expires_at
-        if confirmation and not approved:
-            return PolicyDecision(
-                proposal.proposal_id, "require_confirmation", ("human-approval-required",),
-                "A matching capability exists, but a human approval must be issued by the host.",
-                expires_at,
-            )
+        if confirmation:
+            if not isinstance(approval, HumanApproval):
+                return PolicyDecision(
+                    proposal.proposal_id, "require_confirmation", ("human-approval-required",),
+                    "This action requires a separate host-issued approval bound to its proposal ID.",
+                    expires_at,
+                )
+            approval_expiry = datetime.fromisoformat(
+                approval.expires_at.replace("Z", "+00:00")
+            ).astimezone(timezone.utc)
+            if (
+                approval.proposal_id != proposal.proposal_id
+                or approval.owner_scope != owner_scope
+                or approval_expiry <= current_time
+            ):
+                return PolicyDecision(
+                    proposal.proposal_id, "require_confirmation", ("human-approval-invalid",),
+                    "The approval is expired or is not bound to this exact proposal and owner scope.",
+                    expires_at,
+                )
         grant_ids = tuple(f"grant:{item.grant_id}" for item in active)
+        if confirmation and approval is not None:
+            grant_ids += (f"approval:{approval.approval_id}",)
         return PolicyDecision(
             proposal.proposal_id, "allow", grant_ids,
-            "The exact host-issued capability is valid for this operation.",
+            "The exact host-issued capability and any required action-specific approval are valid.",
             expires_at,
         )
 
@@ -178,10 +222,20 @@ class GuardedExecutor:
         self._owner_scope = owner_scope
         self._handlers = MappingProxyType(dict(handlers))
         self._audit = audit
+        self._approval_lock = Lock()
+        self._used_approvals: set[str] = set()
 
-    def execute(self, proposal: ActionProposal, *args: Any, **kwargs: Any) -> Any:
+    def execute(
+        self,
+        proposal: ActionProposal,
+        *args: Any,
+        approval: HumanApproval | None = None,
+        **kwargs: Any,
+    ) -> Any:
         if not isinstance(proposal, ActionProposal):
             raise TypeError("proposal must be an ActionProposal")
+        if approval is not None and not isinstance(approval, HumanApproval):
+            raise TypeError("approval must be a HumanApproval")
         handler = self._handlers.get(proposal.operation)
         if handler is None:
             decision = PolicyDecision(
@@ -189,7 +243,24 @@ class GuardedExecutor:
                 "No host-registered handler exists for this operation.",
             )
         else:
-            decision = self._policy.authorize(proposal, owner_scope=self._owner_scope)
+            # Consume action-specific approvals atomically before dispatch so
+            # concurrent calls cannot replay the same receipt.
+            with self._approval_lock:
+                if approval is not None and approval.approval_id in self._used_approvals:
+                    decision = PolicyDecision(
+                        proposal.proposal_id, "deny", ("approval-replay",),
+                        "This action-specific approval has already been used.",
+                    )
+                else:
+                    decision = self._policy.authorize(
+                        proposal, owner_scope=self._owner_scope, approval=approval,
+                    )
+                    if (
+                        decision.outcome == "allow"
+                        and approval is not None
+                        and any(rule == f"approval:{approval.approval_id}" for rule in decision.rule_ids)
+                    ):
+                        self._used_approvals.add(approval.approval_id)
         if self._audit is not None:
             self._audit(decision)
         if decision.outcome == "require_confirmation":

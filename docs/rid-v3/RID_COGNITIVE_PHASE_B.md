@@ -30,9 +30,11 @@ A memory write is durable even if a later learning call fails. The pipeline is n
 
 ### 5. Independent policy enforcement
 
-`SafetyPolicyEngine` evaluates host-issued capability grants bound to exact owner scope, operation, target, scope and expiry. Unknown operations are denied. Protected safety-control and self-persistence operations are hard-denied even when a grant is present. The gate can require a host-issued grant bearing a human approver.
+`SafetyPolicyEngine` evaluates host-issued capability grants bound to exact owner scope, operation, target, scope and expiry. Unknown operations are denied. Protected safety-control and self-persistence operations are hard-denied even when a grant is present. A grant's `approved_by` field records who authorised the capability; it does **not** consent to every later action.
 
-`GuardedExecutor` checks policy immediately before dispatch and invokes only a handler registered by the host. It records the policy result through an optional audit callback and never calls the handler for deny/confirmation outcomes. Model-generated text or a `PolicyDecision` record is not itself authority.
+For proposals requiring confirmation, the host must supply a separate `HumanApproval` receipt bound to the exact proposal ID and owner scope, with an approver and expiry. The host must create this receipt only after authenticating the person and obtaining explicit consent. `GuardedExecutor` consumes each approval ID once, preventing replay through that executor.
+
+`GuardedExecutor` checks policy immediately before dispatch and invokes only a handler registered by the host. It records the policy result through an optional audit callback and never calls the handler for deny/confirmation outcomes. Model-generated text, a `PolicyDecision` record, or a broad capability grant is not itself action-specific consent.
 
 This is a **same-process application-level gate, not an OS sandbox**. It cannot stop malicious Python code that already has direct access to a handler, credentials, files or network APIs. Keep grants, handlers and this executor in a trusted host process; expose only narrow request interfaces to model code. Use OS/container isolation and network/credential controls for hostile-code boundaries.
 
@@ -72,6 +74,6 @@ Do not use a real account identifier in public examples or logs. The example sco
 
 ## Qualification
 
-The Phase B test module covers durable reopen, append-only revisions, scope isolation, tombstones and purge, confidential-write denial without encryption, payload tampering, backup recovery, knowledge search/revision/contradictions, perception-to-learning integration, default-deny and hard-deny policy behavior, exact capability matching, expiry, human confirmation and guarded dispatch.
+The Phase B test module covers durable reopen, append-only revisions, scope isolation, tombstones and purge, confidential-write denial without encryption, payload tampering, backup recovery, knowledge search/revision/contradictions, perception-to-learning integration, default-deny and hard-deny policy behavior, exact capability matching, expiry, proposal-bound human approvals, approval replay rejection and guarded dispatch.
 
 A passing test suite establishes only the tested behavior for this code revision. It does not certify the model, the encryption adapter, host deployment, database filesystem permissions, legal compliance or the system as safe in general.
