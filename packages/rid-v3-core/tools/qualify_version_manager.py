@@ -12,14 +12,14 @@ def run(source: str) -> None:
 def main() -> None:
     run("""
 import ridpy
-assert ridpy.__version__ == "3.1.0", ridpy.__version__
+assert ridpy.__version__ == "3.2.0", ridpy.__version__
 try:
     ridpy.use("9.9.9")
 except ridpy.VersionNotInstalledError:
     pass
 else:
     raise AssertionError("missing version did not fail")
-assert ridpy.__version__ == "3.1.0"
+assert ridpy.__version__ == "3.2.0"
 try:
     ridpy.use("3.1.0rc1")
 except ValueError:
@@ -32,7 +32,7 @@ assert Tensor is not None and TensorEngine is not None
 
     run("""
 import ridpy
-assert ridpy.__version__ == "3.1.0"
+assert ridpy.__version__ == "3.2.0"
 ridpy.use("2.0.0")
 assert ridpy.__version__ == "2.0.0"
 from ridpy import FewShotRegressionTask, evaluate_few_shot_regression
@@ -44,7 +44,7 @@ assert callable(evaluate_few_shot_regression)
     run("""
 import ridpy
 from ridpy import Tensor
-assert ridpy.__version__ == "3.1.0"
+assert ridpy.__version__ == "3.2.0"
 try:
     ridpy.use("2.0.0")
 except ridpy.VersionSelectionLockedError:
@@ -58,10 +58,10 @@ from importlib import metadata
 from importlib.metadata import EntryPoint
 class OnlyV3:
     def select(self, **kwargs):
-        return [EntryPoint(name="3.1.0", value="ridpy_v3_provider", group="ridpy.versions")]
+        return [EntryPoint(name="3.2.0", value="ridpy_v3_provider", group="ridpy.versions")]
 metadata.entry_points = lambda: OnlyV3()
 import ridpy
-assert ridpy.__version__ == "3.1.0"
+assert ridpy.__version__ == "3.2.0"
 try:
     ridpy.use("2.0.0")
 except ridpy.VersionNotInstalledError:
@@ -97,7 +97,7 @@ else:
 
     run("""
 import ridpy
-assert ridpy.__version__ == "3.1.0"
+assert ridpy.__version__ == "3.2.0"
 assert not hasattr(ridpy, "ridpy_attribute_that_does_not_exist")
 ridpy.use("2.0.0")
 assert ridpy.__version__ == "2.0.0"
@@ -109,8 +109,8 @@ from importlib.metadata import EntryPoint
 class DuplicateProviders:
     def select(self, **kwargs):
         return [
-            EntryPoint(name="3.1.0", value="ridpy_v3_provider", group="ridpy.versions"),
-            EntryPoint(name="3.1.0", value="rid", group="ridpy.versions"),
+            EntryPoint(name="3.2.0", value="ridpy_v3_provider", group="ridpy.versions"),
+            EntryPoint(name="3.2.0", value="rid", group="ridpy.versions"),
         ]
 metadata.entry_points = lambda: DuplicateProviders()
 try:
@@ -126,7 +126,7 @@ from importlib import metadata
 from importlib.metadata import EntryPoint
 class MismatchedProvider:
     def select(self, **kwargs):
-        return [EntryPoint(name="3.1.0", value="rid", group="ridpy.versions")]
+        return [EntryPoint(name="3.2.0", value="rid", group="ridpy.versions")]
 metadata.entry_points = lambda: MismatchedProvider()
 try:
     import ridpy
