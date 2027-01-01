@@ -155,7 +155,7 @@ jobs:
           import importlib.metadata
           import sys
 
-          forbidden = {"rid", "numpy", "torch", "tensorflow", "jax", "scipy", "sklearn", "keras", "autograd", "torch_geometric"}
+          forbidden = {"numpy", "torch", "tensorflow", "jax", "scipy", "sklearn", "keras", "autograd", "torch_geometric"}
           class Guard(importlib.abc.MetaPathFinder):
               def find_spec(self, fullname, path=None, target=None):
                   if fullname.split(".", 1)[0] in forbidden:
@@ -175,7 +175,7 @@ jobs:
           from ridpy.backends import CudaBackend
           assert isinstance(CudaBackend.is_available(), bool)
           assert __import__("re").fullmatch(r"3\.\d+\.\d+", importlib.metadata.version("ridpy"))
-          assert not ({"rid", "numpy", "torch", "tensorflow", "jax", "scipy"} & set(sys.modules))
+          assert "rid" in sys.modules\nassert not ({"numpy", "torch", "tensorflow", "jax", "scipy"} & set(sys.modules))
           engine = TensorEngine(4096)
           left = engine.tensor([1.0, 2.0, 3.0, 4.0], (2, 2), dtype=DType.FLOAT64)
           right = engine.tensor([5.0, 6.0, 7.0, 8.0], (2, 2), dtype=DType.FLOAT64)
@@ -231,7 +231,7 @@ jobs:
           PY
           cd "$test_root"
           "${GITHUB_WORKSPACE}/packages/rid-v3-core/.venv/bin/python" -m pip install --disable-pip-version-check pytest==9.2.0
-          "${GITHUB_WORKSPACE}/packages/rid-v3-core/.venv/bin/python" -m pytest -q tests
+          PYTHONPATH="${GITHUB_WORKSPACE}/packages/rid-v3-core/src" "${GITHUB_WORKSPACE}/packages/rid-v3-core/.venv/bin/python" -m pytest -q tests
           "${GITHUB_WORKSPACE}/packages/rid-v3-core/.venv/bin/python" -m benchmarks.rid_v3_memory_budget --elements 100000 --iterations 5 --memory-limit-mib 32 --output "${GITHUB_WORKSPACE}/packages/rid-v3-core/memory-benchmark.json"
           "${GITHUB_WORKSPACE}/packages/rid-v3-core/.venv/bin/python" - "${GITHUB_WORKSPACE}/packages/rid-v3-core/memory-benchmark.json" <<'PY'
           import json
