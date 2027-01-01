@@ -6,11 +6,11 @@ import random
 import statistics
 import time
 
-from rid_v3 import TensorEngine
-from rid_v3.nn import Linear, MSELoss
-from rid_v3.optim import Adam
-from rid_v3.training_system import DataLoader, TensorDataset, NativeTrainer
-from rid_v3.training_orchestration import ExperimentConfig, NativeTrainingLoop
+from rid.tensor import TensorEngine
+from rid.nn import Linear, MSELoss
+from rid.optim import Adam
+from rid.training_system import DataLoader, TensorDataset, NativeTrainer
+from rid.training_orchestration import ExperimentConfig, NativeTrainingLoop
 
 
 def main():
