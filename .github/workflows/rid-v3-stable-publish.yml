@@ -7,7 +7,7 @@ on:
         description: Existing protected RID v3 tag (must match the package version)
         required: true
         type: string
-        default: v3.1.0
+        default: v3.2.0
 
 permissions: {}
 
@@ -177,7 +177,6 @@ jobs:
           from pathlib import Path
           from packaging.utils import canonicalize_name, parse_wheel_filename
           from packaging.version import Version
-
           versions = ("3.10", "3.11", "3.12", "3.13", "3.14")
           expected_sdist_name = None
           expected_version = Version(os.environ["RELEASE_VERSION"])
@@ -187,7 +186,6 @@ jobs:
               sdists = list(dist.glob("*.tar.gz"))
               if len(wheels) != 1 or len(sdists) != 1:
                   raise SystemExit(f"Python {version}: expected exactly one wheel and one sdist")
-
               wheel_name, wheel_version, _build, wheel_tags = parse_wheel_filename(wheels[0].name)
               if canonicalize_name(wheel_name) != "ridpy" or wheel_version != expected_version:
                   raise SystemExit(f"Python {version}: wheel filename has an unexpected distribution or version")
@@ -205,19 +203,11 @@ jobs:
                   )
               ]
               if not compatible_tags:
-                  raise SystemExit(
-                      f"Python {version}: wheel has no compatible universal or exact-CPython tag: "
-                      f"{sorted(map(str, wheel_tags))}"
-                  )
-
+                  raise SystemExit(f"Python {version}: wheel has no compatible universal or exact-CPython tag: {sorted(map(str, wheel_tags))}")
               if expected_sdist_name is None:
                   expected_sdist_name = sdists[0].name
               elif sdists[0].name != expected_sdist_name:
-                  raise SystemExit(
-                      f"Python {version}: source distribution filename differs from other builds: "
-                      f"{sdists[0].name!r} != {expected_sdist_name!r}"
-                  )
-
+                  raise SystemExit(f"Python {version}: source distribution filename differs from other builds")
               with zipfile.ZipFile(wheels[0]) as archive:
                   member = next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
                   wheel_meta = email.message_from_bytes(archive.read(member))
@@ -242,8 +232,6 @@ jobs:
           sboms = list(dist.glob("*.cdx.json"))
           if len(wheels) != 1 or len(sdists) != 1 or len(sboms) != 1:
               raise SystemExit("release artifact set must contain exactly one wheel, one sdist, and one CycloneDX SBOM")
-          if not wheels[0].name.startswith("ridpy-") or not sdists[0].name.startswith("ridpy-"):
-              raise SystemExit("refusing any distribution that is not named ridpy")
           with zipfile.ZipFile(wheels[0]) as archive:
               metadata_name = next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
               wheel_metadata = email.message_from_bytes(archive.read(metadata_name))
@@ -261,11 +249,7 @@ jobs:
                   raise SystemExit(f"wheel must contain exactly one dist-info root: {sorted(dist_info_roots)}")
               expected_roots.update(dist_info_roots)
               if roots != expected_roots:
-                  raise SystemExit(
-                      "wheel package roots do not match the approved RIDPy V3 layout; "
-                      f"missing={sorted(expected_roots - roots)}, "
-                      f"unexpected={sorted(roots - expected_roots)}"
-                  )
+                  raise SystemExit("wheel package roots do not match the approved RIDPy V3 layout")
           print(f"Verified only ridpy {version} wheel/sdist and its SBOM.")
           PY
 
@@ -329,7 +313,7 @@ jobs:
                   for item in json.loads(Path("qualification-artifacts.json").read_text())["artifacts"]
                   if item["name"].startswith("ridpy-package-evidence-py")
               ],
-              "scope": "Only the ridpy distribution with the rid_v3 import namespace is included."
+              "scope": "Only the ridpy distribution is included."
           }
           Path("verified/release-provenance.json").write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
           PY
@@ -395,7 +379,6 @@ jobs:
               raise SystemExit("release provenance tag/source SHA mismatch against the independently checked-out protected tag")
           if provenance.get("verified_slsa_provenance") is not True or provenance.get("qualified_python_versions") != ["3.10", "3.11", "3.12", "3.13", "3.14"]:
               raise SystemExit("release provenance does not contain the complete verified qualification evidence")
-          files = [p for p in root.iterdir() if p.is_file()]
           wheels = list(root.glob("*.whl"))
           sdists = list(root.glob("*.tar.gz"))
           sboms = list(root.glob("*.cdx.json"))

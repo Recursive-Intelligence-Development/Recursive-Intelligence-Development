@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ridpy"
-version = "3.1.0"
+version = "3.2.0"
 description = "RID V3 native AI model development, training, and tool execution core"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,7 +21,7 @@ classifiers = [
 ]
 
 [project.entry-points."ridpy.versions"]
-"3.1.0" = "ridpy_v3_provider"
+"3.2.0" = "ridpy_v3_provider"
 
 [tool.setuptools]
 py-modules = ["ridpy_v3_provider"]
