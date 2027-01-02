@@ -22,7 +22,7 @@ def _fixture(tmp_path: Path, version: str = "3.0.0") -> tuple[Path, dict]:
     wheel = dist / f"ridpy-{version}-py3-none-any.whl"
     member = b'"""test package"""\n'
     with zipfile.ZipFile(wheel, "w") as archive:
-        archive.writestr("rid_v3/__init__.py", member)
+        archive.writestr("rid/__init__.py", member)
         archive.writestr(f"ridpy-{version}.dist-info/METADATA", f"Name: ridpy\nVersion: {version}\n")
     sdist = dist / f"ridpy-{version}.tar.gz"
     with tarfile.open(sdist, "w:gz") as archive:
@@ -42,7 +42,7 @@ def _fixture(tmp_path: Path, version: str = "3.0.0") -> tuple[Path, dict]:
         })
     artifacts.append({
         "type": "file",
-        "name": "rid_v3/__init__.py",
+        "name": "rid/__init__.py",
         "hashes": [_digest(member)],
         "properties": [{"name": "rid:artifact-member", "value": wheel.name}],
     })
@@ -191,8 +191,8 @@ def test_sbom_verifier_rejects_duplicate_wheel_zip_member_names(tmp_path):
     dist, bom = _fixture(tmp_path)
     wheel = dist / "ridpy-3.0.0-py3-none-any.whl"
     with zipfile.ZipFile(wheel, "w") as archive:
-        archive.writestr("rid_v3/__init__.py", b'"""test package"""\n')
-        archive.writestr("rid_v3/__init__.py", b"tampered duplicate\n")
+        archive.writestr("rid/__init__.py", b'"""test package"""\n')
+        archive.writestr("rid/__init__.py", b"tampered duplicate\n")
         archive.writestr("ridpy-3.0.0.dist-info/METADATA", "Name: ridpy\nVersion: 3.0.0\n")
     wheel_component = next(
         item for item in bom["components"]
