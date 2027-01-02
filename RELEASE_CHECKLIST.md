@@ -9,7 +9,7 @@ This checklist is governed by the [3.3.0 qualification contract](docs/rid-v3/STA
 
 ## Repository and package boundary
 
-- [ ] Exact-head release audit passes with no legacy root Python package, root packaging metadata, retired language packages, or legacy publishers.
+- [ ] Exact-head release audit passes with no retired root-level distribution metadata, retired language packages, or legacy publishers.
 - [ ] The V3 `ridpy` distribution exposes the public `rid.*` namespace; the separately named `ridpy-v2` compatibility provider remains isolated and passes coexistence tests.
 - [ ] Prototype sources are retained only as reference/conformance material and are not included as a second runtime distribution.
 - [ ] Package module inventory and source-parity checks pass.
