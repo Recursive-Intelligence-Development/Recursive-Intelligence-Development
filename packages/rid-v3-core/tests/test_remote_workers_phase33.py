@@ -90,7 +90,7 @@ def test_registry_rejects_duplicate_and_invalid_task_names():
 def test_remote_worker_rejects_replayed_authenticated_request(monkeypatch):
     server,client=make_server()
     try:
-        monkeypatch.setattr("rid_v3.remote_workers.secrets.token_hex",lambda size:"a"*32)
+        monkeypatch.setattr("rid.remote_workers.secrets.token_hex",lambda size:"a"*32)
         assert client.call("first","add",1,2) == 3
         with pytest.raises(RemoteExecutionError,match="replay"):
             client.call("second","add",1,2)
@@ -101,7 +101,7 @@ def test_remote_worker_rejects_replayed_authenticated_request(monkeypatch):
 def test_remote_worker_rejects_malformed_nonce_before_execution(monkeypatch):
     server, client = make_server()
     try:
-        monkeypatch.setattr("rid_v3.remote_workers.secrets.token_hex", lambda size: "not-a-valid-nonce")
+        monkeypatch.setattr("rid.remote_workers.secrets.token_hex", lambda size: "not-a-valid-nonce")
         with pytest.raises(RemoteExecutionError, match="invalid task request fields"):
             client.call("malformed-nonce", "add", 1, 2)
     finally:
@@ -185,12 +185,12 @@ def test_future_dated_nonce_is_retained_until_its_acceptance_window_expires(monk
     server, _ = make_server()
     try:
         now = 1_000.0
-        monkeypatch.setattr("rid_v3.remote_workers.time.time", lambda: now)
+        monkeypatch.setattr("rid.remote_workers.time.time", lambda: now)
         replay = server._server
         replay.claim_nonce("d" * 32, now + 59.0)
         # The request remains inside the timestamp window, but its nonce must
         # not be evicted merely because it was issued slightly in the future.
-        monkeypatch.setattr("rid_v3.remote_workers.time.time", lambda: now + 61.0)
+        monkeypatch.setattr("rid.remote_workers.time.time", lambda: now + 61.0)
         with pytest.raises(PermissionError, match="replay detected"):
             replay.claim_nonce("d" * 32, now + 59.0)
     finally:
@@ -235,7 +235,7 @@ def test_replay_timestamp_at_exact_ttl_boundary_is_rejected(monkeypatch):
     server, _ = make_server()
     try:
         now = 5_000.0
-        monkeypatch.setattr("rid_v3.remote_workers.time.time", lambda: now)
+        monkeypatch.setattr("rid.remote_workers.time.time", lambda: now)
         with pytest.raises(PermissionError, match="replay window"):
             server._server.claim_nonce("e" * 32, now - server._server.nonce_ttl_seconds)
     finally:
