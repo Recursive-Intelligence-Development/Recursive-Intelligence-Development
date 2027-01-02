@@ -1,6 +1,6 @@
 """Phase 36 evaluation and reliability qualification."""
 import pytest
-from rid import TensorEngine
+from rid.tensor import TensorEngine
 from rid.evaluation import (ReliabilityPolicy, classification_metrics,
     compare_regression_models, feature_drift, regression_metrics)
 
