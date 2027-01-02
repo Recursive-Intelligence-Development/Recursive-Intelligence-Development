@@ -1,6 +1,7 @@
 """Phase 37 multimodal tensor contract and masked fusion tests."""
 import pytest
-from rid import DType, TensorEngine
+from rid.dtype import DType
+from rid.tensor import TensorEngine
 from rid.multimodal import ModalitySpec, MultimodalBatch, MultimodalSample
 
 
