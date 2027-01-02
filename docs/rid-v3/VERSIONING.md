@@ -2,7 +2,7 @@
 
 ## Identity
 
-RID V3 is the third major generation of the RID architecture. RIDPy exposes the public `ridpy` import namespace through a version dispatcher. The `ridpy` distribution supplies the V3 provider (implementation namespace `rid.*`); the separately named `ridpy-v2` distribution supplies the preserved V2 provider. The former root Python implementation is maintained only through that isolated V2 compatibility package.
+RID V3 is the third major generation of the RID architecture. The `ridpy` distribution provides the version manager (`import ridpy` for exact installed-version selection) and the V3 implementation through the public `rid.*` namespace. The separately named `ridpy-v2` distribution supplies the preserved V2 compatibility provider. Model APIs, examples, and application imports use `rid.*`, not internal versioned namespaces.
 
 ## Stable version line
 
@@ -36,16 +36,16 @@ Every stable `3.x.y` release must complete and verify the stable-release qualifi
 6. Complete dependency, artifact, provenance, license inventory, and SBOM checks.
 7. Verify release notes, package metadata, tag, and protected publisher workflow all agree on the exact `3.x.y` release version.
 
-Until those conditions are met, the package must remain an experimental release. A generation label alone is not evidence of stable readiness.
+A candidate release must not be tagged or published as stable until those conditions are met. This gate applies to the candidate version and does not retroactively change the status of previously published releases.
 
 ## Release naming
 
-The first stable RID V3 Core release used the Git tag `v3.0.0` and PyPI version `3.0.0`. Every subsequent stable feature or patch release uses a matching `v3.x.y` tag and PyPI version. The current release-preparation branch targets `ridpy==3.3.0` and tag `v3.3.0`; it is not yet tagged or published. The canonical user installation command is version-agnostic and always targets the latest stable release:
+The first stable RID V3 Core release used the Git tag `v3.0.0` and PyPI version `3.0.0`. Every subsequent stable feature or patch release uses a matching `v3.x.y` tag and PyPI version. The 3.3.0 release candidate targets `ridpy==3.3.0` and tag `v3.3.0`; it is not yet tagged or published. The canonical user installation command is version-agnostic and always targets the latest stable release:
 
 ```bash
 pip install ridpy
 ```
 
-Use an exact pin such as `pip install "ridpy==3.0.0"` only when a specific historical version is intentionally required for reproducibility or compatibility. Future release documentation must keep `pip install ridpy` as the default command.
+Use an exact pin such as `pip install "ridpy==3.2.0"` only when a specific published version is intentionally required for reproducibility or compatibility. Future release documentation must keep `pip install ridpy` as the default command.
 
 The protected publisher accepts only stable `v3.x.y` tags. The version dispatcher selects the newest installed stable provider by default; users may select an exact installed provider with `ridpy.use("2.0.0")` before accessing the API. No tag, GitHub Release, or PyPI publication is created as part of release preparation without explicit authorization.
