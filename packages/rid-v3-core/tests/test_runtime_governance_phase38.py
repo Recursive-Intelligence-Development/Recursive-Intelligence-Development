@@ -3,8 +3,8 @@ import threading
 import time
 import pytest
 
-from rid_v3 import TensorEngine
-from rid_v3.runtime_governance import (
+from rid.tensor import TensorEngine
+from rid.runtime_governance import (
     ExecutionPolicy, ResourceGovernor, ResourceLimitExceeded, execution_checkpoint,
 )
 

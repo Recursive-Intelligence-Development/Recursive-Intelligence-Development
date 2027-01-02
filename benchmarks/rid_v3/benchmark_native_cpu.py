@@ -6,8 +6,9 @@ import json
 import math
 import time
 
-from rid_v3 import TensorEngine, matmul
-from rid_v3.kernels import enable_native_backend, use_backend
+from rid.tensor import TensorEngine
+from rid.linalg import matmul
+from rid.kernels import enable_native_backend, use_backend
 
 
 def _measure(operation, warmups: int, repetitions: int) -> tuple[float, list[float]]:

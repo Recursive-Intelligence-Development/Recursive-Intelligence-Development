@@ -3,11 +3,11 @@ import json
 import statistics
 import time
 from concurrent.futures import ThreadPoolExecutor
-from rid_v3 import TensorEngine
-from rid_v3.model_lifecycle import ModelMetadata
-from rid_v3.nn import Module
-from rid_v3.serving import ModelRegistry, TensorSchema
-from rid_v3.serving_reliability import ReliableInferenceServer
+from rid.tensor import TensorEngine
+from rid.model_lifecycle import ModelMetadata
+from rid.nn import Module
+from rid.serving import ModelRegistry, TensorSchema
+from rid.serving_reliability import ReliableInferenceServer
 
 class Identity(Module):
     def forward(self, x):

@@ -5,8 +5,8 @@ import time
 import pytest
 from concurrent.futures.process import BrokenProcessPool
 
-from rid_v3.distributed import NoEligibleWorkerError, WorkerDescriptor
-from rid_v3.process_workers import ProcessWorkerPool
+from rid.distributed import NoEligibleWorkerError, WorkerDescriptor
+from rid.process_workers import ProcessWorkerPool
 
 
 def _add(left, right):

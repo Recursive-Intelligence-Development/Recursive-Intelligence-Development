@@ -4,8 +4,8 @@ import time
 
 import pytest
 
-from rid_v3.serving_reliability import ServingMetrics, ServingTrace
-from rid_v3.serving_slo import SLOMonitor, SLOPolicy
+from rid.serving_reliability import ServingMetrics, ServingTrace
+from rid.serving_slo import SLOMonitor, SLOPolicy
 
 
 def make_trace(request_id, finished_at, *, status="success"):

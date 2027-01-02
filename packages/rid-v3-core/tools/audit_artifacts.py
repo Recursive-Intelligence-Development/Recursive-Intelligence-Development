@@ -7,27 +7,77 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 PUBLIC_PACKAGE_FILES = {"ridpy/__init__.py"}
-PUBLIC_RID_FILES = {"rid/tools.py", "rid/cognition.py"}
-PUBLIC_MODULE_FILES = {"ridpy_v3_provider.py"}
-
 PACKAGE_FILES = {
     "rid_v3/backends/__init__.py",
     "rid_v3/backends/cuda.py",
     *(f"rid_v3/{name}" for name in (
-        "__init__.py", "autograd.py", "candidate_lifecycle.py", "data.py", "distributed.py", "distributed_checkpoint.py", "governance.py", "process_training.py", "process_workers.py", "remote_workers.py", "dtype.py", "evaluation.py", "multimodal.py", "runtime_governance.py", "kernels.py", "linalg.py",
-        "memory.py", "ops.py", "serialization.py", "storage_comparison.py",
-        "tensor.py", "custom.py", "nn.py", "optim.py", "tools.py", "training.py", "training_system.py", "training_orchestration.py", "model_lifecycle.py", "serving.py", "serving_reliability.py", "serving_slo.py", "transformer.py",
+        "__init__.py", "autograd.py", "candidate_lifecycle.py", "data.py",
+        "distributed.py", "distributed_checkpoint.py", "governance.py",
+        "process_training.py", "process_workers.py", "remote_workers.py",
+        "dtype.py", "evaluation.py", "multimodal.py", "runtime_governance.py",
+        "kernels.py", "linalg.py", "memory.py", "ops.py", "serialization.py",
+        "storage_comparison.py", "tensor.py", "custom.py", "nn.py", "optim.py",
+        "tools.py", "training.py", "training_system.py", "training_orchestration.py",
+        "model_lifecycle.py", "serving.py", "serving_reliability.py", "serving_slo.py",
+        "transformer.py",
     )),
     *(f"rid_v3/cognition/{name}" for name in (
-        "__init__.py", "_validation.py", "context.py", "contracts.py",
-        "lifecycle.py", "provenance.py", "storage.py", "memory.py",
-        "knowledge.py", "interfaces.py", "safety.py",
+        "__init__.py", "_validation.py", "context.py", "contracts.py", "lifecycle.py",
+        "provenance.py", "storage.py", "memory.py", "knowledge.py", "interfaces.py", "safety.py",
     )),
 }
 
+PUBLIC_RID_FILES = {
+    "rid/autograd.py",
+    "rid/backends/__init__.py",
+    "rid/backends/cuda.py",
+    "rid/candidate_lifecycle.py",
+    "rid/cognition/__init__.py",
+    "rid/cognition/_validation.py",
+    "rid/cognition/context.py",
+    "rid/cognition/contracts.py",
+    "rid/cognition/interfaces.py",
+    "rid/cognition/knowledge.py",
+    "rid/cognition/lifecycle.py",
+    "rid/cognition/memory.py",
+    "rid/cognition/provenance.py",
+    "rid/cognition/safety.py",
+    "rid/cognition/storage.py",
+    "rid/custom.py",
+    "rid/data.py",
+    "rid/distributed.py",
+    "rid/distributed_checkpoint.py",
+    "rid/dtype.py",
+    "rid/evaluation.py",
+    "rid/governance.py",
+    "rid/kernels.py",
+    "rid/linalg.py",
+    "rid/memory.py",
+    "rid/model_lifecycle.py",
+    "rid/multimodal.py",
+    "rid/nn.py",
+    "rid/ops.py",
+    "rid/optim.py",
+    "rid/process_training.py",
+    "rid/process_workers.py",
+    "rid/remote_workers.py",
+    "rid/runtime_governance.py",
+    "rid/serialization.py",
+    "rid/serving.py",
+    "rid/serving_reliability.py",
+    "rid/serving_slo.py",
+    "rid/storage_comparison.py",
+    "rid/tensor.py",
+    "rid/tools.py",
+    "rid/training.py",
+    "rid/training_orchestration.py",
+    "rid/training_system.py",
+    "rid/transformer.py"
+}
+PUBLIC_MODULE_FILES = {"ridpy_v3_provider.py"}
+
 
 def _safe_member_name(name: str) -> str:
-    """Return a normalized archive path or reject unsafe/non-portable names."""
     if not name or "\\" in name or name.startswith("/"):
         raise ValueError(f"unsafe archive member path: {name!r}")
     raw = name[:-1] if name.endswith("/") else name
@@ -63,30 +113,21 @@ def audit_wheel(path: Path) -> None:
                     raise ValueError(f"wheel contains non-regular file: {name}")
                 files.add(name)
 
-        package = {name for name in files if name.startswith("rid_v3/")}
+        package = {name for name in files if name.startswith("rid/")}
         public_package = {name for name in files if name.startswith("ridpy/")}
-        public_rid = {name for name in files if name.startswith("rid/")}
-        if public_rid != PUBLIC_RID_FILES:
-            raise ValueError(f"wheel RID namespace boundary mismatch (V3 must not ship rid/__init__.py): {sorted(public_rid)}")
-        if public_package != PUBLIC_PACKAGE_FILES:
-            raise ValueError(f"wheel public import facade mismatch: {sorted(public_package)}")
         native_extensions = {
             name for name in package
-            if name.startswith("rid_v3/_native_cpu.")
+            if name.startswith("rid/_native_cpu.")
             and name.endswith((".so", ".pyd", ".dylib"))
         }
         if len(native_extensions) != 1:
-            raise ValueError(
-                "release wheel must contain exactly one compiled RID v3 native CPU extension; "
-                f"found: {sorted(native_extensions)}"
-            )
-        if package - native_extensions != PACKAGE_FILES:
-            raise ValueError(f"wheel package boundary mismatch: {sorted(package)}")
-        info_dirs = {
-            name.split("/", 1)[0]
-            for name in files
-            if ".dist-info/" in name
-        }
+            raise ValueError(f"wheel must contain exactly one RID native CPU extension: {sorted(native_extensions)}")
+        if package - native_extensions != PUBLIC_RID_FILES:
+            raise ValueError(f"wheel public rid namespace inventory mismatch: {sorted(package - native_extensions)}")
+        if public_package != PUBLIC_PACKAGE_FILES:
+            raise ValueError(f"wheel public import facade mismatch: {sorted(public_package)}")
+
+        info_dirs = {name.split("/", 1)[0] for name in files if ".dist-info/" in name}
         if len(info_dirs) != 1:
             raise ValueError(f"wheel package metadata boundary mismatch: {sorted(info_dirs)}")
         info = next(iter(info_dirs))
@@ -98,18 +139,15 @@ def audit_wheel(path: Path) -> None:
         metadata = archive.read(f"{info}/METADATA").decode("utf-8")
         if any(line.startswith("Requires-Dist:") for line in metadata.splitlines()):
             raise ValueError("wheel declares runtime dependencies")
-        if not any(
-            name.endswith("/licenses/LICENSE") or name.endswith("/LICENSE")
-            for name in files
-        ):
+        if not any(name.endswith("/licenses/LICENSE") or name.endswith("/LICENSE") for name in files):
             raise ValueError("wheel missing Apache-2.0 license text")
-        allowed_roots = {"rid_v3", "ridpy", "rid", info, "ridpy_v3_provider.py"}
+        allowed_roots = {"rid", "ridpy", info, "ridpy_v3_provider.py"}
         if not PUBLIC_MODULE_FILES <= files:
             raise ValueError("wheel missing the RIDPy V3 provider bridge")
         if {name.split("/", 1)[0] for name in files} != allowed_roots:
             raise ValueError("wheel contains unexpected top-level files")
-        if any("prototypes/" in name for name in names):
-            raise ValueError("prototype files leaked into wheel")
+        if any(name.startswith("rid_v3/") or "prototypes/" in name for name in names):
+            raise ValueError("internal versioned or prototype package leaked into wheel")
 
 
 def audit_sdist(path: Path) -> None:
@@ -131,37 +169,30 @@ def audit_sdist(path: Path) -> None:
         root = next(iter(roots))
         prefix = root + "/"
         required = {
-            f"{root}/pyproject.toml",
-            f"{root}/LICENSE",
-            f"{root}/README.md",
-            f"{root}/PKG-INFO",
-            f"{root}/MANIFEST.in",
-            f"{root}/setup.py",
-            f"{root}/tools/audit_artifacts.py",
-            f"{root}/src/rid_v3/_native_cpu.c",
+            f"{root}/pyproject.toml", f"{root}/LICENSE", f"{root}/README.md",
+            f"{root}/PKG-INFO", f"{root}/MANIFEST.in", f"{root}/setup.py",
+            f"{root}/tools/audit_artifacts.py", f"{root}/src/rid/_native_cpu.c",
             f"{root}/src/ridpy_v3_provider.py",
             *(f"{root}/src/{item}" for item in PUBLIC_RID_FILES),
         }
         if not required <= files:
             raise ValueError(f"sdist missing required files: {sorted(required - files)}")
-        expected_package = {
-            *(prefix + "src/" + item for item in PACKAGE_FILES),
-            prefix + "src/rid_v3/_native_cpu.c",
-        }
-        actual_package = {name for name in files if name.startswith(prefix + "src/rid_v3/")}
+        expected_rid = {prefix + "src/" + item for item in PUBLIC_RID_FILES}
+        expected_rid.add(prefix + "src/rid/_native_cpu.c")
+        actual_rid = {name for name in files if name.startswith(prefix + "src/rid/")}
         actual_public_package = {name for name in files if name.startswith(prefix + "src/ridpy/")}
         expected_public_package = {prefix + "src/" + item for item in PUBLIC_PACKAGE_FILES}
-        actual_public_rid = {name for name in files if name.startswith(prefix + "src/rid/")}
-        expected_public_rid = {prefix + "src/" + item for item in PUBLIC_RID_FILES}
-        actual_public_modules = {name for name in files if name.startswith(prefix + "src/") and name[len(prefix + "src/"):] in PUBLIC_MODULE_FILES}
+        actual_public_modules = {
+            name for name in files
+            if name.startswith(prefix + "src/") and name[len(prefix + "src/"):] in PUBLIC_MODULE_FILES
+        }
         expected_public_modules = {prefix + "src/" + item for item in PUBLIC_MODULE_FILES}
         if actual_public_modules != expected_public_modules:
             raise ValueError("sdist V3 provider bridge inventory mismatch")
-        if actual_public_rid != expected_public_rid:
+        if actual_rid != expected_rid:
             raise ValueError(
-                "sdist RID namespace boundary mismatch (V3 must not ship rid/__init__.py); "
-                f"missing={sorted(expected_public_rid - actual_public_rid)}, "
-                f"unexpected={sorted(actual_public_rid - expected_public_rid)}"
+                "sdist public rid namespace inventory mismatch; "
+                f"missing={sorted(expected_rid - actual_rid)}, unexpected={sorted(actual_rid - expected_rid)}"
             )
         if actual_public_package != expected_public_package:
             raise ValueError(
@@ -169,14 +200,8 @@ def audit_sdist(path: Path) -> None:
                 f"missing={sorted(expected_public_package - actual_public_package)}, "
                 f"unexpected={sorted(actual_public_package - expected_public_package)}"
             )
-        if actual_package != expected_package:
-            raise ValueError(
-                "sdist package inventory mismatch; "
-                f"missing={sorted(expected_package - actual_package)}, "
-                f"unexpected={sorted(actual_package - expected_package)}"
-            )
-        if any("/prototypes/" in name for name in files):
-            raise ValueError("prototype files leaked into sdist")
+        if any(prefix + "src/rid_v3/" in name or "/prototypes/" in name for name in files):
+            raise ValueError("internal versioned or prototype source leaked into sdist")
 
 
 def main() -> None:
@@ -190,7 +215,7 @@ def main() -> None:
         audit_sdist(sdists[0])
     except (OSError, ValueError, KeyError, tarfile.TarError, zipfile.BadZipFile) as exc:
         raise SystemExit(f"artifact audit failed: {exc}") from exc
-    print("wheel/sdist audit passed: safe unique members, exact V3 inventory, namespace-safe rid.tools, required metadata, no prototype leakage")
+    print("wheel/sdist audit passed: exact public rid inventory, native extension, safe members, metadata and no internal package leakage")
 
 
 if __name__ == "__main__":

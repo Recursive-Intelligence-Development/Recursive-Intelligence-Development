@@ -32,7 +32,7 @@ loss.backward()
 print(x.grad.to_flat_list())
 ```
 
-The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the stable top-level API contract. The compatibility guarantee covers the documented top-level API in `ridpy.__all__`; advanced submodule APIs remain under active development unless explicitly documented otherwise.
+The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the stable top-level API contract. The compatibility guarantee is defined by the documented public `rid.*` module APIs; the `ridpy` version dispatcher remains a compatibility facade for selecting installed provider versions.
 
 
 ## RIDPy version manager and V2 compatibility provider
@@ -73,13 +73,14 @@ A missing exact version raises `VersionNotInstalledError`; malformed or prerelea
 - Custom VJP/JVP registration with optional differentiable custom VJPs, atomic SGD/Adam updates, and an explicit single-batch training helper.
 - Portable tensor serialization and engine-managed logical memory accounting.
 - Deterministic data loading, seeded batching, schedulers, gradient clipping, micro-batch accumulation, training checkpoints, evaluation, early stopping, and epoch-boundary resume.
-- Model export/import, architecture fingerprints, integrity-checked inference bundles, and bounded in-process inference serving with model-version snapshots, batching, deadlines, and reliability/SLO metrics.\n- Explicit, JSON-Schema-validated function-tool registration and execution through `rid.tools.ToolRegistry`, with bounded dispatch and structured results.
+- Model export/import, architecture fingerprints, integrity-checked inference bundles, and bounded in-process inference serving with model-version snapshots, batching, deadlines, and reliability/SLO metrics.
+- Explicit, JSON-Schema-validated function-tool registration and execution through `rid.tools.ToolRegistry`, with bounded dispatch and structured results.
 - Distributed execution foundations: worker scheduling, local process workers, process-backed synchronous training, authenticated JSON-RPC worker transport, and checkpoint-based recovery.
 - Candidate promotion/governance ledgers and multimodal tensor batching with masks and mean-fusion foundations (not modality encoders).
 
-The function-tool API is available from `rid.tools` (or `rid.tools` after selecting the V3 provider). It is an application-level allowlist/validation/dispatch facility, not an internet search engine. RID-GPT supplies the web-search adapter and manages its provider key, timeout, and rate limits. See [function-tool execution](../../docs/rid-v3/TOOL_EXECUTION_API.md).
+The function-tool API is available from `rid.tools`. Use the `ridpy` version dispatcher only when you need to select a non-default installed provider version. It is an application-level allowlist/validation/dispatch facility, not an internet search engine. RID-GPT supplies the web-search adapter and manages its provider key, timeout, and rate limits. See [function-tool execution](../../docs/rid-v3/TOOL_EXECUTION_API.md).
 
-RIDPy provides the building blocks to create and train AI models: native tensors, automatic differentiation, trainable modules, neural-network layers, transformer components, loss functions, optimizers, data loading, training loops, evaluation, checkpoints, model export, and inference. You can define your own model architectures and train them with RIDPy's native CPU stack without installing PyTorch, TensorFlow, or NumPy. The stable compatibility guarantee covers the documented top-level tensor API in `ridpy.__all__`; additional capabilities are exposed through their documented submodules, and APIs still under development are identified below.
+RIDPy provides the building blocks to create and train AI models: native tensors, automatic differentiation, trainable modules, neural-network layers, transformer components, loss functions, optimizers, data loading, training loops, evaluation, checkpoints, model export, and inference. You can define your own model architectures and train them with RIDPy's native CPU stack without installing PyTorch, TensorFlow, or NumPy. The stable compatibility guarantee is defined by the documented public `rid.*` module APIs; additional capabilities are exposed through their documented submodules, and APIs still under development are identified below.
 
 ### What you can achieve with RIDPy now
 
@@ -104,7 +105,7 @@ The longer-term goal is to make RIDPy increasingly capable of building, training
 
 The scalar reference backend remains the default and defines deterministic RID
 semantics. Experimental CPU backends can be registered through
-`rid_v3.kernels.register_backend(name, backend)` and selected with
+`rid.kernels.register_backend(name, backend)` and selected with
 `use_backend(name)`. Selection is context-local (including nested async/task
 contexts), and the context manager restores the previous backend on exceptions.
 The registry does not import or require NumPy, PyTorch, or another numerical
@@ -113,7 +114,7 @@ low-level CUDA Driver API adapter is bundled, but it does not replace tensor
 storage or automatically accelerate RID operators.
 
 ```python
-from rid_v3.kernels import available_backends, use_backend
+from rid.kernels import available_backends, use_backend
 
 print(available_backends())  # ('reference',)
 with use_backend("reference"):
@@ -137,7 +138,7 @@ is imported or required.
 When the extension is present, opt in explicitly:
 
 ```python
-from rid_v3.kernels import enable_native_backend, use_backend
+from rid.kernels import enable_native_backend, use_backend
 
 enable_native_backend()  # raises RuntimeError if this build has no native module
 # Or scope it safely:
@@ -169,7 +170,7 @@ python tools/build_sbom.py dist
 python tools/verify_sbom.py dist
 ```
 
-CI builds wheel and sdist on Python 3.10–3.14, installs both artifacts into clean environments, runs direct package checks and the existing V3 qualification suite against the installed rid_v3 namespace, and emits an artifact-hash-bound CycloneDX SBOM and license inventory. It also records five-repeat managed-memory measurements for 100,000-element storage, forward-operation, and forward-plus-backward workloads. Source parity is checked against the frozen manifest and Git object identifiers. Per-version evidence artifacts are retained by GitHub Actions.
+CI builds wheel and sdist on Python 3.10–3.14, installs both artifacts into clean environments, runs direct package checks and the existing V3 qualification suite against the installed public `rid.*` namespace, and emits an artifact-hash-bound CycloneDX SBOM and license inventory. It also records five-repeat managed-memory measurements for 100,000-element storage, forward-operation, and forward-plus-backward workloads. Source parity is checked against the frozen manifest and Git object identifiers. Per-version evidence artifacts are retained by GitHub Actions.
 
 ## Memory accounting limitation
 
@@ -182,15 +183,15 @@ The package is published through the repository's protected, manually dispatched
 The additions are imported from their submodules so the frozen core facade and its original provenance contract remain unchanged:
 
 ```python
-from rid_v3.autograd import grad, jvp, no_grad
-from rid_v3.nn import Linear, MSELoss, ReLU, Sequential, Tanh
-from rid_v3.optim import Adam, SGD
-from rid_v3.training import train_step
-from rid_v3.transformer import (
+from rid.autograd import grad, jvp, no_grad
+from rid.nn import Linear, MSELoss, ReLU, Sequential, Tanh
+from rid.optim import Adam, SGD
+from rid.training import train_step
+from rid.transformer import (
     Embedding, LayerNorm, MultiHeadSelfAttention, Softmax,
     TransformerEncoder, TransformerEncoderLayer,
 )
-from rid_v3.custom import custom_op
+from rid.custom import custom_op
 ```
 
 The grad function is scalar-output only. Its differentiable VJP subset and graph-building JVP subset are explicit and fail-closed; unsupported nodes raise rather than silently claiming higher-order correctness. Graph-building JVP is available for custom operations with an explicit differentiable JVP and for the registered built-in subset: elementwise arithmetic and negation, exp/log/sqrt, sum/mean reductions, dot, rank-two and batched matmul, reshape/flatten/permute/transpose/squeeze/unsqueeze, basic slicing and gather, materialized/strided broadcasting and views, ReLU/Tanh, and the composed Softmax/LogSoftmax, LayerNorm, Embedding, masked/causal MultiHeadSelfAttention, TransformerEncoderLayer and TransformerEncoder paths. Transformer support is composition-based and applies where each traversed RID Tensor operation has an explicit differentiable rule. The packed first-order JVP remains the default; unsupported graph-building paths fail closed. Custom operations can opt into higher-order differentiation by supplying a Tensor-composed differentiable_vjp; otherwise they remain first-order-only. no_grad is context-local and exception-safe.
@@ -210,12 +211,12 @@ The ordinary `step()` methods remain eager, validate-before-publish updates. Eag
 
 ### Native data and training system (Phase 27)
 
-The `rid_v3.training_system` module adds deterministic `TensorDataset` and `DataLoader` batching, epoch-addressable seeded `BatchSampler`, `StepLR`, `ExponentialLR`, and `CosineAnnealingLR`, global gradient-norm clipping, eager micro-batch gradient accumulation, and bounded JSON training checkpoints. Checkpoints restore model parameter values, module train/eval flags, native dropout PRNG states, eager SGD/Adam state (including Adam moments and step), scheduler state, sampler epoch, and progress counters. Checkpoints are data-only (never pickle) and validate model/optimizer/scheduler/sampler topology before publishing restored parameters.
+The `rid.training_system` module adds deterministic `TensorDataset` and `DataLoader` batching, epoch-addressable seeded `BatchSampler`, `StepLR`, `ExponentialLR`, and `CosineAnnealingLR`, global gradient-norm clipping, eager micro-batch gradient accumulation, and bounded JSON training checkpoints. Checkpoints restore model parameter values, module train/eval flags, native dropout PRNG states, eager SGD/Adam state (including Adam moments and step), scheduler state, sampler epoch, and progress counters. Checkpoints are data-only (never pickle) and validate model/optimizer/scheduler/sampler topology before publishing restored parameters.
 
 Example imports:
 
 ```python
-from rid_v3.training_system import (
+from rid.training_system import (
     TensorDataset, DataLoader, NativeTrainer, StepLR,
     clip_grad_norm_, save_checkpoint, load_checkpoint,
 )
@@ -226,12 +227,12 @@ Use `NativeTrainer.train_micro_batches` when `accumulation_steps > 1`; each supp
 
 ### Native fit, evaluation, and resume orchestration (Phase 28)
 
-The `rid_v3.training_orchestration` module adds a validated `ExperimentConfig`, epoch-level `NativeTrainingLoop.fit`, weighted validation metrics and serializable `MetricHistory`, deterministic ordered callback events, patience/min-delta early stopping, and best-model-weight restoration without rewinding the final optimizer or scheduler. `evaluate` temporarily switches every module to evaluation mode, disables graph recording with RID's `no_grad` context, rejects non-finite metrics, and restores every module's prior train/eval flag even if evaluation raises.
+The `rid.training_orchestration` module adds a validated `ExperimentConfig`, epoch-level `NativeTrainingLoop.fit`, weighted validation metrics and serializable `MetricHistory`, deterministic ordered callback events, patience/min-delta early stopping, and best-model-weight restoration without rewinding the final optimizer or scheduler. `evaluate` temporarily switches every module to evaluation mode, disables graph recording with RID's `no_grad` context, rejects non-finite metrics, and restores every module's prior train/eval flag even if evaluation raises.
 
 Example:
 
 ```python
-from rid_v3.training_orchestration import (
+from rid.training_orchestration import (
     ExperimentConfig, NativeTrainingLoop, evaluate,
     save_training_checkpoint, load_training_checkpoint,
 )
@@ -249,12 +250,12 @@ Epoch-boundary resume uses `save_training_checkpoint(loop, train_loader)` and `l
 
 ### Native model lifecycle and deployment bundles (Phase 29)
 
-The under-development \`rid_v3.model_lifecycle\` module adds model-only, canonical JSON export/import that is independent of optimizer and training checkpoints. RIDT tensor payloads are embedded as base64 data, with SHA-256 integrity checks, bounded artifact sizes, duplicate-key rejection, finite-weight validation, architecture/topology fingerprints, and semantic model version metadata. Deserialization never imports a class or executes a payload from the artifact.
+The under-development \`rid.model_lifecycle\` module adds model-only, canonical JSON export/import that is independent of optimizer and training checkpoints. RIDT tensor payloads are embedded as base64 data, with SHA-256 integrity checks, bounded artifact sizes, duplicate-key rejection, finite-weight validation, architecture/topology fingerprints, and semantic model version metadata. Deserialization never imports a class or executes a payload from the artifact.
 
 Architecture reconstruction currently allow-lists native \`Linear\`, \`ReLU\`, \`Tanh\`, and nested \`Sequential\` modules. Other module families (including transformer modules and user-defined modules) are intentionally rejected until they have explicit reviewed architecture adapters; no arbitrary Python object reconstruction is attempted.
 
 \`\`\`python
-from rid_v3.model_lifecycle import (
+from rid.model_lifecycle import (
     ModelMetadata, export_model, load_model,
     create_inference_bundle, load_inference_bundle, predict_batches,
 )
@@ -270,12 +271,12 @@ Prediction uses bounded deterministic batches, RID \`no_grad\`, evaluation mode,
 
 ### Native inference serving runtime (Phase 30)
 
-The `rid_v3.serving` module adds a transport-neutral in-process serving engine. `ModelRegistry` stores immutable versioned snapshots, supports explicit version pinning, and atomically changes the active version for new requests. Requests already submitted retain the exact model snapshot selected at submission time.
+The `rid.serving` module adds a transport-neutral in-process serving engine. `ModelRegistry` stores immutable versioned snapshots, supports explicit version pinning, and atomically changes the active version for new requests. Requests already submitted retain the exact model snapshot selected at submission time.
 
 `InferenceServer` provides a bounded non-blocking request queue, configurable worker count, static or dynamic micro-batching, per-model execution locks, request deadlines, cancellation before execution, input/output tensor schemas, finite-value checks, and per-request fallback when a batched forward fails. Each request supplies one sample tensor and receives one output sample tensor.
 
 ```python
-from rid_v3.serving import InferenceServer, ModelRegistry, TensorSchema
+from rid.serving import InferenceServer, ModelRegistry, TensorSchema
 
 registry = ModelRegistry()
 registry.register_bundle("classifier", inference_bundle, engine,
@@ -292,12 +293,12 @@ The serving API remains under development. Static batching waits up to a bounded
 
 ### Native serving observability and reliability (Phase 31)
 
-The `rid_v3.serving_reliability` module layers bounded structured request traces and operational controls over the Phase 30 in-process server. It exposes request completion/error/shed counters, queue depth and high-watermark, batch efficiency, latency aggregates, bounded per-request trace records, health/readiness snapshots, and graceful draining with a deadline.
+The `rid.serving_reliability` module layers bounded structured request traces and operational controls over the Phase 30 in-process server. It exposes request completion/error/shed counters, queue depth and high-watermark, batch efficiency, latency aggregates, bounded per-request trace records, health/readiness snapshots, and graceful draining with a deadline.
 
 `ReliableInferenceServer` supports configurable queue-watermark shedding, RID engine-managed memory-pressure shedding, a consecutive-failure circuit breaker with explicit reset, and replacement of unexpectedly terminated worker threads when admission is attempted. The memory guard measures only the engine's `MemoryBudget`; it is not a process-RSS monitor. Traces are retained in a bounded ring buffer and all metrics are in-process; no telemetry exporter or external dependency is introduced.
 
 ```python
-from rid_v3.serving_reliability import ReliableInferenceServer
+from rid.serving_reliability import ReliableInferenceServer
 
 server = ReliableInferenceServer(
     registry, workers=2, max_queue_size=256,
@@ -317,10 +318,10 @@ The failure budget is intentionally a simple consecutive-failure circuit breaker
 
 ### Rolling-window serving SLO evaluation (Phase 32)
 
-The optional `rid_v3.serving_slo` module evaluates recent serving traces against explicit latency, error-rate, throughput, and minimum-sample thresholds. It consumes the in-process snapshot from `ReliableInferenceServer.metrics_snapshot()`; repeated snapshots are deduplicated by request ID, and the retained sample buffer is bounded.
+The optional `rid.serving_slo` module evaluates recent serving traces against explicit latency, error-rate, throughput, and minimum-sample thresholds. It consumes the in-process snapshot from `ReliableInferenceServer.metrics_snapshot()`; repeated snapshots are deduplicated by request ID, and the retained sample buffer is bounded.
 
 ```python
-from rid_v3.serving_slo import SLOMonitor, SLOPolicy
+from rid.serving_slo import SLOMonitor, SLOPolicy
 
 monitor = SLOMonitor(SLOPolicy(
     window_seconds=60,
@@ -362,7 +363,7 @@ remains finite, and overload decisions are made before accepting new work.
 
 ### Distributed execution control-plane foundation (Phase 33)
 
-The `rid_v3.distributed` module provides transport-agnostic worker
+The `rid.distributed` module provides transport-agnostic worker
 capability registration, deterministic least-normalized-load placement, label
 and memory eligibility checks, heartbeat health gating, generation-pinned task
 leases, bounded lease expiry, and atomic capacity/memory reservation. It is a
@@ -374,7 +375,7 @@ is described as production-ready.
 
 ### Native data pipeline (Phase 34)
 
-The `rid_v3.data` module adds deterministic dataset composition,
+The `rid.data` module adds deterministic dataset composition,
 subsets and seeded splits, lazy field transforms, feature normalization,
 weighted sampling, and deterministic rank-based batch partitioning. The existing
 `TensorDataset` / `DataLoader` remain the tensor-backed batching primitives.
@@ -394,12 +395,12 @@ training.
 
 ### Evaluation and reliability intelligence (Phase 36)
 
-The `rid_v3.evaluation` module provides regression and classification metrics, paired bootstrap model comparison with explicit inconclusive outcomes, per-feature population-stability drift reports, and a fail-closed configurable reliability policy. These are decision-support primitives; they do not automatically deploy candidates or replace workload-specific validation.
+The `rid.evaluation` module provides regression and classification metrics, paired bootstrap model comparison with explicit inconclusive outcomes, per-feature population-stability drift reports, and a fail-closed configurable reliability policy. These are decision-support primitives; they do not automatically deploy candidates or replace workload-specific validation.
 
 
 ### Multimodal foundations (Phase 37)
 
-The `rid_v3.multimodal` module defines named modality contracts,
+The `rid.multimodal` module defines named modality contracts,
 validated per-sample tensor bundles, variable-length padded batches with boolean
 masks, and masked mean fusion into a shared feature vector. It is an architecture
 foundation only: tokenizers, image/audio/video codecs, pretrained encoders, and
@@ -429,7 +430,7 @@ package has been merged, tagged, published, or validated as a production platfor
 
 ### Local process-worker execution (Phase 33 follow-up)
 
-`rid_v3.process_workers.ProcessWorkerPool` executes picklable callables in
+`rid.process_workers.ProcessWorkerPool` executes picklable callables in
 bounded local worker processes (one in-flight slot per descriptor), uses the deterministic scheduler for placement,
 releases leases on completion/failure/cancellation, drains on close, and replaces
 a broken process pool. This is process-based local execution, not a network
@@ -438,7 +439,7 @@ transport or OS security sandbox.
 
 ### Authenticated remote worker transport (Phase 33 follow-up)
 
-`rid_v3.remote_workers` adds bounded TCP JSON-RPC for explicitly registered
+`rid.remote_workers` adds bounded TCP JSON-RPC for explicitly registered
 callables, HMAC request authentication, strict JSON framing and size limits,
 concurrency admission, bounded total frame-read and TLS-handshake deadlines,
 task error envelopes, and optional TLS contexts. It never unpickles remote
@@ -488,7 +489,7 @@ loops. Source factories are responsible for reopening their underlying stream ea
 
 ### Process-backed synchronous training and recovery (Phases 45–56)
 
-`rid_v3.process_training.ProcessBackedSynchronousTrainer` runs replica-gradient
+`rid.process_training.ProcessBackedSynchronousTrainer` runs replica-gradient
 work in bounded local processes while keeping live TensorEngines, Modules,
 optimizers, and autodiff graphs in the coordinator process. It validates worker
 and job contracts, combines per-example mean gradients by sample count, applies
@@ -516,7 +517,7 @@ supported path.
 
 ### Optional CUDA Driver API adapter (Phase 59)
 
-`rid_v3.backends.cuda.CudaBackend` is an optional standard-library-only CUDA
+`rid.backends.cuda.CudaBackend` is an optional standard-library-only CUDA
 Driver API adapter for contiguous float64 vector addition and multiplication.
 It copies data between host and device on each call. A backend instance is
 thread-affine and must be created, used, and closed on the same thread. It is

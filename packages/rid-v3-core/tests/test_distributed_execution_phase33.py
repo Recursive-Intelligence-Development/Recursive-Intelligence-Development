@@ -3,7 +3,7 @@ import threading
 
 import pytest
 
-from rid_v3.distributed import (
+from rid.distributed import (
     DistributedExecutionError,
     DistributedScheduler,
     NoEligibleWorkerError,

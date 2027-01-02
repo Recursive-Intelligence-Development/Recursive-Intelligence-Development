@@ -1,23 +1,28 @@
 # RID V3 Core stable tensor API contract
 
-**Status:** proposed stable top-level API contract for `ridpy==3.0.0`; import namespace: `rid_v3`. The already-published `0.1.1` package remains experimental and is not retroactively covered by this contract.
+**Status:** proposed stable top-level API contract for `ridpy==3.0.0`; public import namespace: `rid.*`. The already-published `0.1.1` package remains experimental and is not retroactively covered by this contract.
 
-The names in `rid_v3.__all__` are the complete stable top-level API for 3.0.0. Their parameter names, order, defaults, keyword-only markers, and core semantics are snapshot-tested. Advanced training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental unless explicitly listed in the top-level facade. The prototype namespace remains source/reference material; the installable `ridpy` distribution is the sole supported Python package.
+The names in the documented public `rid.*` modules are the complete stable top-level API for 3.0.0. Their parameter names, order, defaults, keyword-only markers, and core semantics are snapshot-tested. Advanced training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental unless explicitly listed in the top-level facade. The prototype namespace remains source/reference material; the installable `ridpy` distribution is the sole supported Python package.
 
 ## 1. Supported imports
 
 The preferred imports are from the package facade:
 
 ```python
-from rid_v3 import (
-    DType, AllocationCategory, MemoryBudget, Reservation,
-    Tensor, TensorEngine,
+from rid.dtype import DType
+from rid.memory import AllocationCategory, MemoryBudget, Reservation
+from rid.tensor import Tensor, TensorEngine
+from rid.ops import (
     add, subtract, multiply, divide, negate,
-    exp, log, sqrt, sum, mean, dot, matmul, batched_matmul,
+    exp, log, sqrt, sum, mean, dot, matmul,
     reshape, flatten, permute, transpose, squeeze, unsqueeze,
     broadcast_to, slice_tensor, gather,
     permute_view, slice_view, broadcast_to_view,
-    jvp, serialize_tensor, deserialize_tensor,
+)
+from rid.linalg import matmul as batched_matmul
+from rid.autograd import jvp
+from rid.serialization import (
+    serialize_tensor, deserialize_tensor,
     SerializationError, UnsupportedFormatError,
 )
 ```
@@ -27,9 +32,9 @@ rank-generalized vector/batched operator from `linalg`. The module-level
 implementation imports remain available for internal and explicit use:
 
 ```python
-from rid_v3.linalg import matmul as batched_matmul
-from rid_v3.autograd import jvp
-from rid_v3.serialization import serialize_tensor, deserialize_tensor
+from rid.linalg import matmul as batched_matmul
+from rid.autograd import jvp
+from rid.serialization import serialize_tensor, deserialize_tensor
 ```
 
 The two matrix multiplication functions intentionally have different shape
@@ -151,7 +156,7 @@ manually committed token when its payload is no longer live.
 The scalar `rid-cpu-reference` backend is the default and only bundled
 backend. Its contract is deterministic CPU execution over RID tensor dtypes
 and logical strided views. The internal extension interface is available from
-`rid_v3.kernels`:
+`rid.kernels`:
 
 - `register_backend(name, backend)` registers an implementation of the
   `KernelBackend` protocol. The backend must report `KernelCapabilities`
@@ -256,12 +261,12 @@ reverse-mode differentiation.
 Use the distinct facade name for the generalized operator:
 
 ```python
-from rid_v3 import batched_matmul
+from rid.linalg import matmul as batched_matmul
 
 result = batched_matmul(left, right)
 ```
 
-Its implementation remains `rid_v3.linalg.matmul`.
+Its implementation remains `rid.linalg.matmul`.
 
 This operator accepts rank-one and higher operands, but rejects rank-zero
 scalars. It applies vector/matrix rank promotion and right-aligned batch
@@ -306,7 +311,7 @@ Forward mode is available through the facade export `jvp(output, primals, tangen
 
 ## 8. Native transformer building blocks
 
-The research package includes CPU reference modules in `rid_v3.transformer`:
+The research package includes CPU reference modules in `rid.transformer`:
 
 - `Softmax`: numerically shifted normalization over the final dimension.
 - `LogSoftmax`: stable log-probability normalization over the final dimension.
@@ -347,7 +352,7 @@ oversized inputs, and trailing bytes are rejected with serialization errors.
 
 ## 10. Deliberately unsupported or experimental
 
-- The stable compatibility guarantee applies only to the exact names in `rid_v3.__all__` and the signatures captured by `tests/test_stable_api_contract.py`.
+- The stable compatibility guarantee applies only to the exact names in `rid.__all__` and the signatures captured by `tests/test_stable_api_contract.py`.
 - Advanced submodule APIs, including `nn`, `optim`, training orchestration, distributed workers, serving, governance, multimodal, and CUDA adapter interfaces, remain experimental and may change without 3.x compatibility guarantees.
 - CPU only; no GPU device or native SIMD/vectorized backend is claimed.
 - No in-place tensor mutation, operator overloads, advanced indexing, or
@@ -360,7 +365,7 @@ oversized inputs, and trailing bytes are rejected with serialization errors.
 
 ## 11. Compatibility and deprecation policy
 
-The stable 3.0.0 contract begins only when the 3.0.0 distribution is published. Within the 3.x line, names in `rid_v3.__all__`, their parameter names/order/kinds/defaults, documented dtype/shape/error behavior, and serialization guarantees are backward compatible. Additive APIs may be introduced without breaking existing calls. A breaking change requires a new major version. Stable API removals or semantic changes require a deprecation notice in a prior minor release and must be recorded here. Experimental APIs outside the top-level contract are not covered.
+The stable 3.0.0 contract begins only when the 3.0.0 distribution is published. Within the 3.x line, names in `rid.__all__`, their parameter names/order/kinds/defaults, documented dtype/shape/error behavior, and serialization guarantees are backward compatible. Additive APIs may be introduced without breaking existing calls. A breaking change requires a new major version. Stable API removals or semantic changes require a deprecation notice in a prior minor release and must be recorded here. Experimental APIs outside the top-level contract are not covered.
 
 Update this document and the signature snapshot alongside every approved stable API change. Cross-version CI evidence does not by itself establish mathematical correctness, scientific validity, or production readiness.
 

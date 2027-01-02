@@ -1,7 +1,7 @@
 """Phase 36 evaluation and reliability qualification."""
 import pytest
-from rid_v3 import TensorEngine
-from rid_v3.evaluation import (ReliabilityPolicy, classification_metrics,
+from rid.tensor import TensorEngine
+from rid.evaluation import (ReliabilityPolicy, classification_metrics,
     compare_regression_models, feature_drift, regression_metrics)
 
 
@@ -55,7 +55,7 @@ def test_invalid_shapes_and_classes_rejected():
 
 
 def test_classification_calibration_and_brier_score_are_reported():
-    from rid_v3.evaluation import classification_calibration
+    from rid.evaluation import classification_calibration
     e=TensorEngine(4*1024*1024)
     probabilities=e.tensor([0.9,0.1,0.2,0.8,0.6,0.4,0.1,0.9],(4,2))
     targets=e.tensor([0.,1.,0.,1.],(4,))

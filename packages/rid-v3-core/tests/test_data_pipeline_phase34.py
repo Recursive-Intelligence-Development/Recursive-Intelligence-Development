@@ -1,13 +1,13 @@
 """Phase 34 native data pipeline, transforms and sharding qualification."""
 import pytest
 
-from rid_v3 import TensorEngine
-from rid_v3.data import (
+from rid.tensor import TensorEngine
+from rid.data import (
     Compose, ConcatTensorDataset, DistributedBatchSampler, Normalize,
     SubsetTensorDataset, TransformTensorDataset, WeightedRandomSampler, random_split,
     StreamingTensorDataset, StreamingDataLoader,
 )
-from rid_v3.training_system import TensorDataset
+from rid.training_system import TensorDataset
 
 
 def make_dataset():
@@ -157,10 +157,10 @@ def test_streaming_loader_shards_without_duplicates_and_serializes_epoch():
 
 
 def test_streaming_loader_integrates_with_native_evaluation_loop():
-    from rid_v3.nn import Linear, MSELoss
-    from rid_v3.optim import SGD
-    from rid_v3.training_system import NativeTrainer
-    from rid_v3.training_orchestration import ExperimentConfig, NativeTrainingLoop, evaluate
+    from rid.nn import Linear, MSELoss
+    from rid.optim import SGD
+    from rid.training_system import NativeTrainer
+    from rid.training_orchestration import ExperimentConfig, NativeTrainingLoop, evaluate
     engine=TensorEngine(8*1024*1024)
     model=Linear(1,1,engine=engine,seed=11)
     def source():

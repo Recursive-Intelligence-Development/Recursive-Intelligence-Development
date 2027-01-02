@@ -1,7 +1,8 @@
 """Phase 37 multimodal tensor contract and masked fusion tests."""
 import pytest
-from rid_v3 import DType, TensorEngine
-from rid_v3.multimodal import ModalitySpec, MultimodalBatch, MultimodalSample
+from rid.dtype import DType
+from rid.tensor import TensorEngine
+from rid.multimodal import ModalitySpec, MultimodalBatch, MultimodalSample
 
 
 def test_collate_pads_variable_sequence_lengths_and_builds_boolean_masks():
@@ -96,6 +97,6 @@ def test_boolean_modality_padding_uses_boolean_storage_values():
 
 
 def test_samples_reject_unmanaged_tensor_storage():
-    from rid_v3.tensor import Tensor
+    from rid.tensor import Tensor
     with pytest.raises(ValueError,match="TensorEngine"):
         MultimodalSample({"text":Tensor.from_flat([1.0],(1,))})

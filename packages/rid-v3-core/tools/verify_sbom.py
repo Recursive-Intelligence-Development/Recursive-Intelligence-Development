@@ -110,7 +110,7 @@ def verify(dist: Path) -> None:
         archive_names = archive.namelist()
         if len(archive_names) != len(set(archive_names)):
             raise SystemExit("wheel contains duplicate ZIP member names")
-        names = {n for n in archive_names if n.startswith("rid_v3/")}
+        names = {n for n in archive_names if n.startswith("rid/")}
         expected_keys = {(wheel.name, name) for name in names}
         actual_keys = {key for key in member_map if key[0] == wheel.name}
         if actual_keys != expected_keys:

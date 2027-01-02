@@ -46,6 +46,7 @@ def audit_release_tree(root: Path) -> dict:
         "namespace_coexistence_regression_tests_present": (package / "tests" / "test_rid_namespace_coexistence.py").is_file(),
         "public_rid_tools_namespace_present": (
             (package / "src" / "rid" / "tools.py").is_file()
+            and (package / "src" / "rid" / "cognition" / "__init__.py").is_file()
             and not (package / "src" / "rid" / "__init__.py").exists()
         ),
         "namespace_package_discovery_enabled": bool(re.search(
@@ -92,13 +93,21 @@ def audit_release_tree(root: Path) -> dict:
     }
 
     source_root = package / "src"
-    actual = {
-        "rid_v3/" + path.relative_to(source_root / "rid_v3").as_posix()
-        for path in (source_root / "rid_v3").rglob("*.py")
+    expected_rid = {
+        name.split("/", 1)[1]
+        for name in PACKAGE_FILES
+        if name != "rid_v3/__init__.py"  # public rid is an intentional namespace package
     }
-    missing, unexpected = sorted(PACKAGE_FILES - actual), sorted(actual - PACKAGE_FILES)
-    actual_rid = {path.relative_to(source_root / "rid").as_posix() for path in (source_root / "rid").rglob("*.py")}
-    checks["exact_python_module_inventory"] = not missing and not unexpected and actual_rid == {name.split("/", 1)[1] for name in PUBLIC_RID_FILES}
+    actual_rid = {
+        path.relative_to(source_root / "rid").as_posix()
+        for path in (source_root / "rid").rglob("*.py")
+    }
+    public_rid = {name.split("/", 1)[1] for name in PUBLIC_RID_FILES}
+    missing = sorted(expected_rid - actual_rid)
+    unexpected = sorted(actual_rid - expected_rid)
+    checks["exact_python_module_inventory"] = (
+        not missing and not unexpected and actual_rid == public_rid
+    )
 
     codeql_path = root / ".github" / "workflows" / "rid-v3-codeql.yml"
     codeql_text = codeql_path.read_text(encoding="utf-8") if codeql_path.is_file() else ""

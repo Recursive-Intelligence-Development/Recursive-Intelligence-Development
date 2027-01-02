@@ -2,8 +2,8 @@
 
 **Previously published experimental distribution:** `rid-v3-core==0.1.1`  
 **Target stable distribution:** `ridpy==3.0.0` (not yet published)  
-**Import namespace:** `rid_v3`  
-**Source root:** `packages/rid-v3-core/src/rid_v3`
+**Import namespace:** `rid.*`  
+**Source root:** `packages/rid-v3-core/src/rid`
 
 RID V3 Core is the sole supported Python implementation in this repository. The root-level legacy Python distribution, import package, manifest, and publisher have been removed. The V3 package owns its build metadata, source inventory, tests, license, dependency audit, artifact audit, SBOM, license inventory, and protected release workflow.
 

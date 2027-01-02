@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from rid_v3 import TensorEngine
-from rid_v3.nn import Linear, Module, ReLU, Sequential, Tanh
-from rid_v3.serialization import serialize_tensor
-from rid_v3.model_lifecycle import (
+from rid.tensor import TensorEngine
+from rid.nn import Linear, Module, ReLU, Sequential, Tanh
+from rid.serialization import serialize_tensor
+from rid.model_lifecycle import (
     ModelFormatError, ModelMetadata, architecture_config, build_model,
     compatibility_fingerprint, create_inference_bundle, export_model,
     load_inference_bundle, load_model, predict_batches, validate_model,
