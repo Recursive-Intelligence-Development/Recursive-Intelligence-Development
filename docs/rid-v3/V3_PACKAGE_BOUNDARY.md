@@ -1,11 +1,12 @@
 # RID V3 Core package boundary
 
 **Previously published experimental distribution:** `rid-v3-core==0.1.1`  
-**Target stable distribution:** `ridpy==3.0.0` (not yet published)  
-**Import namespace:** `rid.*`  
+**Current published distribution:** `ridpy==3.2.0`  
+**Release candidate:** `ridpy==3.3.0` (not yet tagged or published)  
+**Public import namespace:** `rid.*`  
 **Source root:** `packages/rid-v3-core/src/rid`
 
-RID V3 Core is the sole supported Python implementation in this repository. The root-level legacy Python distribution, import package, manifest, and publisher have been removed. The V3 package owns its build metadata, source inventory, tests, license, dependency audit, artifact audit, SBOM, license inventory, and protected release workflow.
+RID V3 is the primary Python implementation of the RID AI model-development framework. The separately named `ridpy-v2` distribution preserves the V2 compatibility provider. The V3 package owns its build metadata, public `rid.*` source inventory, tests, license, dependency audit, artifact audit, SBOM, license inventory, and protected release workflow.
 
 ## Runtime boundary
 
@@ -21,6 +22,6 @@ The package qualification workflow builds and audits wheel and source distributi
 
 ## Scope limitations
 
-The package is an experimental research core, not a complete autonomous recursive self-improvement system or production AI platform. Distributed execution is an engineering foundation, not a production cluster scheduler. Process workers are not a security sandbox. Remote HMAC authentication does not encrypt transport; TLS or a trusted network is required. Serving is in-process and does not expose a network listener. Multimodal support is limited to typed containers, padded batches, masks, and simple fusion foundations. Memory budgets track logical RID-managed payload reservations, not process RSS.
+RIDPy V3 provides the native implementation of the RID AI model-development framework; it is not a complete autonomous recursive self-improvement system or production AI platform. Distributed execution is an engineering foundation, not a production cluster scheduler. Process workers are not a security sandbox. Remote HMAC authentication does not encrypt transport; TLS or a trusted network is required. Serving is in-process and does not expose a network listener. Multimodal support is limited to typed containers, padded batches, masks, and simple fusion foundations. Memory budgets track logical RID-managed payload reservations, not process RSS.
 
 The first stable release was 3.0.0. The 3.3.0 release candidate aligns the published distribution with the public `rid.*` namespace. The historical 0.1.1 package and its evidence must not be relabelled as stable-release evidence.
