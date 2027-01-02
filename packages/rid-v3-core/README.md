@@ -530,7 +530,7 @@ release gate.
 
 ### Release status
 
-RIDPy `3.0.0` was the first stable PyPI release of the `ridpy` distribution and was tagged `v3.0.0`. The protected publish workflow `52323068238` completed successfully; the published sdist and CPython 3.14 manylinux wheel SHA-256 values were checked against the PyPI release metadata. The release qualification included clean wheel/source installation checks, installed-package tensor/autodiff tests, and a neural-network training/checkpoint-resume smoke test. The earlier `rid-v3-core==0.1.1` package was a historical pre-release distribution and is not the current release.
+RIDPy `3.0.0` was the first stable PyPI release of the `ridpy` distribution and was tagged `v3.0.0`. The `3.2.0` distribution is the latest published release before the public namespace migration. This branch prepares `3.3.0` to expose the V3 implementation through the public `rid.*` modules; it is a release candidate and has not been tagged or published. The earlier `rid-v3-core==0.1.1` package remains a historical pre-release distribution.
 
 The optional CUDA adapter remains outside the supported release surface: it is not integrated into general TensorEngine dispatch, and no GPU acceleration or hardware qualification is claimed. See the [Phase 60 evidence ledger](../../docs/rid-v3/RELEASE_READINESS_PHASE60.md) and [Phase 61 security and reliability audit](../../docs/rid-v3/SECURITY_AND_RELIABILITY_AUDIT_PHASE61.md) for the corresponding evidence and limitations.
 CI qualification uses a 45-second per-test timeout for package and worker regression tests. Process-worker context-manager teardown is non-blocking when the body raises, so failures are reported without waiting indefinitely for a broken worker.
