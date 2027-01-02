@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from rid import TensorEngine
+from rid.tensor import TensorEngine
 from rid.model_lifecycle import ModelMetadata
 from rid.nn import Module
 from rid.serving import ModelRegistry, ServingError, TensorSchema
