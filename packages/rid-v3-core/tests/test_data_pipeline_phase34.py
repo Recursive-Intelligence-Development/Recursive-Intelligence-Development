@@ -1,7 +1,7 @@
 """Phase 34 native data pipeline, transforms and sharding qualification."""
 import pytest
 
-from rid import TensorEngine
+from rid.tensor import TensorEngine
 from rid.data import (
     Compose, ConcatTensorDataset, DistributedBatchSampler, Normalize,
     SubsetTensorDataset, TransformTensorDataset, WeightedRandomSampler, random_split,
