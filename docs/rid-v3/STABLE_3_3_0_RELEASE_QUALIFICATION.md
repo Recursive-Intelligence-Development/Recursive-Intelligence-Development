@@ -13,8 +13,8 @@ This document defines objective, machine-verifiable conditions for qualifying th
 All conditions must pass on one immutable 64-character Git commit SHA that is reachable from protected `main` and is the target of the protected `v3.3.0` tag.
 
 - [ ] Package metadata is exactly `ridpy==3.3.0`; public import namespace is `rid.*`.
-- [ ] No root `ridpy` distribution metadata, `rid` import package, V2 manifest, V2 console scripts, or V2 PyPI publisher remains in the active repository.
-- [ ] No active source, tests, workflows, package metadata, or user-facing release instructions depend on RIDPy V2. Historical research material must be explicitly classified and must not be presented as an installable implementation.
+- [ ] The V3 distribution contains the public `rid` package and `ridpy` dispatcher only; no internal `rid_v3` package or retired root-level distribution metadata leaks into release artifacts.
+- [ ] The separately named `ridpy-v2` compatibility provider remains isolated from the V3 distribution, and its coexistence plus historical regression checks pass. No V3 public API or user-facing example imports internal versioned namespaces.
 - [ ] V3 has no mandatory third-party runtime dependencies and imports no legacy RID package, NumPy, PyTorch, TensorFlow, JAX, SciPy, or other external numerical/autodiff runtime.
 - [ ] Package module inventory, source parity, license inventory, and artifact contents match the release source.
 - [ ] Wheel and sdist metadata, file inventories, and hashes agree; both artifacts install in clean isolated environments.
@@ -114,4 +114,4 @@ The release is **not qualified** if any required check is missing, stale, failed
 
 ## Current status
 
-This contract defines the conditions for the 3.3.0 candidate; it does not treat the previously published 0.1.1 experimental artifacts as stable evidence. The candidate must not be tagged or published until the V3-only repository boundary, stable public API contract, compatibility tests, exact-head release evidence, and protected publisher checks all pass.
+This contract defines the conditions for the 3.3.0 candidate; it does not treat the previously published 0.1.1 experimental artifacts as stable evidence. The candidate must not be tagged or published until the V3 package boundary, V2 coexistence checks, stable public API contract, compatibility tests, exact-head release evidence, and protected publisher checks all pass.
