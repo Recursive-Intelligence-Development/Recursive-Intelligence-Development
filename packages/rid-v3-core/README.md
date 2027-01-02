@@ -20,14 +20,16 @@ For development against a repository checkout, install the local package from th
 python -m pip install ./packages/rid-v3-core
 ```
 
-Then import the isolated namespace:
+Then use the unified public `rid.*` modules:
 
 ```python
-import ridpy
+from rid.dtype import DType
+from rid.tensor import TensorEngine
+from rid.ops import add, sum
 
-engine = ridpy.TensorEngine(memory_limit_bytes=1024 * 1024)
-x = engine.tensor([1.0, 2.0], (2,), dtype=ridpy.DType.FLOAT64, requires_grad=True)
-loss = ridpy.sum(ridpy.add(x, x))
+engine = TensorEngine(memory_limit_bytes=1024 * 1024)
+x = engine.tensor([1.0, 2.0], (2,), dtype=DType.FLOAT64, requires_grad=True)
+loss = sum(add(x, x))
 loss.backward()
 print(x.grad.to_flat_list())
 ```
