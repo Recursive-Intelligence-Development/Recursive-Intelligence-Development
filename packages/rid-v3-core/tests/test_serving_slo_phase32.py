@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from rid_v3.serving_slo import SLOMonitor, SLOPolicy
+from rid.serving_slo import SLOMonitor, SLOPolicy
 
 
 def trace(request_id, finished_at, *, latency=1.0, status="success"):
