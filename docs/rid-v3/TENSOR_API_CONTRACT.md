@@ -2,14 +2,16 @@
 
 **Status:** proposed stable top-level API contract for `ridpy==3.0.0`; public import namespace: `rid.*`. The already-published `0.1.1` package remains experimental and is not retroactively covered by this contract.
 
-The names in `rid.__all__` are the complete stable top-level API for 3.0.0. Their parameter names, order, defaults, keyword-only markers, and core semantics are snapshot-tested. Advanced training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental unless explicitly listed in the top-level facade. The prototype namespace remains source/reference material; the installable `ridpy` distribution is the sole supported Python package.
+The names in the documented public `rid.*` modules are the complete stable top-level API for 3.0.0. Their parameter names, order, defaults, keyword-only markers, and core semantics are snapshot-tested. Advanced training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain experimental unless explicitly listed in the top-level facade. The prototype namespace remains source/reference material; the installable `ridpy` distribution is the sole supported Python package.
 
 ## 1. Supported imports
 
 The preferred imports are from the package facade:
 
 ```python
-from rid_v3 import (
+from rid.dtype import DType
+from rid.tensor import TensorEngine
+from rid.ops import (
     DType, AllocationCategory, MemoryBudget, Reservation,
     Tensor, TensorEngine,
     add, subtract, multiply, divide, negate,
@@ -256,7 +258,7 @@ reverse-mode differentiation.
 Use the distinct facade name for the generalized operator:
 
 ```python
-from rid_v3 import batched_matmul
+from rid.linalg import matmul as batched_matmul
 
 result = batched_matmul(left, right)
 ```
