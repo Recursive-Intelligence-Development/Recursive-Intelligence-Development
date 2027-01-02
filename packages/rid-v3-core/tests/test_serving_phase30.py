@@ -4,10 +4,10 @@ import threading
 
 import pytest
 
-from rid_v3 import TensorEngine
-from rid_v3.model_lifecycle import ModelMetadata, create_inference_bundle, export_model
-from rid_v3.nn import Linear, Module, Sequential
-from rid_v3.serving import (
+from rid import TensorEngine
+from rid.model_lifecycle import ModelMetadata, create_inference_bundle, export_model
+from rid.nn import Linear, Module, Sequential
+from rid.serving import (
     InferenceServer, ModelRegistry, RequestValidationError, ServerClosedError,
     ServingError, TensorSchema,
 )
