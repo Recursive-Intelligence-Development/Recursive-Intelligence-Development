@@ -1,10 +1,10 @@
 """Phase 35 optimizer and schedule qualification."""
 import pytest
 
-from rid_v3 import TensorEngine, mean, multiply
-from rid_v3.nn import Module, Parameter
-from rid_v3.optim import Adagrad, AdamW, SGD
-from rid_v3.training_system import (
+from rid import TensorEngine, mean, multiply
+from rid.nn import Module, Parameter
+from rid.optim import Adagrad, AdamW, SGD
+from rid.training_system import (
     WarmupCosineLR, load_checkpoint, save_checkpoint,
 )
 
@@ -89,9 +89,9 @@ def test_advanced_optimizers_reject_nonfinite_gradients_atomically():
     parameter = make_parameter()
     optimizer = Adagrad((parameter,), learning_rate=0.1)
     before = parameter.tensor.to_flat_list()
-    from rid_v3 import TensorEngine
+    from rid import TensorEngine
     bad = parameter.tensor.engine.tensor([float("nan")], (1,))
-    from rid_v3.autograd import _GRADIENTS
+    from rid.autograd import _GRADIENTS
     _GRADIENTS[parameter.tensor] = bad
     with pytest.raises(FloatingPointError):
         optimizer.step()
