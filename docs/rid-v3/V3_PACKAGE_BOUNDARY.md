@@ -23,4 +23,4 @@ The package qualification workflow builds and audits wheel and source distributi
 
 The package is an experimental research core, not a complete autonomous recursive self-improvement system or production AI platform. Distributed execution is an engineering foundation, not a production cluster scheduler. Process workers are not a security sandbox. Remote HMAC authentication does not encrypt transport; TLS or a trusted network is required. Serving is in-process and does not expose a network listener. Multimodal support is limited to typed containers, padded batches, masks, and simple fusion foundations. Memory budgets track logical RID-managed payload reservations, not process RSS.
 
-The first stable release target is 3.0.0. The current 0.1.1 package and its historical evidence must not be relabelled as stable-release evidence.
+The first stable release was 3.0.0. The 3.3.0 release candidate aligns the published distribution with the public `rid.*` namespace. The historical 0.1.1 package and its evidence must not be relabelled as stable-release evidence.
