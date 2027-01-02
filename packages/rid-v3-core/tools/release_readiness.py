@@ -93,13 +93,17 @@ def audit_release_tree(root: Path) -> dict:
     }
 
     source_root = package / "src"
-    actual = {
-        "rid_v3/" + path.relative_to(source_root / "rid_v3").as_posix()
-        for path in (source_root / "rid_v3").rglob("*.py")
+    expected_rid = {name.split("/", 1)[1] for name in PACKAGE_FILES}
+    actual_rid = {
+        path.relative_to(source_root / "rid").as_posix()
+        for path in (source_root / "rid").rglob("*.py")
     }
-    missing, unexpected = sorted(PACKAGE_FILES - actual), sorted(actual - PACKAGE_FILES)
-    actual_rid = {path.relative_to(source_root / "rid").as_posix() for path in (source_root / "rid").rglob("*.py")}
-    checks["exact_python_module_inventory"] = not missing and not unexpected and actual_rid == {name.split("/", 1)[1] for name in PUBLIC_RID_FILES}
+    public_rid = {name.split("/", 1)[1] for name in PUBLIC_RID_FILES}
+    missing = sorted(expected_rid - actual_rid)
+    unexpected = sorted(actual_rid - expected_rid)
+    checks["exact_python_module_inventory"] = (
+        not missing and not unexpected and actual_rid == public_rid
+    )
 
     codeql_path = root / ".github" / "workflows" / "rid-v3-codeql.yml"
     codeql_text = codeql_path.read_text(encoding="utf-8") if codeql_path.is_file() else ""
