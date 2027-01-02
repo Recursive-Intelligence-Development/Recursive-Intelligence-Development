@@ -10,16 +10,19 @@ The preferred imports are from the package facade:
 
 ```python
 from rid.dtype import DType
-from rid.tensor import TensorEngine
+from rid.memory import AllocationCategory, MemoryBudget, Reservation
+from rid.tensor import Tensor, TensorEngine
 from rid.ops import (
-    DType, AllocationCategory, MemoryBudget, Reservation,
-    Tensor, TensorEngine,
     add, subtract, multiply, divide, negate,
-    exp, log, sqrt, sum, mean, dot, matmul, batched_matmul,
+    exp, log, sqrt, sum, mean, dot, matmul,
     reshape, flatten, permute, transpose, squeeze, unsqueeze,
     broadcast_to, slice_tensor, gather,
     permute_view, slice_view, broadcast_to_view,
-    jvp, serialize_tensor, deserialize_tensor,
+)
+from rid.linalg import matmul as batched_matmul
+from rid.autograd import jvp
+from rid.serialization import (
+    serialize_tensor, deserialize_tensor,
     SerializationError, UnsupportedFormatError,
 )
 ```
