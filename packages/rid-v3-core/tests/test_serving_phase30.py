@@ -4,7 +4,7 @@ import threading
 
 import pytest
 
-from rid import TensorEngine
+from rid.tensor import TensorEngine
 from rid.model_lifecycle import ModelMetadata, create_inference_bundle, export_model
 from rid.nn import Linear, Module, Sequential
 from rid.serving import (
