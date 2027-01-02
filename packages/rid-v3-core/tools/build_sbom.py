@@ -25,7 +25,7 @@ for path in artifacts:
     components.append({"type":"file","name":path.name,"hashes":[{"alg":"SHA-256","content":hashlib.sha256(path.read_bytes()).hexdigest()}],"properties":[{"name":"rid:artifact-role","value":"built-distribution"}]})
 wheel = next(path for path in artifacts if path.suffix == ".whl")
 with zipfile.ZipFile(wheel) as archive:
-    for name in sorted(n for n in archive.namelist() if n.startswith("rid_v3/")):
+    for name in sorted(n for n in archive.namelist() if n.startswith("rid/")):
         components.append({"type":"file","name":name,"hashes":[{"alg":"SHA-256","content":hashlib.sha256(archive.read(name)).hexdigest()}],"properties":[{"name":"rid:artifact-member","value":wheel.name}]})
 for line in freeze.read_text(encoding="utf-8").splitlines():
     if "==" in line and not line.startswith("#"):
