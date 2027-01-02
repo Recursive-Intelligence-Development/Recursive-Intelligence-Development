@@ -4,7 +4,7 @@
 **Applies to:** `packages/rid-v3-core` (distribution `ridpy`, import namespace `rid.*`)  
 **Target:** compatible RIDPy V3 release, `3.3.0`  
 **Current candidate:** `ridpy==3.3.0` (not yet tagged or published). The previously published stable release is `ridpy==3.2.0`; `0.1.1` remains historical experimental.  
-**Repository policy:** RID V3 is the sole supported Python implementation. RIDPy V2 must be absent from active source, packaging, CI, publishing workflows, and user-facing release documentation. Historical public registry records are handled separately and are not evidence of V3 readiness.
+**Repository policy:** RID V3 is the primary release line and uses the public `rid.*` API. RIDPy V2 remains a separately packaged compatibility provider; its coexistence and historical regression checks must pass. Internal versioned implementation namespaces are not public APIs.
 
 This document defines objective, machine-verifiable conditions for qualifying the RIDPy 3.3.0 release. It does not create a tag, publish an artifact, or authorize a release. Historical experimental evidence remains historical and must not be relabelled as 3.3.0 evidence.
 
