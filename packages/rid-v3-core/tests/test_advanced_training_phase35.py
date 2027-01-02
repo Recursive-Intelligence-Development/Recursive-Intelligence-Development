@@ -90,7 +90,6 @@ def test_advanced_optimizers_reject_nonfinite_gradients_atomically():
     parameter = make_parameter()
     optimizer = Adagrad((parameter,), learning_rate=0.1)
     before = parameter.tensor.to_flat_list()
-    from rid import TensorEngine
     bad = parameter.tensor.engine.tensor([float("nan")], (1,))
     from rid.autograd import _GRADIENTS
     _GRADIENTS[parameter.tensor] = bad
