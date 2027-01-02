@@ -4,7 +4,7 @@ import threading
 import time
 import pytest
 
-from rid_v3.remote_workers import (
+from rid.remote_workers import (
     RemoteExecutionError, RemoteTaskRegistry, RemoteWorkerClient, RemoteWorkerServer,
 )
 
