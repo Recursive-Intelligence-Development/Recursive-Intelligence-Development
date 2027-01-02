@@ -2,7 +2,7 @@
 
 ## Identity
 
-RID V3 is the third major generation of the RID architecture. RIDPy exposes the public `ridpy` import namespace through a version dispatcher. The `ridpy` distribution supplies the V3 provider (implementation namespace `rid_v3`); the separately named `ridpy-v2` distribution supplies the preserved V2 provider. The former root Python implementation is maintained only through that isolated V2 compatibility package.
+RID V3 is the third major generation of the RID architecture. RIDPy exposes the public `ridpy` import namespace through a version dispatcher. The `ridpy` distribution supplies the V3 provider (implementation namespace `rid.*`); the separately named `ridpy-v2` distribution supplies the preserved V2 provider. The former root Python implementation is maintained only through that isolated V2 compatibility package.
 
 ## Stable version line
 
