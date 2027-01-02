@@ -16,7 +16,7 @@ def test_public_rid_modules_are_importable():
 def test_ridpy_version_manager_retains_public_facade():
     import ridpy
 
-    assert ridpy.__version__ == "3.2.0"
+    assert ridpy.__version__ == "3.3.0"
     assert ridpy.TensorEngine
     assert ridpy.Tensor
     assert ridpy.DType
