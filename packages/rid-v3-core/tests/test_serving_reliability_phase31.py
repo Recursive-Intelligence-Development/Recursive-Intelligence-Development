@@ -1,6 +1,7 @@
 """Deterministic reliability and observability tests for Phase 31."""
 import threading
 import pytest
+from rid.memory import AllocationCategory
 from rid.tensor import TensorEngine
 from rid.model_lifecycle import ModelMetadata
 from rid.nn import Module
@@ -89,7 +90,7 @@ def test_managed_memory_pressure_sheds_and_drain_is_terminal():
     engine, server = setup(min_memory_available_fraction=0.99999)
     try:
         reservation = engine.memory_budget.reserve(64)
-        reservation.commit(__import__("rid_v3.memory", fromlist=["AllocationCategory"]).AllocationCategory.PERSISTENT)
+        reservation.commit(AllocationCategory.PERSISTENT)
         with pytest.raises(ServingError, match="memory pressure"):
             server.submit("test", engine.tensor([1, 2], (2,)))
         reservation.release()
