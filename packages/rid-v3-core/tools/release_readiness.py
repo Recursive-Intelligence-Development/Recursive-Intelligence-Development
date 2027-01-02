@@ -93,7 +93,11 @@ def audit_release_tree(root: Path) -> dict:
     }
 
     source_root = package / "src"
-    expected_rid = {name.split("/", 1)[1] for name in PACKAGE_FILES}
+    expected_rid = {
+        name.split("/", 1)[1]
+        for name in PACKAGE_FILES
+        if name != "rid_v3/__init__.py"  # public rid is an intentional namespace package
+    }
     actual_rid = {
         path.relative_to(source_root / "rid").as_posix()
         for path in (source_root / "rid").rglob("*.py")
