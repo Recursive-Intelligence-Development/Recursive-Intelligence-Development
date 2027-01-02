@@ -1,23 +1,23 @@
-# RID V3 Core — stable 3.0.0 release checklist
+# RIDPy 3.3.0 — release qualification checklist
 
-**Current candidate:** `ridpy==3.0.0`  
-**Import namespace:** `rid_v3`  
+**Current candidate:** `ridpy==3.3.0`  
+**Public import namespace:** `rid.*`  
 **Historical experimental distribution:** `rid-v3-core==0.1.1` (registry availability is not a release prerequisite)  
-**Stable publication status:** not tagged or published
+**Publication status:** candidate only; not tagged or published
 
-This checklist is governed by the [stable 3.0.0 qualification contract](docs/rid-v3/STABLE_3_0_0_RELEASE_QUALIFICATION.md) and [versioning policy](docs/rid-v3/VERSIONING.md). It contains objective, machine-verifiable release conditions. There is no human-review gate.
+This checklist is governed by the [3.3.0 qualification contract](docs/rid-v3/STABLE_3_3_0_RELEASE_QUALIFICATION.md) and [versioning policy](docs/rid-v3/VERSIONING.md). It contains objective, machine-verifiable release conditions. There is no human-review gate.
 
 ## Repository and package boundary
 
-- [ ] Exact-head release audit passes with no legacy root Python package, root packaging metadata, retired language packages, or legacy publishers.
-- [ ] Only the `ridpy` distribution and `rid_v3` import namespace are used as the installable Python runtime.
+- [ ] Exact-head release audit passes with no retired root-level distribution metadata, retired language packages, or legacy publishers.
+- [ ] The V3 `ridpy` distribution exposes the public `rid.*` namespace; the separately named `ridpy-v2` compatibility provider remains isolated and passes coexistence tests.
 - [ ] Prototype sources are retained only as reference/conformance material and are not included as a second runtime distribution.
 - [ ] Package module inventory and source-parity checks pass.
 - [ ] No mandatory third-party numerical or autodiff runtime is introduced.
 
 ## Stable API
 
-- [ ] `rid_v3.__all__` matches the documented stable facade.
+- [ ] The public `rid.*` module and signature contracts match their qualification tests.
 - [ ] Parameter names/order, defaults, and keyword-only markers match the signature snapshot tests.
 - [ ] Tensor dtype, shape, broadcasting, views, memory accounting, autodiff, serialization, and error semantics pass their documented tests.
 - [ ] Advanced training, distributed, governance, serving, multimodal, CUDA, and other submodule APIs remain explicitly experimental and outside the 3.x top-level compatibility guarantee.
@@ -35,11 +35,11 @@ This checklist is governed by the [stable 3.0.0 qualification contract](docs/rid
 
 ## Release identity and publisher
 
-- [ ] Package metadata, citation, changelog, README, tag, GitHub Release, and SBOM agree on `3.0.0`.
+- [ ] Package metadata, citation, changelog, README, tag, GitHub Release, and SBOM agree on `3.3.0`.
 - [ ] The protected publisher accepts only `v3.x.y` tags and verifies exact-source qualification.
 - [ ] The active default-branch ruleset requires the current V3 contexts: all five `Package qualification (Python 3.10–3.14)` jobs, `Standard-library storage comparison`, and `Analyze Python with CodeQL`; obsolete root-package status contexts are removed.
 - [ ] The branch ruleset has zero required approving reviews, zero required reviewers, no last-push or unattributed-change approval gate, strict checks, thread resolution, and no bypass actors. The active tag ruleset protects `refs/tags/v*`, blocks updates/deletion, and has no bypass actors; the stable publisher itself accepts only `v3.x.y`.
-- [ ] The exact `v3.0.0` tag is reachable from protected `main`.
+- [ ] The exact `v3.3.0` tag is reachable from protected `main`.
 - [ ] The publisher's environment, Trusted Publishing identity, and required permissions are configured.
 - [ ] The exact-tag qualification workflow completes successfully before any upload.
 

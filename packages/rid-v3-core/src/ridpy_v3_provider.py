@@ -16,7 +16,7 @@ from rid.serialization import (
 )
 from rid.tensor import Tensor, TensorEngine
 
-__version__ = "3.2.0"
+__version__ = "3.3.0"
 __path__ = _implementation.__path__
 __ridpy_implementation__ = _implementation
 __all__ = (

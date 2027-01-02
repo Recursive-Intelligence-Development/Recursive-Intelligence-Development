@@ -1,5 +1,16 @@
 # Changelog
 
+## RIDPy 3.3.0 — release candidate
+
+This candidate aligns the published RIDPy distribution with the unified public `rid.*` namespace. It is not yet tagged or published.
+
+- Moves the V3 implementation surface behind public modules such as `rid.nn`, `rid.tensor`, `rid.autograd`, `rid.optim`, `rid.ops`, and `rid.linalg`.
+- Rewrites V3 internal imports and package metadata so built artifacts expose `rid.*`, not internal versioned namespaces.
+- Adds clean wheel-install qualification for public imports and checks that internal `rid_v3` modules do not leak into release artifacts.
+- Preserves the separately packaged RIDPy V2 compatibility provider and verifies V2/V3 coexistence.
+- Aligns the protected publishing workflow's package-root validation with the public `rid.*` artifact layout.
+- Keeps the canonical installation command `pip install ridpy`.
+
 ## RIDPy 3.1.0 — release candidate
 
 This release adds the validated `rid.tools` function-tool API and public `rid.tools` package surface, with V2/V3 coexistence preserved. Publication remains gated on exact-tag qualification and provenance.

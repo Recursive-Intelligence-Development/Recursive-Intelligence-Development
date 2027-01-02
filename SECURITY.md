@@ -20,6 +20,6 @@ There is currently no paid bug-bounty programme, guaranteed reward, or response-
 
 ## Supported release status
 
-The latest stable public Python distribution is ridpy==3.0.0. The repository also contains the separately versioned RID v3 core package, imported as rid_v3; assess reports against the exact package and version affected. Reports affecting a published release or the current development branch will be triaged, but no response-time or remediation-time SLA is promised.
+The latest published stable Python distribution is ridpy==3.2.0. The V3 implementation is exposed through the public `rid.*` namespace; the separately named `ridpy-v2` distribution preserves the V2 compatibility provider. Assess reports against the exact package and version affected. Reports affecting a published release or the current development branch will be triaged, but no response-time or remediation-time SLA is promised.
 
 Security scans and passing CI are not substitutes for independent security review or a penetration test.
