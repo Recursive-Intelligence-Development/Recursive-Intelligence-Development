@@ -11,6 +11,8 @@ Stable RID V3 Core releases use semantic versions in the `3.x.y` line:
 - `3.0.0`: first stable RID V3 Core release.
 - `3.0.y`: backward-compatible fixes to the 3.0 feature line.
 - `3.1.0`: compatible feature release adding the validated application-facing `rid.tools` function-tool API and the public `rid.tools` package surface.
+- `3.2.0`: previously published stable release; its package artifact predates the public V3 module migration to `rid.*`.
+- `3.3.0`: release candidate aligning the published distribution with the unified public `rid.*` module namespace.
 - `3.x.0`: subsequent backward-compatible feature releases.
 - `4.0.0`: a future major release with an intentional compatibility break.
 
@@ -38,7 +40,7 @@ Until those conditions are met, the package must remain an experimental release.
 
 ## Release naming
 
-The first stable RID V3 Core release used the Git tag `v3.0.0` and PyPI version `3.0.0`. Every subsequent stable feature or patch release uses a matching `v3.x.y` tag and PyPI version. The canonical user installation command is version-agnostic and always targets the latest stable release:
+The first stable RID V3 Core release used the Git tag `v3.0.0` and PyPI version `3.0.0`. Every subsequent stable feature or patch release uses a matching `v3.x.y` tag and PyPI version. The current release-preparation branch targets `ridpy==3.3.0` and tag `v3.3.0`; it is not yet tagged or published. The canonical user installation command is version-agnostic and always targets the latest stable release:
 
 ```bash
 pip install ridpy
