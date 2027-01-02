@@ -32,7 +32,7 @@ loss.backward()
 print(x.grad.to_flat_list())
 ```
 
-The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the stable top-level API contract. The compatibility guarantee covers the documented top-level API in `ridpy.__all__`; advanced submodule APIs remain under active development unless explicitly documented otherwise.
+The [tensor API contract](../../docs/rid-v3/TENSOR_API_CONTRACT.md) defines the stable top-level API contract. The compatibility guarantee is defined by the documented public `rid.*` module APIs; the `ridpy` version dispatcher remains a compatibility facade for selecting installed provider versions.
 
 
 ## RIDPy version manager and V2 compatibility provider
@@ -73,13 +73,14 @@ A missing exact version raises `VersionNotInstalledError`; malformed or prerelea
 - Custom VJP/JVP registration with optional differentiable custom VJPs, atomic SGD/Adam updates, and an explicit single-batch training helper.
 - Portable tensor serialization and engine-managed logical memory accounting.
 - Deterministic data loading, seeded batching, schedulers, gradient clipping, micro-batch accumulation, training checkpoints, evaluation, early stopping, and epoch-boundary resume.
-- Model export/import, architecture fingerprints, integrity-checked inference bundles, and bounded in-process inference serving with model-version snapshots, batching, deadlines, and reliability/SLO metrics.\n- Explicit, JSON-Schema-validated function-tool registration and execution through `rid.tools.ToolRegistry`, with bounded dispatch and structured results.
+- Model export/import, architecture fingerprints, integrity-checked inference bundles, and bounded in-process inference serving with model-version snapshots, batching, deadlines, and reliability/SLO metrics.
+- Explicit, JSON-Schema-validated function-tool registration and execution through `rid.tools.ToolRegistry`, with bounded dispatch and structured results.
 - Distributed execution foundations: worker scheduling, local process workers, process-backed synchronous training, authenticated JSON-RPC worker transport, and checkpoint-based recovery.
 - Candidate promotion/governance ledgers and multimodal tensor batching with masks and mean-fusion foundations (not modality encoders).
 
-The function-tool API is available from `rid.tools` (or `rid.tools` after selecting the V3 provider). It is an application-level allowlist/validation/dispatch facility, not an internet search engine. RID-GPT supplies the web-search adapter and manages its provider key, timeout, and rate limits. See [function-tool execution](../../docs/rid-v3/TOOL_EXECUTION_API.md).
+The function-tool API is available from `rid.tools`. Use the `ridpy` version dispatcher only when you need to select a non-default installed provider version. It is an application-level allowlist/validation/dispatch facility, not an internet search engine. RID-GPT supplies the web-search adapter and manages its provider key, timeout, and rate limits. See [function-tool execution](../../docs/rid-v3/TOOL_EXECUTION_API.md).
 
-RIDPy provides the building blocks to create and train AI models: native tensors, automatic differentiation, trainable modules, neural-network layers, transformer components, loss functions, optimizers, data loading, training loops, evaluation, checkpoints, model export, and inference. You can define your own model architectures and train them with RIDPy's native CPU stack without installing PyTorch, TensorFlow, or NumPy. The stable compatibility guarantee covers the documented top-level tensor API in `ridpy.__all__`; additional capabilities are exposed through their documented submodules, and APIs still under development are identified below.
+RIDPy provides the building blocks to create and train AI models: native tensors, automatic differentiation, trainable modules, neural-network layers, transformer components, loss functions, optimizers, data loading, training loops, evaluation, checkpoints, model export, and inference. You can define your own model architectures and train them with RIDPy's native CPU stack without installing PyTorch, TensorFlow, or NumPy. The stable compatibility guarantee is defined by the documented public `rid.*` module APIs; additional capabilities are exposed through their documented submodules, and APIs still under development are identified below.
 
 ### What you can achieve with RIDPy now
 
