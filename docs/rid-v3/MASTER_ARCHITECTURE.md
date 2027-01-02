@@ -1,7 +1,7 @@
 # RID v3 — Master Architecture
 
 **Status:** Research and architecture proposal  
-**Target implementation:** RID V3 Core (`ridpy`, import namespace `rid_v3`)  
+**Target implementation:** RID V3 Core (`ridpy`, import namespace `rid.*`)  
 **Repository policy:** RID V3 Core is the sole supported Python implementation; the former root implementation has been retired  
 **Branch:** `research/rid-v3-native-ai-architecture`
 
@@ -99,7 +99,7 @@ The initial tensor semantics are intentionally narrower than the eventual archit
 - [Tensor Semantics — Initial Contract](TENSOR_SEMANTICS.md) defines the first CPU, dense, contiguous owning-tensor contract and validation requirements.
 - [ADR-0001 — Initial CPU Tensor Storage Strategy](decisions/ADR-0001-tensor-storage.md) defines the candidate comparison and evidence needed before selecting storage.
 - [Storage experiment results](STORAGE_EXPERIMENT_RESULTS.md) records the first controlled comparison and the provisional `array.array('d')` selection.
-- The source-reference implementation and its qualification tests live in `prototypes/rid_v3/` and `tests/rid_v3/`. The installable package is maintained separately under `packages/rid-v3-core/` with import namespace `rid_v3`.
+- The source-reference implementation and its qualification tests live in `prototypes/rid_v3/` and `tests/rid_v3/`. The installable package is maintained separately under `packages/rid-v3-core/` with import namespace `rid.*`.
 
 Long-term capabilities listed below are roadmap requirements, not claims about Phase 0 support. The Phase 0 contract takes precedence for the first prototype.
 
@@ -236,7 +236,7 @@ Correctness, performance, scientific validity, and security are separate claims 
 
 ## 9. V3-only implementation boundary
 
-The former root Python implementation and its distribution metadata, source namespace, tests, and publishing workflows are retired. The supported installable implementation is `ridpy`, imported as `rid_v3`. No compatibility guarantee is made for imports from the former root namespace.
+The former root Python implementation and its distribution metadata, source namespace, tests, and publishing workflows are retired. The supported installable implementation is `ridpy`, through the public `rid.*` modules. No compatibility guarantee is made for imports from the former root namespace.
 
 The V3 package is independently built and qualified. Research prototypes remain as source-reference and conformance material; they are not a second installable runtime. Stable compatibility is governed by the [3.0.0 release qualification contract](STABLE_3_0_0_RELEASE_QUALIFICATION.md).
 
