@@ -4,11 +4,11 @@ import time
 
 import pytest
 
-from rid_v3 import TensorEngine
-from rid_v3.model_lifecycle import ModelMetadata
-from rid_v3.nn import Module
-from rid_v3.serving import ModelRegistry, ServingError, TensorSchema
-from rid_v3.serving_reliability import ReliableInferenceServer
+from rid import TensorEngine
+from rid.model_lifecycle import ModelMetadata
+from rid.nn import Module
+from rid.serving import ModelRegistry, ServingError, TensorSchema
+from rid.serving_reliability import ReliableInferenceServer
 
 
 class Identity(Module):
