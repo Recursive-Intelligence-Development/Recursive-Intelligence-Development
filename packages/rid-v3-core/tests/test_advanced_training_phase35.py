@@ -1,7 +1,8 @@
 """Phase 35 optimizer and schedule qualification."""
 import pytest
 
-from rid import TensorEngine, mean, multiply
+from rid.tensor import TensorEngine
+from rid.ops import mean, multiply
 from rid.nn import Module, Parameter
 from rid.optim import Adagrad, AdamW, SGD
 from rid.training_system import (
